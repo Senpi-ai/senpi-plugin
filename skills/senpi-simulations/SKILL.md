@@ -91,7 +91,7 @@ answers a `quote_id`. Show the user every variant of the count, in one message:
 - the cost an hour and a day, and how long their credits last;
 - that a strategy which waits for a breakout, like hawk, can go hours without a trade.
 
-For one simulation the cost quote reads: "${Name} ${what it does}. $50 of virtual money, ${n}
+For one simulation the cost quote reads: "${Name} ${what it does}. ${quoted budget} of virtual money, ${n}
 credits an hour. Start it?" For a batch, list each variant with its budget, then the total and the
 credits an hour and a day, and end with "Start it?".
 
