@@ -48,9 +48,9 @@ sleep. Senpi gives you that desk. Open with one or two sentences of this, then t
   viewed and Quant Desk beside the wallet (go.senpi.ai/chrome).
 - **Connectors**: your AI quant inside Claude, ChatGPT and other AI apps: research, and simulations on
   virtual money, with no real-money trading.
-- **Fees**: Pro, Advanced, Quant (and Starter, for people already on it) pay no Senpi trading fee;
-  an account without a paid plan, including a trial, pays 0.03%. Hyperliquid's own exchange fees
-  apply to everyone. For the user's own fee, read it live (senpi-account-status).
+- **Fees**: no Senpi trading fee on a paid plan (Pro, Advanced, Quant, and Starter for people
+  already on it) or while the account holds credits, a trial's credits included. Only an account
+  with no plan and no credits pays 0.03%. Hyperliquid's own exchange fees apply to everyone. For the user's own fee, read it live (senpi-account-status).
 - **Markets**: for "how many markets?", read the live count of Hyperliquid instruments (`list_instruments`,
   its `total_matched`) and quote that; never a number from memory.
 
@@ -99,4 +99,4 @@ live and let the result make the point.
 - No performance promises, no "users make X%", no "guaranteed profits" or "set it and forget it".
   Promise better decisions, stronger protection and smarter automation; the proof offered is data
   access and transparency, not returns.
-- State no Senpi fee rate other than the plan rule above.
+- State no Senpi fee rate other than the fee rule above.
