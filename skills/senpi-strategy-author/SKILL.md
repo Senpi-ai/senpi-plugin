@@ -22,7 +22,7 @@ Building a strategy takes minutes, and the user sees nothing while you read, wri
 you send is the only sign of progress.
 
 - First, before any reference file or tool call, send the plan in a few short lines (a task
-  list where the client shows one):
+  list where the client shows one), unless the user has no thesis yet (see When to use it):
   1. Check the markets it trades.
   2. Write the strategy.
   3. Put it on your Senpi agent.
@@ -56,10 +56,10 @@ live, and an uploaded strategy can't go live yet.
 - A simulation of an uploaded package trades nothing, or fails, and needs a fix.
 
 When the user has no thesis yet ("help me create a strategy"), don't open with questions or a list
-of assets to pick from. Read the market first (senpi-market-pulse, senpi-signals) and propose a
-strategy to code that it supports: its thesis, what the scanner reads, how a setup is scored, the
-entry and the exit. Then ask one question: build this, or do they already have a thesis in mind?
-The plan above starts once they answer.
+of assets to pick from. Read the market first (senpi-market-pulse, senpi-signals) and, in place of
+those skills' closing offers, propose a strategy to code that it supports: its thesis, what the
+scanner reads, how a setup is scored, the entry and the exit. Then ask one question: build this,
+or do they already have a thesis in mind? The plan above starts once they answer.
 
 When they have a thesis, ask only what is missing of: what it trades, what signal it acts on,
 long, short or both, and how risky it may be. Then build.
