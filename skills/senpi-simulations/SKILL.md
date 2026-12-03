@@ -35,6 +35,25 @@ Two limits decide how many run, nothing else:
 - **The agent's box.** Simulations run on the user's Senpi agent, which grows from 4 to 8 to 16 GB
   to fit them. Past 16 GB the rest don't start (BOX_FULL).
 
+## How it works, when the user asks
+
+- **The strategy's real code, on the real runtime.** The same code and the same runtime as a live
+  strategy, on the user's own Senpi agent.
+- **Only the exchange is simulated.** Its orders go to Senpi's simulated exchange, not to
+  Hyperliquid, from a wallet with a virtual balance that can't send or receive funds.
+- **The market is real.** Hyperliquid's live mainnet prices, order book and funding: not the
+  testnet, and not a replay of the past.
+- **Fills are modeled.** Each order is priced against the top 20 levels of the live order book; a
+  market order is a limit 3% from the mid, with no random slippage added. Hyperliquid's base fees
+  and hourly funding are charged, and stops are checked every 3 seconds. Left out: queue position,
+  market impact and latency, so live fills can differ.
+- **Never guess past this**, and never say you can't tell how it runs. Give the page that answers
+  the question:
+  [how it works](https://senpi.ai/resources/learn/how-hypersim-works),
+  [how orders fill](https://senpi.ai/resources/learn/how-simulated-orders-fill-on-senpi),
+  [testing many versions](https://senpi.ai/resources/learn/test-strategy-versions-in-hypersim),
+  [taking one live](https://senpi.ai/resources/learn/take-a-hypersim-simulation-live).
+
 ## Run a batch
 
 1. **The strategy.** A catalog id from `browse_strategy_catalog` (for example `hawk`), or one of the
