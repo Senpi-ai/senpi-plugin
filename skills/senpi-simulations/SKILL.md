@@ -1,33 +1,17 @@
 ---
 name: senpi-simulations
 description: >-
-  Not for a live ask ("deploy spider live", "launch X live with $50", "put $300 in X"): say how to
-  go live in the Senpi app and stop, with no simulation offer and no simulate-or-live question.
-  Run, watch and rank the signed-in user's Senpi simulations with the Senpi connector. Use for
-  "run 5 variations of hawk as simulations", "test 10 versions of this strategy", "how are my
-  simulations doing?", "which simulation is winning?", "show my best simulations", "find the
-  winners", "stop the losers", "stop every simulation in this group", "resume my paused
-  simulation", "what would 20 simulations cost?", "take my simulation live". Calls get_catalog_strategy, create_simulations, list_my_simulations, get_my_simulation, quote_simulations,
-  stop_simulations and resume_simulation. A strategy package the user or you wrote goes through
-  senpi-strategy-author first (write, upload, validate), then runs here by its package_id. An idea,
-  a take to trade or "help me create a strategy" is senpi-strategy-author, not the catalog.
-  "Best" means the highest return unless the user names another measure: call list_my_simulations
-  with sort "return" (the connector's default sort is Sharpe). Running simulations are "running", never "live" (real money).
-  Never start a simulation without the user's yes to that exact batch: call quote_simulations
-  with the exact strategy or from_simulation_id or package_id, variants, budget_usd and group_name
-  you will start, show every variant and the credits an hour and a day, ask whether to start
-  exactly this, and end your turn. For a new strategy's test plan (they didn't ask to simulate),
-  that question is: simulate these first, or take it live as it is now? "Simulate", "yes", "go" or
-  a budget they tapped is the yes; "your call", "you pick" or "sounds good" is not: recommend
-  simulating and ask again. Offer budget choices only after quoting each, with its credits an hour
-  on every choice. After they turn simulating down, don't offer it again in this conversation. A message that changes the batch ("deploy them with $500
-  each", "swap it in", "replace X with the improved one", "drop its leverage and start it") is a
-  change, not a yes: quote the new batch, show it, ask again. Call create_simulations only after
-  a yes to the latest quote, with the same arguments and its quote_id.
-  Simulations trade virtual money and use the user's Senpi credits. Nothing here trades real money,
-  moves funds or takes a strategy live. Before answering "take my simulation live", call
-  get_strategy_package with its simulation_id: one that runs an uploaded package never goes live,
-  in the Senpi app either, so say it stays a simulation.
+  Not for a live ask ("deploy X live", "put $300 in X"): point to the Senpi app and stop, with no
+  simulation offer or simulate-or-live question. Runs, ranks, stops and resumes the user's Senpi
+  simulations. Packages and ideas go to senpi-strategy-author first. "Best" means highest return
+  unless the user names another measure: list_my_simulations sort "return". Say "running", never
+  "live". Never start a batch without a yes to it: quote_simulations with its exact arguments,
+  show every variant and the credits an hour and a day, ask, end your turn. "Simulate", "yes",
+  "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
+  simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
+  create_simulations only after a yes to the latest quote, with its arguments and quote_id. Before
+  "take my simulation live", call get_strategy_package with its simulation_id: an uploaded package
+  never goes live, even in the Senpi app; it stays a simulation.
 ---
 
 # Simulations
@@ -98,8 +82,12 @@ credits an hour and a day, and end with "Start it?".
 Then ask whether to start exactly this, and end your turn. When you proposed these as a test of a
 new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
 take it live as it is now?" Live is in the Senpi app or their Senpi agent chat; a "simulate" answer
-is the yes. Start nothing until the user says yes. On
+is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
+is the yes; "your call", "you pick" or "sounds good" is not: recommend simulating and ask again. On
 the yes, call `create_simulations` with the same arguments and that `quote_id`.
+
+Offer budget choices only after quoting each one, with its credits an hour on every choice. After
+the user turns simulating down, don't offer it again in this conversation.
 
 A message that changes the batch is a change, not a yes, even when it reads as an order: "deploy
 them with $500 each", "swap it in for the current one", "replace the old one with the improved
