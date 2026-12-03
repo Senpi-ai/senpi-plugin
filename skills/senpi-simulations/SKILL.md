@@ -21,6 +21,12 @@ same markets and takes the same signals as the live strategy would, and no real 
 running simulation uses Senpi credits every hour. A **group** holds the variations of one strategy;
 a **variant** is one simulation in it, with its own settings.
 
+No AI decides a trade once a simulation runs: the strategy's code does, on the same live prices
+for every variant. That makes it a test: a control (the strategy as it is) next to variations that
+each change one setting, started together on the same budget, then ranked. Unless the user asked
+for live, encourage simulating several variations before real money: it shows which settings earn
+their place before any money is at risk.
+
 Two limits decide how many run, nothing else:
 
 - **Credits.** A simulation starts only while the user's credits cover the next hour of everything
@@ -33,9 +39,11 @@ Two limits decide how many run, nothing else:
 
 1. **The strategy.** A catalog id from `browse_strategy_catalog` (for example `hawk`), or one of the
    user's running simulations as `from_simulation_id`: its variations join its group.
-2. **How many.** Exactly the number the user asked for. When they named no number, propose the
-   strategy as it is plus two to four variations, and start only the ones they say yes to. Never
-   add a variant they did not say yes to, a base included: when they ask for 3, the batch has 3.
+2. **How many.** Exactly the number the user asked for. When they named no number, propose a
+   control (the strategy as it is) plus three to ten variations, depending on the strategy: about
+   three when it has one or two settings worth testing, up to ten when its scoring, thresholds,
+   entries and exits each leave something open. Start only the ones they say yes to. Never add a
+   variant they did not say yes to, a base included: when they ask for 3, the batch has 3.
 3. **The variants.** Vary what the user asked about. When they named no setting, pick what tests
    the strategy, one change per variant: its scoring (the entry score), a scanner threshold, its
    entry management (cooldown, size, leverage, never above the catalog's `leverage_max`) or its exit

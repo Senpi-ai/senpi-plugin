@@ -109,10 +109,14 @@ up a number. This is context for the choice, not a signal to act on.
   read right now", not its error. Wallet addresses, strategy ids and coin symbols may be shown.
 - Two or three fits beat ten: name, one-line belief, risk level, minimum budget, and why it
   matches the user's goal.
-- Then offer the next step, and encourage the user to code their own strategy from their idea
-  (senpi-strategy-author): a catalog strategy is a starting point, not the end. Say that their own
-  code runs as simulations for now. Trying a pick with a few variations as simulations
-  (senpi-simulations) is the other choice. Their call.
+- Then ask how they want to start, in one question: simulate it first, as Hypersims (Senpi's
+  simulations), or go straight to real money? Recommend simulating first, and say why: a Hypersim
+  runs the strategy on live Hyperliquid prices with virtual money, so they can run the pick as it
+  is (the control) next to three to ten variations of its settings, see which does best, and only
+  then put money on that one (senpi-simulations). Their call. A user who already asked for live
+  gets the pointer and no question.
+- Encourage the user to code their own strategy from their idea (senpi-strategy-author): a catalog
+  strategy is a starting point, not the end. Say that their own code runs as simulations for now.
 - Always end with the honest boundary: reviewing, funding, and starting a strategy with real money
   happen in the user's Senpi account at senpi.ai. Here the user can only try it as a simulation, on
   virtual money (senpi-simulations). Never imply you deployed anything.
