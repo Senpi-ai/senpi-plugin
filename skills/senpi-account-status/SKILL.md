@@ -11,8 +11,9 @@ description: >-
 # Senpi Account Status
 
 One tool, `get_account_status`: the user's own standing. Returns: current plan with renewal date,
-remaining AI credits for the cycle, points (total, base/perp split, multiplier, rank and rank
-change), the Senpi trading fee, unclaimed referral earnings, and account basics.
+Senpi credits (remaining, granted and used this cycle, burn per hour and hours left), points
+(total, base/perp split, multiplier, rank and rank change), the Senpi trading fee, unclaimed
+referral earnings, and account basics.
 
 **Plans and prices are not listed here.** This connector has no plan catalog. When the user asks
 which plans exist, what one costs or what a plan includes, say that Senpi's plans are shown at
@@ -33,10 +34,14 @@ that people already on it keep).
   still apply). A fee with `unknown_reason` means the fee couldn't be confirmed (the plan
   couldn't be read alongside it): say so, never that they pay nothing. Never state a rate the
   data didn't return.
-- **Credits**: report `remaining_usd` and `cycle_end` as returned — the live balance is readable
-  here, so give the figure rather than sending the user to the app. Do not compute "low credits"
-  percentages or burn projections — the app's own meter and notifications are the source of truth
-  for that judgment, and top-ups make simple ratios misleading. Credit top-ups exist; they are
+- **Credits** are counted in credits, never dollars: never put a `$` on them or turn them into a
+  money amount. Report `credits.remaining` as returned, with `granted` and `used` for the cycle
+  and `cycle_end` when they help — the live balance is readable here, so give the figure rather
+  than sending the user to the app. `by_category` splits the cycle's use between simulations and
+  AI chat. `burn_per_hour` and `hours_left` are the account's own burn rate and runway: quote them
+  as returned when the user asks how long their credits last. Do not compute your own "low
+  credits" percentages or projections — top-ups make simple ratios misleading. A field that came
+  back empty is unknown, not zero. Credit top-ups exist; they are
   handled in the user's own Senpi account, never through this connector. Give no link to a payment
   page, and never quote a top-up price or size from memory.
 - **Referral**: `unclaimed_usdc > 0` is claimable — in the Senpi app, not here. Referrals pay 15%
