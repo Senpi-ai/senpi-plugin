@@ -55,8 +55,14 @@ live, and an uploaded strategy can't go live yet.
 - The user wants changes to a package they or you wrote earlier.
 - A simulation of an uploaded package trades nothing, or fails, and needs a fix.
 
-Ask what the strategy should trade, what signal it acts on, long, short or both, and how risky it
-may be, when the user has not said. Ask only what is missing. Then build.
+When the user has no thesis yet ("help me create a strategy"), don't open with questions or a list
+of assets to pick from. Read the market first (senpi-market-pulse, senpi-signals) and propose a
+strategy to code that it supports: its thesis, what the scanner reads, how a setup is scored, the
+entry and the exit. Then ask one question: build this, or do they already have a thesis in mind?
+The plan above starts once they answer.
+
+When they have a thesis, ask only what is missing of: what it trades, what signal it acts on,
+long, short or both, and how risky it may be. Then build.
 
 ## Read only what the step needs
 
