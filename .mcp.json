@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "senpi-agent": {
+      "type": "http",
+      "url": "https://senpi-agent-bridge.dev.senpi.ai/connector/mcp"
+    }
+  }
+}
