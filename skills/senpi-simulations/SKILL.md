@@ -105,6 +105,12 @@ the user: relay it as is, with its numbers, and don't round, soften or drop any 
 how many started of how many asked, which ones did not start and why, what the simulations now use
 an hour, and how long the credits last.
 
+- **Show what was built.** The message lists every simulation that is running or starting, with
+  its budget and the settings it was sent with. Show that part as a numbered list, one line each,
+  under "Here's what I just built on your dedicated Senpi agent:", and keep every label, budget
+  and setting as given (`simulations` carries the same as `budget_usd` and `settings`). For a
+  package you wrote, add one line on what its code does. A call with a key that was already sent
+  lists no settings: read each one's `settings_diff` from `list_my_simulations` instead.
 - **A partial answer is the normal answer at a limit.** `not_started` lists each variant that did
   not start with its reason: `BOX_FULL` (the agent's box is at its largest size), `insufficient_credits`
   (the credits don't cover the next hour), `invalid` (a setting the strategy doesn't have, or a
