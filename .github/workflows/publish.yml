@@ -1,0 +1,130 @@
+name: publish
+# Builds the plugin for one environment from a branch you pick, and can push
+# the result to the dist/<environment> branch, which is what an agent installs:
+#
+#   claude plugin marketplace add "Senpi-ai/senpi-plugin#dist/dev"
+#
+# Run it from the Actions tab (Run workflow, on the release branch) or with
+#   gh workflow run publish.yml --ref release -f environment=dev -f publish=true
+#
+# The plugin comes from the "source" branch. The scripts come from release,
+# because main and the launch branches hold only the plugin. With "publish" off
+# it only builds: the zip is kept as the run's artifact and no branch changes.
+# A pull request into release runs it as a build-only check on that branch.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to build for
+        type: choice
+        options: [dev, prod]
+        default: dev
+        required: true
+      source:
+        description: Branch, tag or commit that holds the plugin to package
+        type: string
+        default: launch/daemon-runtime-prod
+        required: true
+      publish:
+        description: Push the build to the dist/<environment> branch
+        type: boolean
+        default: false
+  pull_request:
+    branches: [release]
+    paths:
+      - .github/workflows/publish.yml
+      - scripts/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.environment || 'dev' }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      ENVIRONMENT: ${{ inputs.environment || 'dev' }}
+      SOURCE: ${{ inputs.source }}
+      PUBLISH: ${{ inputs.publish || 'false' }}
+    steps:
+      - name: Scripts (this branch)
+        uses: actions/checkout@v4
+        with:
+          path: tools
+          persist-credentials: false
+      - name: Plugin (${{ inputs.source || 'this branch' }})
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source }}
+          path: src
+      - name: Stage (${{ env.ENVIRONMENT }})
+        id: stage
+        run: |
+          case "$SOURCE" in dist/*) echo "::error::$SOURCE is a published build, not a source"; exit 1 ;; esac
+          python3 tools/scripts/stage.py --env "$ENVIRONMENT" --source src --out stage --build "$GITHUB_RUN_NUMBER"
+          version=$(python3 -c "import json; print(json.load(open('stage/plugin.json'))['version'])")
+          {
+            echo "version=$version"
+            echo "zip=senpi-agent-$version.zip"
+            echo "sha=$(git -C src rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+      - name: Archive
+        # package.py reads the folder it sits in, so it runs from a copy of the stage.
+        run: |
+          cp -R stage build
+          cp -R tools/scripts build/scripts
+          python3 build/scripts/build-manifests.py --check
+          python3 build/scripts/package.py "$PWD/dist/${{ steps.stage.outputs.zip }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.stage.outputs.zip }}
+          path: dist/${{ steps.stage.outputs.zip }}
+          if-no-files-found: error
+      - name: Push to dist/${{ env.ENVIRONMENT }}
+        if: github.event_name == 'workflow_dispatch' && env.PUBLISH == 'true'
+        working-directory: src
+        env:
+          VERSION: ${{ steps.stage.outputs.version }}
+          SHA: ${{ steps.stage.outputs.sha }}
+        run: |
+          branch="dist/$ENVIRONMENT"
+          if git fetch -q --depth 1 origin "refs/heads/$branch"; then
+            git checkout -q -B "$branch" FETCH_HEAD
+          else
+            git checkout -q --orphan "$branch"
+          fi
+          git rm -rqf --ignore-unmatch .
+          git clean -fdxq
+          cp -R ../stage/. .
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "$VERSION ($ENVIRONMENT) from ${SOURCE:-$GITHUB_REF_NAME}@${SHA:0:7}"
+          git push -q origin "HEAD:refs/heads/$branch"
+          echo "pushed $(git rev-parse --short HEAD) to $branch"
+      - name: Summary
+        env:
+          VERSION: ${{ steps.stage.outputs.version }}
+          SHA: ${{ steps.stage.outputs.sha }}
+          ZIP: ${{ steps.stage.outputs.zip }}
+        run: |
+          {
+            echo "### senpi-agent $VERSION ($ENVIRONMENT)"
+            echo "- Plugin from \`${SOURCE:-$GITHUB_REF_NAME}\` at \`${SHA:0:7}\`"
+            echo "- Archive: \`$ZIP\`, in this run's artifacts"
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$PUBLISH" = true ]; then
+              echo "- Published to the \`dist/$ENVIRONMENT\` branch. Install in Claude Code:"
+              echo
+              echo '  ```'
+              echo "  claude plugin marketplace add \"$GITHUB_REPOSITORY#dist/$ENVIRONMENT\""
+              echo "  claude plugin install senpi-agent@senpi"
+              echo '  ```'
+            else
+              echo "- Build only: no branch was changed"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

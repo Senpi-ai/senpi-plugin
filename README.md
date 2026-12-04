@@ -41,7 +41,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 
 ## What this plugin runs, sends, and fetches
 
-- **Runs:** nothing on your machine. The plugin has no hooks and no local server, and no skill runs a script. The two files in `scripts/` are maintainer tools that regenerate the manifests and build the release archive; nothing runs them when you install or use the plugin.
+- **Runs:** nothing on your machine. The plugin has no hooks and no local server, and no skill runs a script. The files in `scripts/` are maintainer tools that regenerate the manifests, build the release archive and stage a build for one environment; nothing runs them when you install or use the plugin.
 - **Sends:** tool calls to `https://mcp.senpi.ai/mcp` over HTTPS. Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector; every tool runs through it, and the account tools read only that account. Nothing else leaves your assistant.
 - **Fetches:** market data, trader statistics, strategy catalog entries, and — when you are signed in — your own portfolio and trade history.
 
