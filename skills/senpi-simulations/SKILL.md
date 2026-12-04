@@ -2,8 +2,8 @@
 name: senpi-simulations
 description: >-
   Not for a live ask ("take my simulation live", "put $300 in X"): call no tool, offer no
-  simulation; say to open it in Senpi and press Take it live, ask their Senpi agent, or add Senpi as
-  a custom connector by URL, and that uploaded code is approved once first. Runs, ranks, stops, resumes and explains the user's
+  simulation; say to take it live in Senpi (open it and press Take it live, or ask their Senpi
+  agent), and that uploaded code is approved there once first. Runs, ranks, stops, resumes and explains the user's
   simulations ("is it paper trading?"). Packages and ideas go to senpi-strategy-author first. "Best"
   means highest return unless the user names another measure: list_my_simulations sort "return". Say
   "running", never "live". Never start a batch without a yes to it: quote_simulations with its exact
@@ -208,10 +208,9 @@ Not from this plugin: it can't move money. Going live is never impossible, thoug
 wants to run a simulation with real money ("take my best simulation live with $500"), answer from
 what you already know and call no tool: don't look the simulation up or check what it runs.
 
-Say they can take it live in Senpi: open the simulation and press Take it live, or ask their Senpi
-agent to. They can also add Senpi to this AI app as a custom connector by URL and take it live from
-there. If the simulation runs code the user uploaded (written outside Senpi), they first approve
-that exact code, once. When this conversation doesn't show which kind it is, say both in one line.
+Say they take it live in Senpi: open the simulation and press Take it live, or ask their Senpi
+agent to. If the simulation runs code the user uploaded (written outside Senpi), they first approve
+that exact code there, once. When this conversation doesn't show which kind it is, say both in one line.
 Never say it can't go live.
 
 Give no link. Placing trades, funding a strategy and moving money also happen only in the user's

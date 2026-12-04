@@ -238,14 +238,12 @@ Read every file before you change any of them.
 
 Nothing goes live from this conversation: this plugin can't move money. Going live is never
 impossible. The user takes an uploaded strategy live in Senpi, on the website or the app, by asking
-their Senpi agent to take the simulation live. Or they add Senpi to this AI app as a custom
-connector by URL and take it live from there. Because the code was written outside Senpi, they
-first approve that exact code, once; no real money moves before they do. A strategy from Senpi's
+their Senpi agent to take the simulation live. Because the code was written outside Senpi, they
+first approve that exact code there, once; no real money moves before they do. A strategy from Senpi's
 catalog needs no code approval.
 
 When the user asks whether it can go live, or asks you to take it live, say exactly that: take it
-live in Senpi by asking your Senpi agent, or add Senpi as a custom connector by URL and do it
-there, approving the code when asked. Never say it can't go live. Give no link and call no tool.
+live in Senpi and approve the code there. Never say it can't go live. Give no link and call no tool.
 
 ## Presenting the result
 
