@@ -49,14 +49,18 @@ that people already on it keep).
 - **Tiers carry no benefit right now**: no fee change, nothing unlocked. Don't bring tiers up,
   never suggest reaching or keeping one; if asked, say tiers carry no benefit right now. Points
   still accrue at the plan multiplier and still set leaderboard rank.
-- **Out of credits on an active plan stops AI chat and simulations, not the agent**: live
-  strategies keep trading. A top-up or an upgrade brings chat back now, otherwise the renewal does,
-  and the paused simulations resume by themselves as far as the new credits cover. With no plan,
-  running out of bought credits is a lapse: the next rule applies.
+- **Out of credits on an active plan stops AI chat and simulations, not live strategies**: they
+  keep trading. An agent with no money on it (no open position and no wallet holding more than
+  $10) is paused within the hour, and comes back by itself when credits are added. A top-up or an
+  upgrade brings chat back now, otherwise the renewal does, and the paused simulations resume by
+  themselves as far as the new credits cover. With no plan, running out of bought credits is a
+  lapse: the next rule applies.
 - **A lapsed plan pauses everything**: when a trial or plan expires or a renewal fails, the agent
   and every strategy on it pause — no scans, no new entries, no stop moves. Open positions stay
-  open; a stop already resting on the exchange still triggers; funds stay withdrawable. Never tell
-  a user a subscription is not needed.
+  open; a stop already resting on the exchange still triggers; funds stay withdrawable. Once the
+  account is paid up the agent comes back by itself and starts its strategies again, with nothing
+  to unpause or recreate, unless the lapse ran long enough that the agent was deleted (the user
+  then starts with a new agent). Never tell a user a subscription is not needed.
 - **What spends credits**: every message the user sends and every tool turn the agent runs. Long
   threads cost more, because the whole conversation is re-sent each turn: a fresh thread is cheaper
   than a long one. Scheduled check-ins the agent runs for the user (a recurring monitor of a
