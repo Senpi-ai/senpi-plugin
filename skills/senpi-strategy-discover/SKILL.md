@@ -116,7 +116,7 @@ up a number. This is context for the choice, not a signal to act on.
   then put money on that one (senpi-simulations). Their call. A user who already asked for live
   gets the pointer and no question.
 - Encourage the user to code their own strategy from their idea (senpi-strategy-author): a catalog
-  strategy is a starting point, not the end. Say that their own code runs as simulations for now.
+  strategy is a starting point, not the end.
 - Always end with the honest boundary: reviewing, funding, and starting a strategy with real money
   happen in the user's Senpi account at senpi.ai. Here the user can only try it as a simulation, on
   virtual money (senpi-simulations). Never imply you deployed anything.
