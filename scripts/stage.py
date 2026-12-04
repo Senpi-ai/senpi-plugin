@@ -11,9 +11,18 @@ agent installs from.
   dev   the dev connector, and the version becomes <version>-dev.<build>, so
         each publish is a new version for an agent that updates plugins by it
 
+What is staged is the full package, the one people install from the setup
+prompt. It differs from the directory package (the source as the app
+directories list it) in two ways:
+
+  - its server address carries ?toolset=full, so the connector knows the
+    install and tells it the latest plugin version
+  - it carries the skills under full/skills (senpi-update), each stamped with
+    the staged version, the plugin's name and the environment's setup guide
+
 Usage: python3 scripts/stage.py --env dev|prod --source DIR --out DIR [--build N]
 """
-import argparse, json, pathlib, shutil, subprocess, sys
+import argparse, json, pathlib, re, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 SERVERS = {
@@ -23,6 +32,14 @@ SERVERS = {
 # What an install needs. Everything else in the source (.github, scripts) stays out.
 FILES = ["plugin.json", "mcp.json", "README.md", "LICENSE", ".gitignore"]
 FOLDERS = ["skills", "assets"]
+# The full package's own address and skills (see the module text).
+TOOLSET = "?toolset=full"
+FULL_SKILLS = HERE.parent / "full" / "skills"
+GUIDES = {
+    "prod": "https://senpi.ai/agents.md",
+    "dev": "https://dev.senpi.ai/agents.md",
+}
+PLACEHOLDER = re.compile(r"\{\{([A-Z]+)\}\}")
 GENERATED = [
     ".mcp.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
     ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", ".grok-plugin/plugin.json",
@@ -33,6 +50,24 @@ SKIP = shutil.ignore_patterns(".DS_Store", "Thumbs.db", "desktop.ini", "__MACOSX
 
 def dump(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def add_full_skills(out, values):
+    """Copy full/skills into the stage, filling {{NAME}} style placeholders."""
+    added = []
+    for skill in sorted(p for p in FULL_SKILLS.iterdir() if (p / "SKILL.md").is_file()):
+        dest = out / "skills" / skill.name
+        if dest.exists():
+            sys.exit(f"the source already has a skill named {skill.name}")
+        shutil.copytree(skill, dest, ignore=SKIP)
+        for path in sorted(p for p in dest.rglob("*.md")):
+            text = path.read_text()
+            unknown = sorted(set(PLACEHOLDER.findall(text)) - set(values))
+            if unknown:
+                sys.exit(f"{path.relative_to(out)} has placeholders with no value: {unknown}")
+            path.write_text(PLACEHOLDER.sub(lambda m: values[m.group(1)], text))
+        added.append(skill.name)
+    return added
 
 
 def main():
@@ -66,9 +101,11 @@ def main():
     if a.env == "dev":
         plugin["version"] = f"{plugin['version']}-dev.{a.build}"
         dump(out / "plugin.json", plugin)
+    url = SERVERS[a.env] + TOOLSET
     for server in mcp["mcpServers"].values():
-        server["url"] = SERVERS[a.env]
+        server["url"] = url
     dump(out / "mcp.json", mcp)
+    added = add_full_skills(out, {"VERSION": plugin["version"], "NAME": plugin["name"], "GUIDE": GUIDES[a.env]})
 
     # build-manifests.py writes beside its own parent folder, so run a copy from the stage.
     tools = out / "scripts"
@@ -88,7 +125,8 @@ def main():
     if leftovers:
         sys.exit(f"staged files that must not ship: {leftovers}")
     skills = sorted(p.parent.name for p in (out / "skills").glob("*/SKILL.md"))
-    print(f"{out}: {plugin['name']} {plugin['version']}, {len(skills)} skills, server {SERVERS[a.env]}")
+    print(f"{out}: {plugin['name']} {plugin['version']}, {len(skills)} skills "
+          f"({', '.join(added)} added for the full package), server {url}")
 
 
 if __name__ == "__main__":

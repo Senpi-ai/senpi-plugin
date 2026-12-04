@@ -1,6 +1,8 @@
 name: publish
-# Builds the plugin for one environment from a branch you pick, and can push
-# the result to the dist/<environment> branch, which is what an agent installs:
+# Builds the full package of the plugin (the one people install from the setup
+# prompt: scripts/stage.py says how it differs from the directory package) for
+# one environment from a branch you pick, and can push the result to the
+# dist/<environment> branch, which is what an agent installs:
 #
 #   claude plugin marketplace add "Senpi-ai/senpi-plugin#dist/dev"
 #
@@ -11,6 +13,10 @@ name: publish
 # because main and the launch branches hold only the plugin. With "publish" off
 # it only builds: the zip is kept as the run's artifact and no branch changes.
 # A pull request into release runs it as a build-only check on that branch.
+#
+# A publish whose build differs from the published one under the same version
+# fails: raise the version in the source's plugin.json first. A dev build's
+# version ends in the run number, so it is always new.
 on:
   workflow_dispatch:
     inputs:
@@ -34,6 +40,7 @@ on:
     paths:
       - .github/workflows/publish.yml
       - scripts/**
+      - full/**
 
 permissions:
   contents: read
@@ -93,8 +100,10 @@ jobs:
           SHA: ${{ steps.stage.outputs.sha }}
         run: |
           branch="dist/$ENVIRONMENT"
+          published=""
           if git fetch -q --depth 1 origin "refs/heads/$branch"; then
             git checkout -q -B "$branch" FETCH_HEAD
+            published=$(python3 -c "import json; print(json.load(open('plugin.json'))['version'])")
           else
             git checkout -q --orphan "$branch"
           fi
@@ -102,6 +111,18 @@ jobs:
           git clean -fdxq
           cp -R ../stage/. .
           git add -A
+          if git diff --cached --quiet; then
+            echo "::notice::$branch already holds this build of $VERSION: nothing to publish"
+            exit 0
+          fi
+          # An agent updates a plugin by its version, so a build that differs
+          # from the published one under the same version would never reach
+          # anyone who already installed it.
+          if [ "$published" = "$VERSION" ]; then
+            echo "::error::$branch already holds $VERSION and this build differs from it. Raise the version in plugin.json on $SOURCE, then publish again."
+            git diff --cached --stat
+            exit 1
+          fi
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "$VERSION ($ENVIRONMENT) from ${SOURCE:-$GITHUB_REF_NAME}@${SHA:0:7}"
@@ -124,6 +145,8 @@ jobs:
               echo "  claude plugin marketplace add \"$GITHUB_REPOSITORY#dist/$ENVIRONMENT\""
               echo "  claude plugin install senpi-agent@senpi"
               echo '  ```'
+              echo "- This is the full package: its server address carries \`?toolset=full\` and it has the \`senpi-update\` skill."
+              echo "- To tell installed plugins about it, set \`OPEN_MCP_PLUGIN_LATEST_VERSION=$VERSION\` on the $ENVIRONMENT connector."
             else
               echo "- Build only: no branch was changed"
             fi
