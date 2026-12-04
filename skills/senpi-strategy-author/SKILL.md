@@ -4,7 +4,7 @@ description: >-
   Write the user's own Senpi strategy as a package, upload it to their Senpi agent and run it as
   simulations: "write me a strategy that fades funding spikes", "help me create a strategy", "fix
   my strategy, it failed", an X take or an idea to trade. Build it with the user, a catalog
-  template only when they ask. Then propose it as written plus two to four variations that each
+  template only when they ask. Then propose it as written plus three to ten variations that each
   change one thing, as simulations (senpi-simulations quotes them), with each one's credits an
   hour, the total, the budget and how often it trades, and ask once: simulate these first, or take
   it live as it is now? Only "simulate", "yes", "go" or a tapped choice starts them; "sounds
@@ -22,7 +22,7 @@ Building a strategy takes minutes, and the user sees nothing while you read, wri
 you send is the only sign of progress.
 
 - First, before any reference file or tool call, send the plan in a few short lines (a task
-  list where the client shows one):
+  list where the client shows one), unless the user has no thesis yet (see When to use it):
   1. Check the markets it trades.
   2. Write the strategy.
   3. Put it on your Senpi agent.
@@ -55,8 +55,14 @@ live, and an uploaded strategy can't go live yet.
 - The user wants changes to a package they or you wrote earlier.
 - A simulation of an uploaded package trades nothing, or fails, and needs a fix.
 
-Ask what the strategy should trade, what signal it acts on, long, short or both, and how risky it
-may be, when the user has not said. Ask only what is missing. Then build.
+When the user has no thesis yet ("help me create a strategy"), don't open with questions or a list
+of assets to pick from. Read the market first (senpi-market-pulse, senpi-signals) and, in place of
+those skills' closing offers, propose a strategy to code that it supports: its thesis, what the
+scanner reads, how a setup is scored, the entry and the exit. Then ask one question: build this,
+or do they already have a thesis in mind? The plan above starts once they answer.
+
+When they have a thesis, ask only what is missing of: what it trades, what signal it acts on,
+long, short or both, and how risky it may be. Then build.
 
 ## Read only what the step needs
 
@@ -193,9 +199,10 @@ in ROE (percent of margin), not percent of price. How to choose and explain them
    The same stop rule applies.
 5. **Simulate** with `create_simulations {package_id, variants, budget_usd, idempotency_key,
    quote_id}`, only after senpi-simulations' quote, show, ask and the user's yes to that exact
-   batch. Unless they named a count, propose the package as written plus two to four variations,
-   each one change to what the design left open (scoring, a scanner threshold, entry or exit
-   management), said in plain words with what it tests. Put the quote's rate on every line and the
+   batch. Unless they named a count, propose the package as written (the control) plus three to
+   ten variations, depending on how much the design left open, each one change to it (scoring, a
+   scanner threshold, entry or exit management), said in plain words with what it tests. Put the
+   quote's rate on every line and the
    total under them, e.g. "2. Deeper dips only: buys an 8% dip instead of 5% · $1,000 · 10 credits an
    hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade. Close with one
    question: "simulate these first, or take it live as it is now?" After a no, never offer a simulation again in this conversation, not even "if you change

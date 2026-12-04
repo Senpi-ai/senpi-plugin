@@ -2,16 +2,16 @@
 name: senpi-simulations
 description: >-
   Not for a live ask ("deploy X live", "put $300 in X"): point to the Senpi app and stop, with no
-  simulation offer or simulate-or-live question. Runs, ranks, stops and resumes the user's Senpi
-  simulations. Packages and ideas go to senpi-strategy-author first. "Best" means highest return
-  unless the user names another measure: list_my_simulations sort "return". Say "running", never
-  "live". Never start a batch without a yes to it: quote_simulations with its exact arguments,
-  show every variant and the credits an hour and a day, ask, end your turn. "Simulate", "yes",
-  "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
+  simulation offer or simulate-or-live question. Runs, ranks, stops, resumes and explains the user's
+  simulations ("is it paper trading?"). Packages and ideas go to senpi-strategy-author first. "Best"
+  means highest return unless the user names another measure: list_my_simulations sort "return". Say
+  "running", never "live". Never start a batch without a yes to it: quote_simulations with its exact
+  arguments, show every variant and the credits an hour and a day, ask, end your turn. "Simulate",
+  "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
   simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
   create_simulations only after a yes to the latest quote, with its arguments and quote_id. Before
   "take my simulation live", call get_strategy_package with its simulation_id: an uploaded package
-  never goes live, even in the Senpi app; it stays a simulation.
+  never goes live, even in the Senpi app.
 ---
 
 # Simulations
@@ -21,28 +21,66 @@ same markets and takes the same signals as the live strategy would, and no real 
 running simulation uses Senpi credits every hour. A **group** holds the variations of one strategy;
 a **variant** is one simulation in it, with its own settings.
 
+No AI decides a trade once a simulation runs: the strategy's code does, on the same live prices
+for every variant. That makes it a test: a control (the strategy as it is) next to variations that
+each change one setting, started together on the same budget, then ranked. Unless the user asked
+for live, encourage simulating several variations before real money: it shows which settings earn
+their place before any money is at risk.
+
 Two limits decide how many run, nothing else:
 
 - **Credits.** A simulation starts only while the user's credits cover the next hour of everything
-  already running plus the new ones. When credits run out, every simulation and strategy stops and
-  the agent pauses. There is no grace period.
-- **The agent's box.** Simulations run on the user's Senpi agent, which grows from 4 to 8 to 16 GB
-  to fit them. Past 16 GB the rest don't start (BOX_FULL).
+  already running plus the new ones. When credits run out, every simulation pauses, with no grace
+  period. They resume by themselves once credits are added (a top-up, an upgrade or the renewal),
+  oldest first, as far as the new credits cover. Live strategies keep trading on an active plan. An
+  agent with no money on it, or with no plan, pauses too, and comes back by itself once the user
+  adds credits or subscribes.
+- **The agent's box.** Simulations run on the user's Senpi agent. Its size follows what the account
+  pays for, not how many simulations are asked for: every account gets a starting size, and a
+  plan, bought credits or auto top-up raise it, usually within a minute or two. What doesn't fit
+  doesn't start, and the answer says why.
+
+## How it works, when the user asks
+
+- **Asked if it is paper trading, say yes: paper trading modernized for the AI era.** Paper
+  trading tested one idea at a time. Here an AI agent codes the strategy and runs many versions
+  of it at once, all day, on Hyperliquid's live market with virtual money. Then give the details
+  below.
+- **The strategy's real code, on the real runtime.** The same code and the same runtime as a live
+  strategy, on the user's own Senpi agent.
+- **Only the exchange is simulated.** Its orders go to Senpi's simulated exchange, not to
+  Hyperliquid, from a wallet with a virtual balance that can't send or receive funds.
+- **The market is real.** Hyperliquid's live mainnet prices, order book and funding: not the
+  testnet, and not a replay of the past.
+- **Fills are modeled.** Each order is priced against the top 20 levels of the live order book; a
+  market order is a limit 3% from the mid, with no random slippage added. Hyperliquid's base fees
+  and hourly funding are charged, and stops are checked every 3 seconds. Left out: queue position,
+  market impact and latency, so live fills can differ.
+- **Never guess past this**, and never say you can't tell how it runs. Give the page that answers
+  the question:
+  [what it is](https://senpi.ai/resources/learn/ai-trading-simulations-on-hyperliquid),
+  [how it works](https://senpi.ai/resources/learn/how-hypersim-works),
+  [how orders fill](https://senpi.ai/resources/learn/how-simulated-orders-fill-on-senpi),
+  [testing many versions](https://senpi.ai/resources/learn/test-strategy-versions-in-hypersim),
+  [taking one live](https://senpi.ai/resources/learn/take-a-hypersim-simulation-live).
 
 ## Run a batch
 
 1. **The strategy.** A catalog id from `browse_strategy_catalog` (for example `hawk`), or one of the
    user's running simulations as `from_simulation_id`: its variations join its group.
-2. **How many.** Exactly the number the user asked for. When they named no number, propose the
-   strategy as it is plus two to four variations, and start only the ones they say yes to. Never
-   add a variant they did not say yes to, a base included: when they ask for 3, the batch has 3.
+2. **How many.** Exactly the number the user asked for. When they named no number, propose a
+   control (the strategy as it is) plus three to ten variations, depending on the strategy: about
+   three when it has one or two settings worth testing, up to ten when its scoring, thresholds,
+   entries and exits each leave something open. Start only the ones they say yes to. Never add a
+   variant they did not say yes to, a base included: when they ask for 3, the batch has 3.
 3. **The variants.** Vary what the user asked about. When they named no setting, pick what tests
    the strategy, one change per variant: its scoring (the entry score), a scanner threshold, its
    entry management (cooldown, size, leverage, never above the catalog's `leverage_max`) or its exit
-   management (stop, trailing, profit lock). Keep each far enough from the strategy's own value to
-   show a difference, and say in plain words what it tests ("pickier entries: score 7 instead of
-   5"). Each variant is a `settings` map applied over the strategy's own, with a short `label` that
-   says what it changes (`lev3`, `score7`).
+   management (stop, trailing, profit lock; never a timed close or weak-peak cut the strategy does
+   not already use). Keep each far enough from the strategy's own value to show a difference, and
+   say in plain words what it tests ("pickier entries: score 7 instead of 5"). Each variant is a
+   `settings` map applied over the strategy's own, with a short `label` that says what it changes
+   (`lev3`, `score7`).
 4. **Setting keys.** Use only keys you have read for this strategy. For a catalog strategy, read
    `get_catalog_strategy` before you show the batch: its `settings` lists every key a variant can
    change, with the strategy's own value. Show each variant's exact values, and after the yes start
@@ -106,12 +144,20 @@ how many started of how many asked, which ones did not start and why, what the s
 an hour, and how long the credits last.
 
 - **A partial answer is the normal answer at a limit.** `not_started` lists each variant that did
-  not start with its reason: `BOX_FULL` (the agent's box is at its largest size), `insufficient_credits`
-  (the credits don't cover the next hour), `invalid` (a setting the strategy doesn't have, or a
-  repeated label: its detail says which) or `failed`. Say which ones and why, in plain words. Never
-  start them again on your own: room on the box comes from stopping other simulations, and credits
-  are added in the Senpi app. An `invalid` variant can be fixed and started in a new batch with a
-  new key.
+  not start with its reason and a detail: `insufficient_credits` (the credits don't cover the next
+  hour), `invalid` (a setting the strategy doesn't have, or a repeated label: its detail says
+  which), `failed`, or one of three about the agent's box:
+  - `BOX_UPGRADE`: it doesn't fit, and the account hasn't paid for a larger agent. One comes with
+    bought credits, auto top-up or a plan, all in the user's Senpi account, usually within a
+    minute or two. Stopping a simulation or starting fewer makes room without it.
+  - `BOX_MEMORY`: the agent is being made larger right now, or its size couldn't be read (the
+    detail says which). They can be tried again in a couple of minutes.
+  - `BOX_FULL`: the agent is at its largest size. Room comes only from stopping other simulations.
+
+  Say which ones and why, in plain words: where the `message` names one of these in capitals, say
+  what it means instead. Never start them again on your own: once there is room or credits, they
+  go in a new batch with a new key, quoted and shown first. Credits are added in the Senpi app. An
+  `invalid` variant can be fixed and started the same way.
 - **They start one after another.** A started variant's id is empty until its deploy creates it.
   Call `create_simulations` again with the same `idempotency_key` to read each one's progress and
   id; nothing new starts.

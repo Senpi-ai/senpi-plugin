@@ -3,9 +3,10 @@ name: senpi-account-status
 description: >-
   The user's own standing across Senpi, with the Senpi connector. Use for "how many points do I
   have?", "what's my rank?", "what are my fees?", "my referral rewards", "what plan am I on?",
-  "how many credits do I have left?". Calls get_account_status (the user's own account). A question
-  about which plans Senpi has or what one costs is answered with a link to senpi.ai/pricing, never
-  a list. Read-only.
+  "how many credits do I have left?", and what running out of credits or a lapsed plan stops
+  ("what happens if I run out of credits?", "do my strategies stop?"). Calls get_account_status
+  (the user's own account). A question about which plans Senpi has or what one costs is answered
+  with a link to senpi.ai/pricing, never a list. Read-only.
 ---
 
 # Senpi Account Status
@@ -49,10 +50,18 @@ that people already on it keep).
 - **Tiers carry no benefit right now**: no fee change, nothing unlocked. Don't bring tiers up,
   never suggest reaching or keeping one; if asked, say tiers carry no benefit right now. Points
   still accrue at the plan multiplier and still set leaderboard rank.
-- **A lapsed plan pauses everything**: when a trial or plan expires, a renewal fails, or the
-  cycle's credits run out, the agent and every strategy on it pause — no scans, no new entries,
-  no stop moves. Open positions stay open; a stop already resting on the exchange still triggers;
-  funds stay withdrawable. Never tell a user a subscription is not needed.
+- **Out of credits on an active plan stops AI chat and simulations, not live strategies**: they
+  keep trading. An agent with no money on it (no open position and no wallet holding more than
+  $10) is paused within the hour, and comes back by itself when credits are added. A top-up or an
+  upgrade brings chat back now, otherwise the renewal does, and the paused simulations resume by
+  themselves as far as the new credits cover. With no plan, running out of bought credits is a
+  lapse: the next rule applies.
+- **A lapsed plan pauses everything**: when a trial or plan expires or a renewal fails, the agent
+  and every strategy on it pause — no scans, no new entries, no stop moves. Open positions stay
+  open; a stop already resting on the exchange still triggers; funds stay withdrawable. Once the
+  account is paid up the agent comes back by itself and starts its strategies again, with nothing
+  to unpause or recreate, unless the lapse ran long enough that the agent was deleted (the user
+  then starts with a new agent). Never tell a user a subscription is not needed.
 - **What spends credits**: every message the user sends and every tool turn the agent runs. Long
   threads cost more, because the whole conversation is re-sent each turn: a fresh thread is cheaper
   than a long one. Scheduled check-ins the agent runs for the user (a recurring monitor of a
@@ -73,7 +82,7 @@ that people already on it keep).
   until then. There are no refunds for the unused part of a cycle.
 - **The free trial lasts 14 days** from when the user deploys their agent, and is one-time. Never
   quote a credit figure for the trial: the starting amount has changed more than once, and the
-  user's subscription page is the only source. When it ends or runs out, the agent and its
+  user's subscription page is the only source. When it ends, the agent and its
   strategies pause, but open positions are **not** auto-closed and funds are untouched.
 - **Plan prices and credit sizes are not read here**: never quote one from memory or this file.
   senpi.ai/pricing shows them.
