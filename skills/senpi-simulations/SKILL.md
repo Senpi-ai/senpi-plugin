@@ -63,6 +63,11 @@ Two limits decide how many run, nothing else:
   [how orders fill](https://senpi.ai/resources/learn/how-simulated-orders-fill-on-senpi),
   [testing many versions](https://senpi.ai/resources/learn/test-strategy-versions-in-hypersim),
   [taking one live](https://senpi.ai/resources/learn/take-a-hypersim-simulation-live).
+- **Then give them a way in.** A user who asks what this is or how it works ("what's HyperSim?",
+  "how does this work?") usually has nothing to test yet. After the answer, name two or three
+  ideas they could test: from Senpi's starter ideas (`list_strategy_ideas`, where your tools have
+  it; leave out any whose moment has passed) or from what the market is doing. Offer to read the
+  market and build one with them, or their own idea (senpi-strategy-author).
 
 ## Run a batch
 
