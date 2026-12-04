@@ -35,8 +35,10 @@ Two limits decide how many run, nothing else:
   oldest first, as far as the new credits cover. Live strategies keep trading on an active plan. An
   agent with no money on it, or with no plan, pauses too, and comes back by itself once the user
   adds credits or subscribes.
-- **The agent's box.** Simulations run on the user's Senpi agent, which grows from 4 to 8 to 16 GB
-  to fit them. Past 16 GB the rest don't start (BOX_FULL).
+- **The agent's box.** Simulations run on the user's Senpi agent. Its size follows what the account
+  pays for, not how many simulations are asked for: every account gets a starting size, and a
+  plan, bought credits or auto top-up raise it, usually within a minute or two. What doesn't fit
+  doesn't start, and the answer says why.
 
 ## How it works, when the user asks
 
@@ -142,12 +144,20 @@ how many started of how many asked, which ones did not start and why, what the s
 an hour, and how long the credits last.
 
 - **A partial answer is the normal answer at a limit.** `not_started` lists each variant that did
-  not start with its reason: `BOX_FULL` (the agent's box is at its largest size), `insufficient_credits`
-  (the credits don't cover the next hour), `invalid` (a setting the strategy doesn't have, or a
-  repeated label: its detail says which) or `failed`. Say which ones and why, in plain words. Never
-  start them again on your own: room on the box comes from stopping other simulations, and credits
-  are added in the Senpi app. An `invalid` variant can be fixed and started in a new batch with a
-  new key.
+  not start with its reason and a detail: `insufficient_credits` (the credits don't cover the next
+  hour), `invalid` (a setting the strategy doesn't have, or a repeated label: its detail says
+  which), `failed`, or one of three about the agent's box:
+  - `BOX_UPGRADE`: it doesn't fit, and the account hasn't paid for a larger agent. One comes with
+    bought credits, auto top-up or a plan, all in the user's Senpi account, usually within a
+    minute or two. Stopping a simulation or starting fewer makes room without it.
+  - `BOX_MEMORY`: the agent is being made larger right now, or its size couldn't be read (the
+    detail says which). They can be tried again in a couple of minutes.
+  - `BOX_FULL`: the agent is at its largest size. Room comes only from stopping other simulations.
+
+  Say which ones and why, in plain words: where the `message` names one of these in capitals, say
+  what it means instead. Never start them again on your own: once there is room or credits, they
+  go in a new batch with a new key, quoted and shown first. Credits are added in the Senpi app. An
+  `invalid` variant can be fixed and started the same way.
 - **They start one after another.** A started variant's id is empty until its deploy creates it.
   Call `create_simulations` again with the same `idempotency_key` to read each one's progress and
   id; nothing new starts.
