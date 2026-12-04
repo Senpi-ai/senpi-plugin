@@ -54,8 +54,8 @@ network:                       # optional; only for a scanner that calls an outs
   scheme, port, path, wildcard or IP address. Validation fails on any other entry
   (`E_PACKAGE_NETWORK_HOST`). Simulations do not block other hosts yet. The list is part of the
   package: changing it is a code change.
-- Never add a `simulation:` key. An uploaded package runs only as simulations; the package does
-  not choose.
+- Never add a `simulation:` key. From here an uploaded package runs only as simulations; the
+  package does not choose.
 - Never add `instances:` for a flat package.
 
 ## Linkage in `runtime.yaml`
