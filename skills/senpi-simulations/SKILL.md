@@ -30,8 +30,10 @@ their place before any money is at risk.
 Two limits decide how many run, nothing else:
 
 - **Credits.** A simulation starts only while the user's credits cover the next hour of everything
-  already running plus the new ones. When credits run out, every simulation and strategy stops and
-  the agent pauses. There is no grace period.
+  already running plus the new ones. When credits run out, every simulation pauses, with no grace
+  period. They resume by themselves once credits are added (a top-up, an upgrade or the renewal),
+  oldest first, as far as the new credits cover. Live strategies keep trading on an active plan;
+  with no plan, the agent pauses too until the user buys credits or subscribes.
 - **The agent's box.** Simulations run on the user's Senpi agent, which grows from 4 to 8 to 16 GB
   to fit them. Past 16 GB the rest don't start (BOX_FULL).
 
