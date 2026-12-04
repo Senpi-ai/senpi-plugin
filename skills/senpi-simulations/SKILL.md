@@ -205,18 +205,19 @@ an hour, and how long the credits last.
 
 ## Taking a simulation live
 
-Not here. When the user wants to run a simulation with real money ("take my best simulation live
+Not from this plugin: it can't move money. Going live is never impossible, though. When the user wants to run a simulation with real money ("take my best simulation live
 with $500"), first find out whether it runs a strategy the user uploaded:
 1. Find the simulation's id with `list_my_simulations` if you don't have it.
 2. Call `get_strategy_package {simulation_id}`. An answer with a package id means uploaded code.
 
-- **Uploaded:** say to open Senpi and ask their Senpi agent to take it live. Because the code was
-  written outside Senpi, the agent first asks them to approve that exact code, once. Never say it
-  can't go live.
+- **Uploaded:** say to take it live in Senpi by asking their Senpi agent, or to add Senpi to this
+  AI app as a custom connector by URL and take it live from there. Because the code was written
+  outside Senpi, they first approve that exact code, once. Never say it can't go live.
 - **No package id:** say to open the simulation in Senpi and press Take it live, or ask their
-  Senpi agent to.
-- **Not found** (a stopped simulation no longer runs on the agent): say to ask their Senpi agent
-  to take it live, and that code they uploaded needs their approval there first.
+  Senpi agent to, or add Senpi as a custom connector by URL and do it from there.
+- **Not found** (a stopped simulation no longer runs on the agent): say to ask their Senpi agent,
+  or Senpi added as a custom connector by URL, to take it live, and that code they uploaded needs
+  their approval first.
 
 Give no link and call no other tool. Placing trades, funding a strategy and moving money also
 happen only in the user's Senpi account.
