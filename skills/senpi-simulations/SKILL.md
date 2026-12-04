@@ -10,8 +10,8 @@ description: >-
   "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
   simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
   create_simulations only after a yes to the latest quote, with its arguments and quote_id. Before
-  "take my simulation live", call get_strategy_package with its simulation_id: an uploaded package
-  never goes live, even in the Senpi app.
+  "take my simulation live", call get_strategy_package with its simulation_id: uploaded code goes
+  live in Senpi once the user approves it.
 ---
 
 # Simulations
@@ -210,12 +210,13 @@ with $500"), first find out whether it runs a strategy the user uploaded:
 1. Find the simulation's id with `list_my_simulations` if you don't have it.
 2. Call `get_strategy_package {simulation_id}`. An answer with a package id means uploaded code.
 
-- **Uploaded:** it runs as simulations only and can't go live yet, here or in the Senpi app.
-  Say the strategy stays a simulation. Don't send the user to the app or their Senpi agent to take
-  it live.
-- **No package id:** say to open the simulation in Senpi and press Take it live.
-- **Not found** (a stopped simulation no longer runs on the agent): say that a strategy the user
-  uploaded stays a simulation, and any other is taken live from its page in Senpi.
+- **Uploaded:** say to open Senpi and ask their Senpi agent to take it live. Because the code was
+  written outside Senpi, the agent first asks them to approve that exact code, once. Never say it
+  can't go live.
+- **No package id:** say to open the simulation in Senpi and press Take it live, or ask their
+  Senpi agent to.
+- **Not found** (a stopped simulation no longer runs on the agent): say to ask their Senpi agent
+  to take it live, and that code they uploaded needs their approval there first.
 
 Give no link and call no other tool. Placing trades, funding a strategy and moving money also
 happen only in the user's Senpi account.

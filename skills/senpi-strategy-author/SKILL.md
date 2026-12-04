@@ -10,7 +10,7 @@ description: >-
   it live as it is now? Only "simulate", "yes", "go" or a tapped choice starts them; "sounds
   good", "your call", "you pick" and "ok" are not: recommend simulating and ask again. After a no,
   never offer a simulation again in this conversation. Simulations use virtual money and Senpi
-  credits. An uploaded strategy runs only as simulations, here and in the Senpi app. It takes
+  credits. Never takes it live: the user does that in Senpi, approving the code once. It takes
   minutes: first send a five-step plan, then one line as each step ends.
 ---
 
@@ -47,7 +47,7 @@ Your code only reads data and says what it would trade.
 
 This skill does not pick a catalog strategy for the user (senpi-strategy-discover does) and does
 not run simulations of catalog strategies (senpi-simulations does). It never takes a strategy
-live, and an uploaded strategy can't go live yet.
+live itself: the user does that in Senpi (see Going live).
 
 ## When to use it
 
@@ -236,12 +236,14 @@ Read every file before you change any of them.
 
 ## Going live
 
-An uploaded strategy runs as simulations only and can't go live yet, from this conversation, the
-Senpi app or the user's Senpi agent. Senpi runs code written outside Senpi only as simulations.
+Nothing goes live from this conversation. The user takes an uploaded strategy live in Senpi: they
+open Senpi and ask their Senpi agent to take the simulation live. Because the code was written
+outside Senpi, the agent first asks them to approve that exact code, once; no real money moves
+before they do. A strategy from Senpi's catalog needs no code approval.
 
-When the user asks whether it can go live, or asks you to take it live, say exactly that: the
-strategy stays a simulation. Don't send them to the app or their Senpi agent to take it live, give
-no link and call no tool. A strategy from Senpi's catalog can be taken live in the Senpi app.
+When the user asks whether it can go live, or asks you to take it live, say exactly that: open
+Senpi, ask your Senpi agent, approve the code when it asks. Never say it can't go live. Give no
+link and call no tool.
 
 ## Presenting the result
 
