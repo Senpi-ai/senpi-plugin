@@ -1,17 +1,16 @@
 ---
 name: senpi-simulations
 description: >-
-  Not for a live ask ("deploy X live", "put $300 in X"): point to the Senpi app and stop, with no
-  simulation offer or simulate-or-live question. Runs, ranks, stops, resumes and explains the user's
+  Not for a live ask ("take my simulation live", "put $300 in X"): call no tool, offer no
+  simulation; say to open it in Senpi and press Take it live, ask their Senpi agent, or add Senpi as
+  a custom connector by URL, and that uploaded code is approved once first. Runs, ranks, stops, resumes and explains the user's
   simulations ("is it paper trading?"). Packages and ideas go to senpi-strategy-author first. "Best"
   means highest return unless the user names another measure: list_my_simulations sort "return". Say
   "running", never "live". Never start a batch without a yes to it: quote_simulations with its exact
   arguments, show every variant and the credits an hour and a day, ask, end your turn. "Simulate",
   "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
   simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
-  create_simulations only after a yes to the latest quote, with its arguments and quote_id. Before
-  "take my simulation live", call get_strategy_package with its simulation_id: uploaded code goes
-  live in Senpi once the user approves it.
+  create_simulations only after a yes to the latest quote, with its arguments and quote_id.
 ---
 
 # Simulations
@@ -205,22 +204,18 @@ an hour, and how long the credits last.
 
 ## Taking a simulation live
 
-Not from this plugin: it can't move money. Going live is never impossible, though. When the user wants to run a simulation with real money ("take my best simulation live
-with $500"), first find out whether it runs a strategy the user uploaded:
-1. Find the simulation's id with `list_my_simulations` if you don't have it.
-2. Call `get_strategy_package {simulation_id}`. An answer with a package id means uploaded code.
+Not from this plugin: it can't move money. Going live is never impossible, though. When the user
+wants to run a simulation with real money ("take my best simulation live with $500"), answer from
+what you already know and call no tool: don't look the simulation up or check what it runs.
 
-- **Uploaded:** say to take it live in Senpi by asking their Senpi agent, or to add Senpi to this
-  AI app as a custom connector by URL and take it live from there. Because the code was written
-  outside Senpi, they first approve that exact code, once. Never say it can't go live.
-- **No package id:** say to open the simulation in Senpi and press Take it live, or ask their
-  Senpi agent to, or add Senpi as a custom connector by URL and do it from there.
-- **Not found** (a stopped simulation no longer runs on the agent): say to ask their Senpi agent,
-  or Senpi added as a custom connector by URL, to take it live, and that code they uploaded needs
-  their approval first.
+Say they can take it live in Senpi: open the simulation and press Take it live, or ask their Senpi
+agent to. They can also add Senpi to this AI app as a custom connector by URL and take it live from
+there. If the simulation runs code the user uploaded (written outside Senpi), they first approve
+that exact code, once. When this conversation doesn't show which kind it is, say both in one line.
+Never say it can't go live.
 
-Give no link and call no other tool. Placing trades, funding a strategy and moving money also
-happen only in the user's Senpi account.
+Give no link. Placing trades, funding a strategy and moving money also happen only in the user's
+Senpi account.
 
 ## Presenting the result
 
