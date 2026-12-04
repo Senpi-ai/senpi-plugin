@@ -18,8 +18,8 @@ before you tighten the stop.
 
 ## Pick a preset by horizon
 
-Copy one preset's `dsl_preset` block from [dsl-presets.yaml](dsl-presets.yaml) into
-`exit.dsl_preset`. Change at most one field.
+Start from one preset's `dsl_preset` block in [dsl-presets.yaml](dsl-presets.yaml), copied into
+`exit.dsl_preset`, then fit its numbers to the strategy (next section).
 
 | Preset | For | Stop from entry | First lock | Time cuts |
 |---|---|---|---|---|
@@ -42,6 +42,41 @@ Time cuts belong to the horizon, not to the preset:
 the cuts off. Keep `weak_peak_cut.min_value` below the first tier's `trigger_pct`, or the cut can
 close a trade that already locked profit.
 
+## Fit the numbers to the trade
+
+A preset's numbers are ROE, so their size in price changes with the leverage, and the same price
+move is ordinary on one asset and rare on another. Work out three things before you keep a number:
+
+1. **The move the entry bets on:** how far, and in how long. A fade of a 3% spike bets on a point or
+   two back within hours; a trend entry bets on several percent over days. The scanner's own
+   thresholds and lookbacks say which.
+2. **The asset's normal move in that time.** `get_asset_market_data` gives daily candles for 90
+   days: take the usual high-to-low range of a day, for each asset the strategy trades. A hold of
+   several days sees more than one day's range.
+3. **Each exit number as a price move:** ROE ÷ leverage.
+
+Then, in price terms:
+
+- **The stop from entry sits outside the normal move** for the time the trade lasts. Inside it,
+  ordinary movement closes the trade before the idea plays out.
+- **Say what a hit stop costs:** about `marginPct × max_loss_pct ÷ 100` percent of the free
+  balance, so 20% margin with an 18% stop is 3.6%. If that is too much, lower the margin, or lower
+  the leverage and `max_loss_pct` together so the price distance stays. Do not pull the stop back
+  inside the normal move.
+- **The first lock sits at a gain the bet should reach in its time.** Further out, nothing ever
+  locks: the stop and the time cut decide every trade and the ladder does nothing.
+- **A time cut matches how long the bet takes.** An idea that needs weeks, cut at 48 hours, is a
+  two-day trade.
+- **The ladder keeps its shape:** rising triggers, locks that never shrink, no lock of 0.
+
+Example: stocks whose usual day is about 3% of price, at 3x, on an idea that plays out in two
+days. `let_winners_run` unchanged puts the stop 2.7% of price from entry, inside one usual day, and
+the first lock at a 6.7% move, which few two-day trades make. If the idea needs 4.5% of room, that
+is `max_loss_pct: 13.5`; a first lock after a 3% gain is `trigger_pct: 9`.
+
+Move only the numbers that do not fit, usually `max_loss_pct` and the first triggers, and leave
+the rest of the preset as it is. Tell the user every number you moved and why.
+
 ## How the exit works
 
 - **Stop from entry.** `max_loss_pct` closes the trade when it has lost that much ROE.
@@ -51,6 +86,24 @@ close a trade that already locked profit.
 - **The stop follows the best price**, not the current one. It only moves up for a long and down for
   a short. Nothing is sold on the way up; a lock only sets where a reversal closes the trade.
 - **Every close is a full close.**
+- **The locks are the trailing stop.** From the first trigger on, the stop trails the best price.
+  A user who asks for a trailing stop is asking for this; no preset needs its early trail turned
+  on for it.
+- **The early trail is a second one, off in every preset.** With `phase1.enabled: true` the stop
+  follows `retrace_threshold` ROE behind the best price from the moment the trade opens, until the
+  first lock.
+  - It replaces the stop from entry whenever it is the tighter of the two. With a
+    `retrace_threshold` below `max_loss_pct` that is from the first minute, and `max_loss_pct`
+    never applies.
+  - A trade that rises a little and falls back closes at a loss: up 6% ROE and back, with a retrace
+    of 10, closes near -4%.
+  - It ends at the first lock; from there only the locks set the stop. If the trail stood higher
+    than the first lock's floor, the stop steps back: with a retrace of 10 and a first tier of
+    `{trigger_pct: 20, lock_hw_pct: 25}` it is about +10% just before +20% and +5% just after. A
+    first lock that keeps at least `100 × (1 - retrace ÷ trigger) + retrace ÷ leverage` percent
+    does not step back.
+  - While it is off, `retrace_threshold` does nothing. Left out, `enabled` means on: always write
+    it.
 
 Say it to the user in plain words before you name a preset:
 
@@ -70,9 +123,13 @@ Add a line for each time cut the chosen preset has.
 
 Offer a concrete alternative, never just a warning:
 
-- **First lock above about +40% ROE:** most trades never reach it, so nothing is ever locked.
-  Offer `balanced`, which starts at +10%.
+- **First lock further than the asset usually moves in the trade's time** (as a price move at the
+  leverage): most trades never reach it, so nothing is ever locked. Lower the trigger, or offer a
+  preset that locks sooner.
 - **`lock_hw_pct: 0`:** exits flat and still pays fees. Never ship one.
+- **A lock that keeps less than the fees:** a tier's floor is `trigger_pct × lock_hw_pct ÷ 100`
+  ROE, and the round trip's fees are their percent of the position × the leverage in ROE. A floor
+  under that closes a "locked" trade at a loss. Raise the trigger or the lock.
 - **Locks that shrink as triggers rise:** almost always a typo. Read it back.
 - **Preset against the idea:** a fader on `let_winners_run`, a multi-day trend on `scalp`.
 

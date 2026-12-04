@@ -33,8 +33,9 @@ description: >
   Trades xyz:SP500 and xyz:XYZ100. Every 5 minutes it measures each index's move over the last
   24 four-hour candles (4 days), picks the larger move past 1.5%, and goes long on a rise or short
   on a fall. Score 3, plus 2 for a move of 4% or more, plus 1 when 4h volume is rising. One
-  position at a time, 20% of the free balance at 3x. Exits on a stop 8% ROE below entry and
-  a ladder that starts locking gains at +20% ROE.
+  position at a time, 20% of the free balance at 3x. Exits on a stop 2.7% of price from entry
+  (8% ROE at 3x) and a ladder that first locks gains after a 6.7% move (+20% ROE): it gives a
+  trend weeks to run and locks nothing on a smaller move.
 
 strategy:
   wallet: "${INDEX_TREND_WALLET}"
@@ -92,7 +93,7 @@ actions:
 exit:
   engine: dsl
   interval_seconds: 60
-  dsl_preset:                       # let_winners_run, unchanged
+  dsl_preset:                       # let_winners_run; fit the numbers to your own strategy
     phase1:
       enabled: false
       max_loss_pct: 8.0
@@ -313,7 +314,8 @@ description: >
   every 3 minutes. Trades against the leaders' side when price moved 3% or more their way in four
   hours, at least 30 leaders hold it, their share is still rising over 15 minutes, and funding
   does not contradict the fade. 30% of the free balance at 7x, one position at a time. Exits on the
-  mean_reversion ladder: stop 6% ROE below entry, first lock at +5% ROE, out within 48 hours.
+  mean_reversion ladder: stop 0.9% of price from entry (6% ROE at 7x), first lock after a 0.7% move
+  (+5% ROE), out within 48 hours.
 
 strategy:
   wallet: "${CROWD_FADE_WALLET}"
@@ -371,7 +373,7 @@ actions:
 exit:
   engine: dsl
   interval_seconds: 30
-  dsl_preset:                       # mean_reversion, unchanged
+  dsl_preset:                       # mean_reversion; fit the numbers to your own strategy
     hard_timeout:
       enabled: true
       interval_in_minutes: 2880
