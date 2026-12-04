@@ -1,14 +1,16 @@
 # Senpi DSL exit presets
 # Copyright 2026 Senpi (https://senpi.ai) - MIT
 #
-# Copy ONE preset's dsl_preset block into runtime.yaml under exit: and change at most
-# one field. Pick it by how long a trade should last (exits-and-risk.md). default: balanced.
+# Start from ONE preset's dsl_preset block, copied into runtime.yaml under exit:. Pick it by
+# how long a trade should last, then fit its numbers to the strategy's leverage and assets
+# (exits-and-risk.md). default: balanced.
 #
 # max_loss_pct, retrace_threshold, trigger_pct and lock_hw_pct are ROE % (percent of
 # margin), not percent of price. At 5x leverage, max_loss_pct 8 is a 1.6% price move.
 #
-# Every preset ships phase1.enabled: false. That turns off only the phase-1 trailing
-# floor, which can close a trade that was in profit at a loss. max_loss_pct still
+# Every preset ships phase1.enabled: false. That turns off only the early trail (the
+# phase-1 trailing floor), which can close a trade that was in profit at a loss and ends
+# at the first lock. The phase2 tiers still trail the best price. max_loss_pct still
 # applies as the stop from entry: a disabled phase1 is never "no stop".
 # retrace_threshold is kept but has no effect while phase1 is disabled.
 #

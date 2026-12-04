@@ -71,10 +71,11 @@ every later step.
 
 - Before you write: [references/examples.md](references/examples.md) (copy the example closest
   to the idea), [references/scanner-tools.md](references/scanner-tools.md) (only the tools you
-  call) and [references/dsl-presets.yaml](references/dsl-presets.yaml).
-- Open [references/runtime-yaml.md](references/runtime-yaml.md),
-  [references/scanner-contract.md](references/scanner-contract.md) or
-  [references/exits-and-risk.md](references/exits-and-risk.md) only for a field or rule the
+  call), [references/dsl-presets.yaml](references/dsl-presets.yaml) and
+  [references/exits-and-risk.md](references/exits-and-risk.md): the exit is fitted to the
+  strategy, not copied.
+- Open [references/runtime-yaml.md](references/runtime-yaml.md) or
+  [references/scanner-contract.md](references/scanner-contract.md) only for a field or rule the
   example does not show.
 - Open [references/findings.md](references/findings.md) only when an upload or a validation
   returns a finding.
@@ -167,11 +168,24 @@ name it returns (`xyz:SP500`, not `SP500`).
 
 ## Exits and risk
 
-Copy one exit preset from [references/dsl-presets.yaml](references/dsl-presets.yaml) into
-`exit.dsl_preset` and change at most one field. Pick it by how long a trade should last. Add
-a `risk.guard_rails` block: a package without one is refused. `max_loss_pct` and every tier are
-in ROE (percent of margin), not percent of price. How to choose and explain them:
-[references/exits-and-risk.md](references/exits-and-risk.md).
+Fit the exit to this strategy's leverage and assets: a preset copied unread is a guess.
+
+- Every exit number is ROE (percent of margin). The price move is the ROE divided by the
+  leverage: at 3x, a lock at +20% is a 6.7% price move and an 8% stop is 2.7%.
+- Say the move the entry bets on, how far and in how long, and read how far each asset normally
+  moves in that time (`get_asset_market_data`, daily candles).
+- Start from the preset in [references/dsl-presets.yaml](references/dsl-presets.yaml) closest to
+  the idea. Then move the numbers that do not fit, usually the stop and the first triggers, until,
+  as price moves at the strategy's leverage, the stop sits outside the normal move and the first
+  lock sits at a gain the bet should reach in its time. A first lock the asset rarely reaches
+  locks nothing: the stop and the clock decide every trade. Tell the user every number you moved.
+- The locks are the trailing stop: from the first one on, the stop follows the best price. The
+  early trail (`phase1.enabled`) is a second one, off in every preset, and it ends at the first
+  lock.
+- [references/exits-and-risk.md](references/exits-and-risk.md) says what each part does, how one
+  hands over to the next and how to fit the numbers. Read it before you write the exit or
+  describe it to the user.
+- Add a `risk.guard_rails` block: a package without one is refused.
 
 ## The loop
 
@@ -201,7 +215,9 @@ in ROE (percent of margin), not percent of price. How to choose and explain them
    quote_id}`, only after senpi-simulations' quote, show, ask and the user's yes to that exact
    batch. Unless they named a count, propose the package as written (the control) plus three to
    ten variations, depending on how much the design left open, each one change to it (scoring, a
-   scanner threshold, entry or exit management), said in plain words with what it tests. Put the
+   scanner threshold, entry or exit management), said in plain words with what it tests. A
+   variation has to change what the strategy does: a setting that is switched off, such as
+   `retrace_threshold` while the early trail is off, tests nothing. Put the
    quote's rate on every line and the
    total under them, e.g. "2. Deeper dips only: buys an 8% dip instead of 5% · $1,000 · 10 credits an
    hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade. Close with one
@@ -250,7 +266,8 @@ no link and call no tool. A strategy from Senpi's catalog can be taken live in t
   The `what`, `why` and `fix` text of a finding is already written for people: quote it when you
   stop.
 - Say what you built in a few lines: what it trades, the signal, the exit in price terms at its
-  leverage, and the risk limits.
+  leverage beside how far the asset normally moves, what a hit stop costs as a share of the
+  balance, and the risk limits.
 - Say what each simulation variant changes. Package ids, strategy ids, simulation ids and variant
   labels may be shown.
 - Every simulated figure is simulated. Never call it money the user made.
