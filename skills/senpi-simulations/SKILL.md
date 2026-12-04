@@ -2,16 +2,16 @@
 name: senpi-simulations
 description: >-
   Not for a live ask ("deploy X live", "put $300 in X"): point to the Senpi app and stop, with no
-  simulation offer or simulate-or-live question. Runs, ranks, stops and resumes the user's Senpi
-  simulations. Packages and ideas go to senpi-strategy-author first. "Best" means highest return
-  unless the user names another measure: list_my_simulations sort "return". Say "running", never
-  "live". Never start a batch without a yes to it: quote_simulations with its exact arguments,
-  show every variant and the credits an hour and a day, ask, end your turn. "Simulate", "yes",
-  "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
+  simulation offer or simulate-or-live question. Runs, ranks, stops, resumes and explains the user's
+  simulations ("is it paper trading?"). Packages and ideas go to senpi-strategy-author first. "Best"
+  means highest return unless the user names another measure: list_my_simulations sort "return". Say
+  "running", never "live". Never start a batch without a yes to it: quote_simulations with its exact
+  arguments, show every variant and the credits an hour and a day, ask, end your turn. "Simulate",
+  "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
   simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
   create_simulations only after a yes to the latest quote, with its arguments and quote_id. Before
   "take my simulation live", call get_strategy_package with its simulation_id: an uploaded package
-  never goes live, even in the Senpi app; it stays a simulation.
+  never goes live, even in the Senpi app.
 ---
 
 # Simulations

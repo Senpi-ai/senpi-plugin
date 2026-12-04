@@ -3,9 +3,10 @@ name: senpi-account-status
 description: >-
   The user's own standing across Senpi, with the Senpi connector. Use for "how many points do I
   have?", "what's my rank?", "what are my fees?", "my referral rewards", "what plan am I on?",
-  "how many credits do I have left?". Calls get_account_status (the user's own account). A question
-  about which plans Senpi has or what one costs is answered with a link to senpi.ai/pricing, never
-  a list. Read-only.
+  "how many credits do I have left?", and what running out of credits or a lapsed plan stops
+  ("what happens if I run out of credits?", "do my strategies stop?"). Calls get_account_status
+  (the user's own account). A question about which plans Senpi has or what one costs is answered
+  with a link to senpi.ai/pricing, never a list. Read-only.
 ---
 
 # Senpi Account Status
