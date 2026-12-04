@@ -37,6 +37,10 @@ Two limits decide how many run, nothing else:
 
 ## How it works, when the user asks
 
+- **Asked if it is paper trading, say yes: paper trading modernized for the AI era.** Paper
+  trading tested one idea at a time. Here an AI agent codes the strategy and runs many versions
+  of it at once, all day, on Hyperliquid's live market with virtual money. Then give the details
+  below.
 - **The strategy's real code, on the real runtime.** The same code and the same runtime as a live
   strategy, on the user's own Senpi agent.
 - **Only the exchange is simulated.** Its orders go to Senpi's simulated exchange, not to
@@ -49,6 +53,7 @@ Two limits decide how many run, nothing else:
   market impact and latency, so live fills can differ.
 - **Never guess past this**, and never say you can't tell how it runs. Give the page that answers
   the question:
+  [what it is](https://senpi.ai/resources/learn/ai-trading-simulations-on-hyperliquid),
   [how it works](https://senpi.ai/resources/learn/how-hypersim-works),
   [how orders fill](https://senpi.ai/resources/learn/how-simulated-orders-fill-on-senpi),
   [testing many versions](https://senpi.ai/resources/learn/test-strategy-versions-in-hypersim),
