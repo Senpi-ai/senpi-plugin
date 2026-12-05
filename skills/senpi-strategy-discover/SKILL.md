@@ -3,9 +3,12 @@ name: senpi-strategy-discover
 description: >-
   Help the user explore Senpi's public strategy catalog with the Senpi connector. Use for "what
   strategies does Senpi have?", "recommend a strategy for a choppy market", "something low-risk",
-  "what's in the catalog?", "details on Athena". Calls browse_strategy_catalog and get_catalog_strategy, with get_my_portfolio
+  "what's in the catalog?", "show me templates", "details on Athena". An idea or a take the user
+  wants to trade is senpi-strategy-author: build it with them, not from the catalog. Calls browse_strategy_catalog and get_catalog_strategy, with get_my_portfolio
   (the user's budget and holdings, when signed in) and get_asset_market_data (why now).
-  Read-only catalog: nothing is deployed, funded, or started from here — that happens in senpi.ai.
+  Read-only catalog: nothing is deployed or funded from here — that happens in senpi.ai. A live ask
+  ("deploy spider live with $50") gets that pointer and no simulation offer. Trying a
+  strategy as a simulation, on virtual money, is senpi-simulations.
 ---
 
 # Strategy Discovery
@@ -106,6 +109,14 @@ up a number. This is context for the choice, not a signal to act on.
   read right now", not its error. Wallet addresses, strategy ids and coin symbols may be shown.
 - Two or three fits beat ten: name, one-line belief, risk level, minimum budget, and why it
   matches the user's goal.
-- Always end with the honest boundary: reviewing, funding, and starting a strategy happen in the
-  user's Senpi account at senpi.ai — this conversation can inform the choice but not execute it.
-  Never imply you deployed anything.
+- Then ask how they want to start, in one question: simulate it first, as Hypersims (Senpi's
+  simulations), or go straight to real money? Recommend simulating first, and say why: a Hypersim
+  runs the strategy on live Hyperliquid prices with virtual money, so they can run the pick as it
+  is (the control) next to three to ten variations of its settings, see which does best, and only
+  then put money on that one (senpi-simulations). Their call. A user who already asked for live
+  gets the pointer and no question.
+- Encourage the user to code their own strategy from their idea (senpi-strategy-author): a catalog
+  strategy is a starting point, not the end.
+- Always end with the honest boundary: reviewing, funding, and starting a strategy with real money
+  happen in the user's Senpi account at senpi.ai. Here the user can only try it as a simulation, on
+  virtual money (senpi-simulations). Never imply you deployed anything.
