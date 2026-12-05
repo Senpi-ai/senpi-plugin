@@ -18,6 +18,7 @@ Simulations use your Senpi credits. Nothing in this plugin trades real money, mo
 | **4h Leaderboard** — the live board: ranking, coin concentration, one trader's row and positions | `get_leaderboard` |
 | **Quant Desk** — read any wallet like a quant: 0-100 quant score, six dimensions, the live book's protection, priced leaks, deep dives, side by side | `get_wallet_analysis`, `get_wallet_positions`, `compare_wallets` (and `find_top_traders` with a size band, `get_my_portfolio` for your wallets) |
 | **Strategy Discovery** — browse Senpi's strategy template catalog by goal and risk | `browse_strategy_catalog`, `get_catalog_strategy` |
+| **Strategy Ideas** — starter ideas for a first strategy, as short theses, with the day the list was written and how to bring it up to date | `list_strategy_ideas` |
 | **Portfolio & Trade Review** — your own book, your closed trades reviewed whole with your equity path and your stop events; the wallet-history tools read your own wallets when given no address | `get_my_portfolio`, `get_wallet_closed_trades`, `get_wallet_pnl_history`, `get_my_stop_events` |
 | **Account Status** — your plan, remaining credits, points and rank, fee, referral earnings | `get_account_status` |
 | **Simulations** — start variations of a strategy on virtual money, watch them, rank them to find the winners, stop the losers | `create_simulations`, `list_my_simulations`, `get_my_simulation`, `quote_simulations`, `stop_simulations`, `resume_simulation` |
@@ -33,6 +34,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 - "Who were the best traders this week? Compare the top two."
 - "Run Quant Desk on 0x…" with any Hyperliquid wallet address
 - "How is my portfolio doing?" once you have signed in to Senpi
+- "I'm not sure where to start. Read the market and give me a few ideas to simulate."
 - "Run 5 variations of hawk as simulations and tell me which is doing best after an hour"
 - "Which of my simulations are winning? Stop the rest."
 
