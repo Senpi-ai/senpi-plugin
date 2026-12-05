@@ -11,6 +11,11 @@ agent installs from.
   dev   the dev connector, and the version becomes <version>-dev.<build>, so
         each publish is a new version for an agent that updates plugins by it
 
+What is staged is the full package, the one people install from the setup
+prompt. Its server address carries ?toolset=full, so the connector can tell
+those installs from the directory package (the source as the app directories
+list it). The skills are the source's own.
+
 Usage: python3 scripts/stage.py --env dev|prod --source DIR --out DIR [--build N]
 """
 import argparse, json, pathlib, shutil, subprocess, sys
@@ -23,6 +28,8 @@ SERVERS = {
 # What an install needs. Everything else in the source (.github, scripts) stays out.
 FILES = ["plugin.json", "mcp.json", "README.md", "LICENSE", ".gitignore"]
 FOLDERS = ["skills", "assets"]
+# The full package's mark on its server address (see the module text).
+TOOLSET = "?toolset=full"
 GENERATED = [
     ".mcp.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
     ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", ".grok-plugin/plugin.json",
@@ -33,6 +40,18 @@ SKIP = shutil.ignore_patterns(".DS_Store", "Thumbs.db", "desktop.ini", "__MACOSX
 
 def dump(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def build_manifests(out):
+    """Regenerate every host manifest in the stage from its plugin.json and mcp.json."""
+    # build-manifests.py writes beside its own parent folder, so run a copy from the stage.
+    tools = out / "scripts"
+    tools.mkdir()
+    shutil.copy2(HERE / "build-manifests.py", tools / "build-manifests.py")
+    try:
+        subprocess.run([sys.executable, str(tools / "build-manifests.py")], check=True, stdout=subprocess.DEVNULL)
+    finally:
+        shutil.rmtree(tools)
 
 
 def main():
@@ -60,35 +79,30 @@ def main():
 
     # The source's own manifests, to say below whether it had let any go stale.
     before = {g: (src / g).read_text() if (src / g).is_file() else None for g in GENERATED}
+    # Fresh manifests for the source as it is, before anything here changes it:
+    # the toolset address below would otherwise make every source look stale.
+    build_manifests(out)
+    stale = [g for g in GENERATED if before[g] != (out / g).read_text()]
 
     plugin = json.loads((out / "plugin.json").read_text())
     mcp = json.loads((out / "mcp.json").read_text())
     if a.env == "dev":
         plugin["version"] = f"{plugin['version']}-dev.{a.build}"
         dump(out / "plugin.json", plugin)
+    url = SERVERS[a.env] + TOOLSET
     for server in mcp["mcpServers"].values():
-        server["url"] = SERVERS[a.env]
+        server["url"] = url
     dump(out / "mcp.json", mcp)
+    build_manifests(out)
 
-    # build-manifests.py writes beside its own parent folder, so run a copy from the stage.
-    tools = out / "scripts"
-    tools.mkdir()
-    shutil.copy2(HERE / "build-manifests.py", tools / "build-manifests.py")
-    try:
-        subprocess.run([sys.executable, str(tools / "build-manifests.py")], check=True, stdout=subprocess.DEVNULL)
-    finally:
-        shutil.rmtree(tools)
-
-    if a.env == "prod":
-        stale = [g for g in GENERATED if before[g] != (out / g).read_text()]
-        if stale:
-            print(f"::warning::the source's manifests were stale and are regenerated here: {', '.join(stale)}")
+    if a.env == "prod" and stale:
+        print(f"::warning::the source's manifests were stale and are regenerated here: {', '.join(stale)}")
     leftovers = sorted(p.relative_to(out).as_posix() for p in out.rglob("*")
                        if p.suffix == ".py" or ".github" in p.parts)
     if leftovers:
         sys.exit(f"staged files that must not ship: {leftovers}")
     skills = sorted(p.parent.name for p in (out / "skills").glob("*/SKILL.md"))
-    print(f"{out}: {plugin['name']} {plugin['version']}, {len(skills)} skills, server {SERVERS[a.env]}")
+    print(f"{out}: {plugin['name']} {plugin['version']}, {len(skills)} skills, server {url}")
 
 
 if __name__ == "__main__":

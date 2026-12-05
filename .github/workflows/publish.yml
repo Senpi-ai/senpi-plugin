@@ -1,6 +1,8 @@
 name: publish
-# Builds the plugin for one environment from a branch you pick, and can push
-# the result to the dist/<environment> branch, which is what an agent installs:
+# Builds the full package of the plugin (the one people install from the setup
+# prompt: scripts/stage.py says how it differs from the directory package) for
+# one environment from a branch you pick, and can push the result to the
+# dist/<environment> branch, which is what an agent installs:
 #
 #   claude plugin marketplace add "Senpi-ai/senpi-plugin#dist/dev"
 #
@@ -11,6 +13,13 @@ name: publish
 # because main and the launch branches hold only the plugin. With "publish" off
 # it only builds: the zip is kept as the run's artifact and no branch changes.
 # A pull request into release runs it as a build-only check on that branch.
+#
+# A publish must be a newer version than the published one (scripts/version.py):
+# the apps update a plugin by its version, from the dist branch, so the same
+# version would reach nobody and a lower one would move every install back.
+# Raise the version in the source's plugin.json first. A dev build's version
+# ends in the run number, so it is always new. To roll back, publish the old
+# content under a higher version.
 on:
   workflow_dispatch:
     inputs:
@@ -86,6 +95,7 @@ jobs:
           path: dist/${{ steps.stage.outputs.zip }}
           if-no-files-found: error
       - name: Push to dist/${{ env.ENVIRONMENT }}
+        id: push
         if: github.event_name == 'workflow_dispatch' && env.PUBLISH == 'true'
         working-directory: src
         env:
@@ -93,8 +103,10 @@ jobs:
           SHA: ${{ steps.stage.outputs.sha }}
         run: |
           branch="dist/$ENVIRONMENT"
+          published=""
           if git fetch -q --depth 1 origin "refs/heads/$branch"; then
             git checkout -q -B "$branch" FETCH_HEAD
+            published=$(python3 -c "import json; print(json.load(open('plugin.json'))['version'])")
           else
             git checkout -q --orphan "$branch"
           fi
@@ -102,28 +114,55 @@ jobs:
           git clean -fdxq
           cp -R ../stage/. .
           git add -A
+          if git diff --cached --quiet; then
+            echo "::notice::$branch already holds this build of $VERSION: nothing to publish"
+            exit 0
+          fi
+          # The apps update a plugin by its version, from this branch. A build
+          # that differs under the same version never reaches anyone who has
+          # it, and a lower version moves every install back to old content.
+          # To roll back, publish the old content under a higher version.
+          if [ -n "$published" ]; then
+            newer=0
+            python3 ../tools/scripts/version.py "$VERSION" "$published" || newer=$?
+            if [ "$newer" -eq 2 ]; then
+              echo "::error::cannot compare $VERSION with the published $published"
+              exit 1
+            fi
+            if [ "$newer" -ne 0 ]; then
+              echo "::error::$branch holds $published and this build is $VERSION, which is not newer. Raise the version in plugin.json on ${SOURCE:-$GITHUB_REF_NAME} above $published, then publish again."
+              git diff --cached --stat
+              exit 1
+            fi
+          fi
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "$VERSION ($ENVIRONMENT) from ${SOURCE:-$GITHUB_REF_NAME}@${SHA:0:7}"
           git push -q origin "HEAD:refs/heads/$branch"
           echo "pushed $(git rev-parse --short HEAD) to $branch"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
       - name: Summary
         env:
           VERSION: ${{ steps.stage.outputs.version }}
           SHA: ${{ steps.stage.outputs.sha }}
           ZIP: ${{ steps.stage.outputs.zip }}
+          PUSHED: ${{ steps.push.outputs.pushed }}
         run: |
           {
             echo "### senpi-agent $VERSION ($ENVIRONMENT)"
             echo "- Plugin from \`${SOURCE:-$GITHUB_REF_NAME}\` at \`${SHA:0:7}\`"
             echo "- Archive: \`$ZIP\`, in this run's artifacts"
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$PUBLISH" = true ]; then
+            if [ "$PUSHED" = true ]; then
               echo "- Published to the \`dist/$ENVIRONMENT\` branch. Install in Claude Code:"
               echo
               echo '  ```'
               echo "  claude plugin marketplace add \"$GITHUB_REPOSITORY#dist/$ENVIRONMENT\""
               echo "  claude plugin install senpi-agent@senpi"
               echo '  ```'
+              echo "- This is the full package: its server address carries \`?toolset=full\`."
+              echo "- Installs that follow this branch pick it up through their app's own plugin update."
+            elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$PUBLISH" = true ]; then
+              echo "- Nothing published: \`dist/$ENVIRONMENT\` already holds this build"
             else
               echo "- Build only: no branch was changed"
             fi
