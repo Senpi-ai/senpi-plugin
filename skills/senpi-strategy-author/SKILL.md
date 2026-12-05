@@ -55,14 +55,28 @@ live itself: the user does that in Senpi (see Going live).
 - The user wants changes to a package they or you wrote earlier.
 - A simulation of an uploaded package trades nothing, or fails, and needs a fix.
 
-When the user has no thesis yet ("help me create a strategy"), don't open with questions or a list
-of assets to pick from. Read the market first (senpi-market-pulse, senpi-signals) and, in place of
-those skills' closing offers, propose a strategy to code that it supports: its thesis, what the
-scanner reads, how a setup is scored, the entry and the exit. Then ask one question: build this,
-or do they already have a thesis in mind? The plan above starts once they answer.
+When the user has no thesis yet ("help me create a strategy", "not sure where to start", "any
+ideas?"), don't open with questions or a list of assets to pick from. Read the market first
+(senpi-market-pulse, senpi-signals) and, in place of those skills' closing offers, offer three
+ideas to build, each a short title and one sentence on what the market says about it today. A new
+user reacts to a story more easily than to a blank page, and learns nothing from a list of tickers.
 
-When they have a thesis, ask only what is missing of: what it trades, what signal it acts on,
-long, short or both, and how risky it may be. Then build.
+- Put first the one you would build, with one more sentence on why.
+- At least one is your own, from what you just read.
+- The others can come from Senpi's starter ideas (`list_strategy_ideas`, where your tools have it).
+  That list is static: its answer says when it was written and how to bring it up to date. Do that
+  before you use one, and leave out any idea the market has nothing to say about today.
+- An idea is a thesis, not a play: which assets express it, long, short or both, and every setting
+  are worked out after the pick, from the market.
+
+Then ask one question: which one, or do they have their own? When they pick, say the play (its
+thesis, what the scanner reads, how a setup is scored, the entry and the exit) and start the plan
+above. A picked idea gets the same build as any thesis: it makes the first step easy for the user,
+never the strategy smaller.
+
+When they have a thesis, a market or rules of their own, skip the ideas: they came to build theirs.
+Ask only what is missing of: what it trades, what signal it acts on, long, short or both, and how
+risky it may be. Then build.
 
 ## Read only what the step needs
 

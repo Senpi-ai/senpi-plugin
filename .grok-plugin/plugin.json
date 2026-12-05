@@ -1,6 +1,6 @@
 {
   "name": "senpi-agent",
-  "version": "0.7.0-dev.14",
+  "version": "0.7.0-dev.17",
   "description": "Turn your AI assistant into your AI quant researcher for perpetual futures markets. Read the day's market pulse, scan for signals and anomalies, see where smart money is positioned, research and compare Hyperliquid traders, score any wallet with the Quant Desk, browse Senpi's strategy catalog, review your portfolio and trade history, and run simulations, which trade virtual money and use your Senpi credits. Nothing here trades real money, moves funds or takes a strategy live.",
   "author": {
     "name": "Senpi",
@@ -11,11 +11,30 @@
   "license": "Apache-2.0",
   "keywords": [
     "senpi",
-    "senpi-ai",
-    "senpi agent",
-    "senpi market pulse",
-    "senpi signals",
-    "ai quant"
+    "senpi ai",
+    "hypersim",
+    "paper trading",
+    "crypto paper trading",
+    "hyperliquid paper trading",
+    "trading simulator",
+    "simulated trading",
+    "hyperliquid",
+    "crypto trading",
+    "ai trading",
+    "quant trading",
+    "perps",
+    "perpetual futures",
+    "trading strategies",
+    "smart money",
+    "whale tracker",
+    "crypto whales",
+    "wallet tracker",
+    "top traders",
+    "hyperliquid leaderboard",
+    "open interest",
+    "funding rates",
+    "trading signals",
+    "crypto market analysis"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json"
