@@ -84,7 +84,8 @@ the rest of the preset as it is. Tell the user every number you moved and why.
   `best ROE so far × lock_hw_pct / 100`. The highest tier reached applies. Below the first trigger
   nothing is locked.
 - **The stop follows the best price**, not the current one. It only moves up for a long and down for
-  a short. Nothing is sold on the way up; a lock only sets where a reversal closes the trade.
+  a short, except for the one step back at the first lock when the early trail is on (below).
+  Nothing is sold on the way up; a lock only sets where a reversal closes the trade.
 - **Every close is a full close.**
 - **The locks are the trailing stop.** From the first trigger on, the stop trails the best price.
   A user who asks for a trailing stop is asking for this; no preset needs its early trail turned
@@ -102,8 +103,8 @@ the rest of the preset as it is. Tell the user every number you moved and why.
     `{trigger_pct: 20, lock_hw_pct: 25}` it is about +10% just before +20% and +5% just after. A
     first lock that keeps at least `100 × (1 - retrace ÷ trigger) + retrace ÷ leverage` percent
     does not step back.
-  - While it is off, `retrace_threshold` does nothing. Left out, `enabled` means on: always write
-    it.
+  - While it is off, `retrace_threshold` and `consecutive_breaches_required` do nothing. Left out,
+    `enabled` means on: always write it.
 
 Say it to the user in plain words before you name a preset:
 

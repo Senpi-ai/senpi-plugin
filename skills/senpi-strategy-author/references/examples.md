@@ -8,7 +8,9 @@ one file: upload it with the path in its heading. Copy the shape, then write you
 ## 1. `index-trend`: follow the stronger stock-index trend
 
 Trades two index instruments. Each tick it measures each index's 4-day move, picks the larger one
-past a floor, and trades in its direction. One position at a time. Exit: `let_winners_run`.
+past a floor, and trades in its direction. One position at a time. Exit: `let_winners_run` as the
+preset ships it, which is not fitted to a 4-day move: at 3x the first lock needs a 6.7% index
+move. Fit the numbers for your own strategy ([exits-and-risk.md](exits-and-risk.md)).
 
 ### `strategy.yaml`
 
