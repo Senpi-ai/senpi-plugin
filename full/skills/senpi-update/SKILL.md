@@ -38,8 +38,9 @@ auto-update setting, and never update, remove or reinstall anything else.
 | App | Command |
 |---|---|
 | Claude Code | `claude plugin marketplace update senpi`, then `claude plugin update {{NAME}}@senpi` |
+| Codex | `codex plugin marketplace upgrade senpi`, then `codex plugin add {{NAME}}@senpi` |
 | Hermes Agent | `hermes plugins update {{NAME}}` |
-| Any other app (Codex, Cursor and the rest) | No command is known to work. Ask the user to give this prompt again: "Set up Senpi from {{GUIDE}}" |
+| Any other app (Cursor and the rest) | No command is known to work. Ask the user to give this prompt again: "Set up Senpi from {{GUIDE}}" |
 
 Rules:
 
