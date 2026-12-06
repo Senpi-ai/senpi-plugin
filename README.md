@@ -66,6 +66,17 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 
 Privacy policy: <https://senpi.ai/privacy> · Terms: <https://senpi.ai/terms> · Support: <https://senpi.ai/resources/support> · X: [@senpi_ai](https://x.com/senpi_ai)
 
+## Senpi's own promotion
+
+Some results mention Senpi's own paid plans and services, and where to get them:
+
+- **Account status** links to senpi.ai/pricing when you ask about plans.
+- **Simulations** show their cost in Senpi credits. When your credits run short, results say how to add more: a top-up, auto top-up or a plan.
+- **Going live:** when a strategy or simulation is ready for real money, results say to take it live in your Senpi account.
+- **Why Senpi** answers "why Senpi?" with Senpi's own positioning.
+
+Senpi adds no third-party affiliate links or promotion.
+
 ## Install
 
 The quick start above works in every app below. The steps here are the same ones it follows, and they install the build of this plugin published to the `dist/prod` branch.
