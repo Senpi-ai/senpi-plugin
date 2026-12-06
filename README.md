@@ -121,7 +121,7 @@ Until the catalog entry is live, install from this repository instead: `hermes p
 
 The plugin declares its server `trust: untrusted`, so Hermes itself asks before any tool call that can change something, such as starting or stopping a simulation.
 
-Server only, without the skills: `hermes mcp install senpi` once the MCP catalog entry is live, or add `https://mcp.senpi.ai/mcp` under `mcp_servers` in `~/.hermes/config.yaml` with OAuth. Five tools on this server change something (they start, stop or resume simulations, or upload or test a strategy package); every other tool is read-only.
+Server only, without the skills: add `https://mcp.senpi.ai/mcp` under `mcp_servers` in `~/.hermes/config.yaml` with OAuth. Five tools on this server change something (they start, stop or resume simulations, or upload or test a strategy package); every other tool is read-only.
 
 ### Muse
 
