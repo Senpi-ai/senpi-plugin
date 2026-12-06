@@ -39,9 +39,14 @@ jobs:
           esac
           { echo "url=$url"; echo "zip=$zip"; } >> "$GITHUB_OUTPUT"
       - name: Build (${{ matrix.environment }})
-        run: python3 scripts/package.py --mcp-url "${{ steps.meta.outputs.url }}" "dist/${{ steps.meta.outputs.zip }}"
+        run: python3 scripts/package.py --mcp-url "${{ steps.meta.outputs.url }}" --dir upload "dist/${{ steps.meta.outputs.zip }}"
+      # GitHub zips an artifact itself, so this uploads the archive's files, not the .zip:
+      # the download is then the plugin zip, with .codex-plugin/plugin.json at its root.
+      # Hidden files are left out by default, and .codex-plugin, .claude-plugin and
+      # .mcp.json are all hidden.
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.meta.outputs.zip }}
-          path: dist/${{ steps.meta.outputs.zip }}
+          path: upload/
+          include-hidden-files: true
           if-no-files-found: error

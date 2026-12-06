@@ -2,7 +2,8 @@
 """Build the plugin archive from this repository.
 
 Default layout, "codex": the one archive that installs in both Claude and
-ChatGPT, a single senpi-agent/ folder holding
+ChatGPT, with these at the archive root (OpenAI's "Create draft from ZIP"
+looks for .codex-plugin/plugin.json there and refuses one inside a folder):
 
   .claude-plugin/plugin.json   Claude's manifest
   .codex-plugin/plugin.json    OpenAI's manifest (mcpServers -> ./.mcp.json),
@@ -21,8 +22,11 @@ portal and to ChatGPT desktop.
 assets/, README.md, LICENSE at the archive root, exactly one manifest). Do not
 install this one in ChatGPT desktop: it carries no OpenAI sign-in hint.
 
-Usage: python3 scripts/package.py [--mcp-url URL] [--layout codex|portable] [output.zip]
+Usage: python3 scripts/package.py [--mcp-url URL] [--layout codex|portable] [--dir DIR] [output.zip]
   --mcp-url  point the archive at another server (the dev connector); codex layout only
+  --dir      also write the archive's files, unpacked, to DIR. CI uploads this folder as
+             the run's artifact: GitHub zips an artifact itself, so uploading the .zip
+             would hand people a zip inside a zip.
 """
 import argparse, json, pathlib, re, sys, zipfile
 
@@ -68,7 +72,7 @@ def codex_members(mcp_url):
     }
     for path in tree("skills") + tree("assets") + ["README.md", "LICENSE"]:
         members[path] = (ROOT / path).read_bytes()
-    return {f"senpi-agent/{k}": v for k, v in members.items()}
+    return members
 
 
 def portable_members():
@@ -77,17 +81,17 @@ def portable_members():
 
 
 def check_codex(names, read):
-    need = ["senpi-agent/.claude-plugin/plugin.json", "senpi-agent/.codex-plugin/plugin.json", "senpi-agent/.mcp.json"]
+    need = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".mcp.json"]
     missing = [n for n in need if n not in names]
     if missing:
         sys.exit(f"missing: {missing}")
     for m in need[:2]:
         for ref in re.findall(r'"\./([^"]+)"', read(m).decode()):
             ref = ref.rstrip("/")
-            if not any(n == f"senpi-agent/{ref}" or n.startswith(f"senpi-agent/{ref}/") for n in names):
+            if not any(n == ref or n.startswith(f"{ref}/") for n in names):
                 sys.exit(f"{m} names ./{ref}, which is not in the archive")
-    skills = sorted(n.split("/")[2] for n in names if re.fullmatch(r"senpi-agent/skills/[^/]+/SKILL\.md", n))
-    urls = [s["url"] for s in json.loads(read("senpi-agent/.mcp.json"))["mcpServers"].values()]
+    skills = sorted(n.split("/")[1] for n in names if re.fullmatch(r"skills/[^/]+/SKILL\.md", n))
+    urls = [s["url"] for s in json.loads(read(".mcp.json"))["mcpServers"].values()]
     return f"{len(skills)} skills, server {', '.join(urls)}"
 
 
@@ -108,6 +112,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mcp-url", default="")
     ap.add_argument("--layout", choices=["codex", "portable"], default="codex")
+    ap.add_argument("--dir", default="")
     ap.add_argument("output", nargs="?")
     a = ap.parse_args()
     if a.layout == "portable" and a.mcp_url:
@@ -129,6 +134,16 @@ def main():
         names = sorted(z.namelist())
         summary = (check_codex if a.layout == "codex" else check_portable)(names, z.read)
     print(f"{out}: {summary}")
+
+    if a.dir:
+        d = pathlib.Path(a.dir)
+        if d.exists() and any(d.iterdir()):
+            sys.exit(f"{d} is not empty")
+        for name, data in members.items():
+            f = d / name
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(data)
+        print(f"{d}: {len(members)} files, unpacked")
 
 
 if __name__ == "__main__":

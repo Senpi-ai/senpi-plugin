@@ -88,11 +88,16 @@ jobs:
           cp -R stage build
           cp -R tools/scripts build/scripts
           python3 build/scripts/build-manifests.py --check
-          python3 build/scripts/package.py "$PWD/dist/${{ steps.stage.outputs.zip }}"
+          python3 build/scripts/package.py --dir "$PWD/upload" "$PWD/dist/${{ steps.stage.outputs.zip }}"
+      # GitHub zips an artifact itself, so this uploads the archive's files, not the .zip:
+      # the download is then the plugin zip, with .codex-plugin/plugin.json at its root.
+      # Hidden files are left out by default, and .codex-plugin, .claude-plugin and
+      # .mcp.json are all hidden.
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.stage.outputs.zip }}
-          path: dist/${{ steps.stage.outputs.zip }}
+          path: upload/
+          include-hidden-files: true
           if-no-files-found: error
       - name: Push to dist/${{ env.ENVIRONMENT }}
         id: push
