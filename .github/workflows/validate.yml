@@ -7,3 +7,34 @@ jobs:
       - uses: actions/checkout@v4
       - run: for f in plugin.json mcp.json .mcp.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json .cursor-plugin/plugin.json .grok-plugin/plugin.json .agents/plugins/marketplace.json; do python3 -m json.tool "$f" >/dev/null || exit 1; done
       - run: '! find . -name .DS_Store -o -name Thumbs.db | grep .'
+      - run: pip install pyyaml==6.0.2
+      - name: Description lengths
+        # claude.ai's "Upload a plugin" refuses a plugin description over 500 characters,
+        # and the Agent Skills format caps a skill description at 1,024 (measured after YAML
+        # folding). Set PLUGIN_ROOT to an unpacked archive to check a built zip.
+        env:
+          PLUGIN_ROOT: .
+        run: |
+          python3 - <<'EOF'
+          import json, os, pathlib, sys, yaml
+          root = pathlib.Path(os.environ["PLUGIN_ROOT"])
+          rows = []
+          for f in sorted(root.rglob("*.json")):
+              if ".git" in f.parts or f.name not in ("plugin.json", "marketplace.json"):
+                  continue
+              d = json.loads(f.read_text())
+              entries = [("description", d.get("description"))]
+              entries += [(f"plugins[{p.get('name')}].description", p.get("description")) for p in d.get("plugins", [])]
+              rows += [(f"{f.relative_to(root)} {k}", len(v), 500) for k, v in entries if v]
+          for f in sorted(root.rglob("SKILL.md")):
+              front = f.read_text().split("---", 2)[1]
+              rows.append((f"{f.relative_to(root)} description", len(yaml.safe_load(front)["description"]), 1024))
+          if not rows:
+              sys.exit(f"no manifests or skills under {root}")
+          bad = 0
+          for name, n, cap in rows:
+              over = n > cap
+              bad += over
+              print(f"{'FAIL' if over else 'ok  '} {n:5d}/{cap} {name}")
+          sys.exit(f"{bad} description(s) over the limit" if bad else 0)
+          EOF
