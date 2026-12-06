@@ -50,7 +50,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 
 - **No real money.** This server exposes no tool that can place, change or close a real trade, take a strategy live, or move funds. Simulations trade with virtual money.
 - **Two limits on simulations: your credits and your agent's box.** A simulation starts only while your credits cover the next hour of everything running. Simulations run on your Senpi agent's box, which grows from 4 to 8 to 16 GB to fit them; past that, the rest don't start. Nothing else caps how many you run.
-- **No grace period.** When your credits run out, every simulation and strategy stops and your agent pauses.
+- **No grace period for simulations.** When your credits run out, your simulations pause, and they start again by themselves when you add credits. On an active plan, live strategies keep trading.
 - **This plugin can't take a simulation live, but you can, in Senpi:** open the simulation in Senpi and press Take it live, or ask your Senpi agent. For a strategy you upload, you approve the code in Senpi once first.
 - **Every tool says what it does.** Each carries `readOnlyHint`, `destructiveHint` and `openWorldHint`. The five writes are marked not read-only, and `stop_simulations` is marked destructive, so your assistant can ask before it runs them.
 - Every result carries an `as_of` timestamp and is informational — not financial advice.
