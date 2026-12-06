@@ -23,7 +23,7 @@ How HyperSim fills orders, charges fees and funding, and takes a winner live: [H
 | **Trader Research** — rank Hyperliquid traders by window and metric, and who a wallet is | `find_top_traders`, `get_wallet_profile` |
 | **Wallet History** — any wallet's closed trades, paged with totals, and its P&L, account value, flows and drawdown over a window | `get_wallet_closed_trades`, `get_wallet_pnl_history` |
 | **Market Data** — instrument specs, one asset's candles, order book, open interest and funding, funding extremes across the market | `list_instruments`, `get_asset_market_data`, `get_funding` |
-| **4h Leaderboard** — the live board: ranking, coin concentration, one trader's row and positions | `get_leaderboard` |
+| **4h Leaderboard** — the live board: ranking, asset concentration, one trader's row and positions | `get_leaderboard` |
 | **Quant Desk** — read any wallet like a quant: 0-100 quant score, six dimensions, the live book's protection, priced leaks, deep dives, side by side | `get_wallet_analysis`, `get_wallet_positions`, `compare_wallets` (and `find_top_traders` with a size band, `get_my_portfolio` for your wallets) |
 | **Strategy Discovery** — browse Senpi's strategy template catalog by goal and risk | `browse_strategy_catalog`, `get_catalog_strategy` |
 | **Strategy Ideas** — starter ideas for a first strategy, as short theses, with the day the list was written and how to bring it up to date | `list_strategy_ideas` |
@@ -49,7 +49,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 ## Safeguards
 
 - **No real money.** This server exposes no tool that can place, change or close a real trade, take a strategy live, or move funds. Simulations trade with virtual money.
-- **Two limits on simulations: your credits and your agent's box.** A simulation starts only while your credits cover the next hour of everything running. Simulations run on your Senpi agent's box, which grows from 4 to 8 to 16 GB to fit them; past that, the rest don't start. Nothing else caps how many you run.
+- **Two limits on simulations: your credits and your agent's box.** A simulation starts only while your credits cover the next hour of everything running. Your agent's box follows what your account pays for: every account gets a starting size, and a plan, bought credits or auto top-up raise it. What doesn't fit doesn't start, and the answer says why. One batch holds up to 20 simulations.
 - **No grace period for simulations.** When your credits run out, your simulations pause, and they start again by themselves when you add credits. On an active plan, live strategies keep trading.
 - **This plugin can't take a simulation live, but you can, in Senpi:** open the simulation in Senpi and press Take it live, or ask your Senpi agent. For a strategy you upload, you approve the code in Senpi once first.
 - **Every tool says what it does.** Each carries `readOnlyHint`, `destructiveHint` and `openWorldHint`. The five writes are marked not read-only, and `stop_simulations` is marked destructive, so your assistant can ask before it runs them.
@@ -59,7 +59,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 
 ## What this plugin runs, sends, and fetches
 
-- **Runs:** nothing on your machine. The plugin has no hooks and no local server, and no skill runs a script. The files in `scripts/` are maintainer tools that regenerate the manifests, build the release archive and stage a build for one environment; nothing runs them when you install or use the plugin.
+- **Runs:** nothing on your machine. The plugin has no hooks and no local server, and no skill runs a script. The maintainer scripts live only on the `release` branch and are not part of the plugin you install.
 - **Sends:** tool calls to `https://mcp.senpi.ai/mcp` over HTTPS. Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector; every tool runs through it, and the account tools read only that account. Nothing else leaves your assistant.
 - **Fetches:** market data, trader statistics, strategy catalog entries, and — when you are signed in — your own portfolio, trade history and simulations.
 - **Changes:** only your own simulations and strategy packages, and only when your assistant calls `create_simulations`, `stop_simulations`, `resume_simulation`, `upload_strategy_package` or `validate_strategy_package`.
@@ -110,11 +110,13 @@ codex mcp login senpi-agent
 
 ### Cursor and Grok Bot
 
-Grok Bot uses your Cursor plugins and connectors. Install **Senpi — AI Quant** from the [Cursor Marketplace](https://cursor.com/marketplace), then complete the Senpi sign-in when prompted. Until the listing is live, add the server to `~/.cursor/mcp.json`:
+Grok Bot uses your Cursor plugins and connectors. Add the server to `~/.cursor/mcp.json`, then complete the Senpi sign-in when Cursor prompts:
 
 ```json
 { "mcpServers": { "senpi-agent": { "url": "https://mcp.senpi.ai/mcp" } } }
 ```
+
+The full plugin, with its skills, is submitted to the [Cursor Marketplace](https://cursor.com/marketplace) as **Senpi — AI Quant** and installs from there once it is listed.
 
 ### Grok (grok.com) and Grok Build
 
@@ -162,11 +164,10 @@ More fixes, including for connectors in Claude and ChatGPT, are on the [support 
 | `.cursor-plugin/plugin.json` | Cursor / Grok Bot marketplace listing (generated) |
 | `.grok-plugin/plugin.json` | Grok Build — xAI plugin marketplace (generated) |
 | `.mcp.json` | The MCP server, for Claude Code, Cursor, Grok Build and Codex (generated) |
-| `skills/` | One skill per workflow: market pulse, signals, smart money, trader research, quant desk, strategy discovery, portfolio, trade review, account status, simulations, strategy authoring, and "why did X move" |
+| `skills/` | One skill per workflow: market pulse, signals, smart money, trader research, quant desk, strategy discovery, portfolio, trade review, account status, simulations, strategy authoring, and "why Senpi?" |
 | `assets/` | Logo for directory listings |
-| `scripts/build-manifests.py`, `scripts/package.py` | Maintainer tools: regenerate the generated manifests, and build the archive for Claude and ChatGPT. The plugin never runs them. |
 
-This is the `release` branch: `main` plus these scripts and the `package` workflow (`main` holds only the plugin, which is what the Claude plugin directory reads). Edit `plugin.json` or `mcp.json`, then run `python3 scripts/build-manifests.py`; CI fails if the generated copies are stale. Every push to `release` builds the prod and dev archives for OpenAI and ChatGPT as run artifacts; `python3 scripts/package.py` builds one locally. The A/B test harness that compares these skills with the originals lives on the `ab-harness` branch.
+`main` holds only the plugin, and it is what the Claude plugin directory reads. The `release` branch adds the maintainer scripts in `scripts/` and the `package` and `publish` workflows. To change a manifest, edit `plugin.json` or `mcp.json` on `release` and run `python3 scripts/build-manifests.py`; CI fails if the generated copies are stale. Every push to `release` builds the prod and dev archives for OpenAI and ChatGPT as run artifacts. The `publish` workflow builds the plugin for one environment and pushes it to `dist/prod` or `dist/dev`, the branches the install steps above use; a publish must raise the version. The A/B test harness that compares these skills with the originals lives on the `ab-harness` branch.
 
 If Senpi helps your trading, star this repo so other traders can find it.
 
