@@ -1,0 +1,247 @@
+---
+name: senpi-simulations
+description: >-
+  Not for a live ask ("take my simulation live", "put $300 in X"): call no tool, offer no
+  simulation; say to take it live in Senpi (open it and press Take it live, or ask their Senpi
+  agent), and that uploaded code is approved there once first. Runs, ranks, stops, resumes and explains the user's
+  simulations ("is it paper trading?"). Packages and ideas go to senpi-strategy-author first. "Best"
+  means highest return unless the user names another measure: list_my_simulations sort "return". Say
+  "running", never "live". Never start a batch without a yes to it: quote_simulations with its exact
+  arguments, show every variant and the credits an hour and a day, ask, end your turn. "Simulate",
+  "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
+  simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
+  create_simulations only after a yes to the latest quote, with its arguments and quote_id.
+---
+
+# Simulations
+
+A simulation runs one strategy on the user's own Senpi agent with simulated dollars: it reads the
+same markets and takes the same signals as the live strategy would, and no real money moves. Each
+running simulation uses Senpi credits every hour. A **group** holds the variations of one strategy;
+a **variant** is one simulation in it, with its own settings.
+
+No AI decides a trade once a simulation runs: the strategy's code does, on the same live prices
+for every variant. That makes it a test: a control (the strategy as it is) next to variations that
+each change one setting, started together on the same budget, then ranked. Unless the user asked
+for live, encourage simulating several variations before real money: it shows which settings earn
+their place before any money is at risk.
+
+One batch holds at most 20 simulations, or 19 variations of a running simulation (it counts as the
+20th); a larger batch is refused. Split a larger ask into batches, each quoted
+and started on its own yes. Past that, two limits decide how many run:
+
+- **Credits.** A simulation starts only while the user's credits cover the next hour of everything
+  already running plus the new ones. When credits run out, every simulation pauses, with no grace
+  period. They resume by themselves once credits are added (a top-up, an upgrade or the renewal),
+  oldest first, as far as the new credits cover. Live strategies keep trading on an active plan. An
+  agent with no money on it, or with no plan, pauses too, and comes back by itself once the user
+  adds credits or subscribes.
+- **The agent's box.** Simulations run on the user's Senpi agent. Its size follows what the account
+  pays for, not how many simulations are asked for: every account gets a starting size, and a
+  plan, bought credits or auto top-up raise it, usually within a minute or two. What doesn't fit
+  doesn't start, and the answer says why.
+
+## How it works, when the user asks
+
+- **Asked if it is paper trading, say yes: paper trading modernized for the AI era.** Paper
+  trading tested one idea at a time. Here an AI agent codes the strategy and runs many versions
+  of it at once, all day, on Hyperliquid's live market with virtual money. Then give the details
+  below.
+- **The strategy's real code, on the real runtime.** The same code and the same runtime as a live
+  strategy, on the user's own Senpi agent.
+- **Only the exchange is simulated.** Its orders go to Senpi's simulated exchange, not to
+  Hyperliquid, from a wallet with a virtual balance that can't send or receive funds.
+- **The market is real.** Hyperliquid's live mainnet prices, order book and funding: not the
+  testnet, and not a replay of the past.
+- **Fills are modeled.** Each order is priced against the top 20 levels of the live order book; a
+  market order is a limit 3% from the mid, with no random slippage added. Hyperliquid's base fees
+  and hourly funding are charged, and stops are checked every 3 seconds. Left out: queue position,
+  market impact and latency, so live fills can differ.
+- **Never guess past this**, and never say you can't tell how it runs. Give the page that answers
+  the question:
+  [what it is](https://senpi.ai/resources/learn/ai-trading-simulations-on-hyperliquid),
+  [how it works](https://senpi.ai/resources/learn/how-hypersim-works),
+  [how orders fill](https://senpi.ai/resources/learn/how-simulated-orders-fill-on-senpi),
+  [testing many versions](https://senpi.ai/resources/learn/test-strategy-versions-in-hypersim),
+  [taking one live](https://senpi.ai/resources/learn/take-a-hypersim-simulation-live).
+- **Then give them a way in.** A user who asks what this is or how it works ("what's HyperSim?",
+  "how does this work?") usually has nothing to test yet. After the answer, name two or three
+  ideas they could test: from Senpi's starter ideas (`list_strategy_ideas`, where your tools have
+  it; leave out any whose moment has passed) or from what the market is doing. Offer to read the
+  market and build one with them, or their own idea (senpi-strategy-author).
+
+## Run a batch
+
+1. **The strategy.** A catalog id from `browse_strategy_catalog` (for example `hawk`), or one of the
+   user's running simulations as `from_simulation_id`: its variations join its group.
+2. **How many.** Exactly the number the user asked for. When they named no number, propose a
+   control (the strategy as it is) plus three to ten variations, depending on the strategy: about
+   three when it has one or two settings worth testing, up to ten when its scoring, thresholds,
+   entries and exits each leave something open. Start only the ones they say yes to. Never add a
+   variant they did not say yes to, a base included: when they ask for 3, the batch has 3.
+3. **The variants.** Vary what the user asked about. When they named no setting, pick what tests
+   the strategy, one change per variant: its scoring (the entry score), a scanner threshold, its
+   entry management (cooldown, size, leverage, never above the catalog's `leverage_max`) or its exit
+   management (stop, trailing, profit lock; never a timed close or weak-peak cut the strategy does
+   not already use). Keep each far enough from the strategy's own value to show a difference, and
+   say in plain words what it tests ("pickier entries: score 7 instead of 5"). Each variant is a
+   `settings` map applied over the strategy's own, with a short `label` that says what it changes
+   (`lev3`, `score7`).
+4. **Setting keys.** Use only keys you have read for this strategy. For a catalog strategy, read
+   `get_catalog_strategy` before you show the batch: its `settings` lists every key a variant can
+   change, with the strategy's own value. Show each variant's exact values, and after the yes start
+   the whole batch in one `create_simulations`. A running simulation's `settings`
+   (`get_my_simulation`) or a group's `settings_diff` (`list_my_simulations`) work too. Never guess
+   a key. Only when `get_catalog_strategy` answers `settings_unavailable` and the user has no
+   simulation of the strategy: make the first of the count the strategy as it is (empty
+   `settings`), start that one alone after the yes, read its settings once it has an id, then
+   start the rest with `from_simulation_id`. If a change you showed has no key, say so instead of
+   picking another.
+5. **`budget_usd`.** One budget for the whole batch, so the variants compare: the user's figure,
+   else $1,000 (pass `budget_usd: 1000`: left out, a `from_simulation_id` batch starts with that
+   simulation's budget). Above the maximum, the refusal names it. Hyperliquid refuses an order under $10,
+   and a strategy's order shrinks with its leverage, so a variant at lower leverage can order under
+   $10 and never trade. Each variant needs `min_budget` × `leverage_max` ÷ its leverage, rounded up
+   to a whole dollar (hawk: $15 × 5 ÷ 3 = $25 for a 3x variant). When the budget is lower than
+   that, say which variants may never trade and the budget they need.
+6. **`idempotency_key`.** A new key for each batch the user asks for. Reuse a key only to retry the
+   same batch or to check its progress: the same key never starts a variant twice.
+7. **The group.** Leave `group_name` out unless the user names a group: the batch then joins the
+   strategy's own group (`hawk`), which is the name the user will use to find or stop it later.
+
+### Show the batch, then start it on a yes
+
+Before any `create_simulations`, call `quote_simulations` with the exact `strategy` (or
+`from_simulation_id` or `package_id`), `variants`, `budget_usd` and `group_name` you will start. It
+answers a `quote_id`. Show the user every variant of the count, in one message:
+
+- each variant: its label and what it changes from the strategy as it is (or "the strategy as it
+  is"), and the budget each starts with;
+- the cost an hour and a day, and how long their credits last;
+- that a strategy which waits for a breakout, like hawk, can go hours without a trade.
+
+For one simulation the cost quote reads: "${Name} ${what it does}. ${quoted budget} of virtual money, ${n}
+credits an hour. Start it?" For a batch, list each variant with its budget, then the total and the
+credits an hour and a day, and end with "Start it?".
+
+Then ask whether to start exactly this, and end your turn. When you proposed these as a test of a
+new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
+take it live as it is now?" Live is in the Senpi app or their Senpi agent chat; a "simulate" answer
+is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
+is the yes; "your call", "you pick" or "sounds good" is not: recommend simulating and ask again. On
+the yes, call `create_simulations` with the same arguments and that `quote_id`.
+
+Offer budget choices only after quoting each one, with its credits an hour on every choice. After
+the user turns simulating down, don't offer it again in this conversation.
+
+A message that changes the batch is a change, not a yes, even when it reads as an order: "deploy
+them with $500 each", "swap it in for the current one", "replace the old one with the improved
+one", "drop its leverage and start it". Quote the new batch, show it, ask, and end your turn. Only
+a yes after the new quote starts it. The yes covers this batch only: the next batch is quoted and
+shown again, while calling again with the same key to check progress or retry needs no new yes.
+
+When `create_simulations` refuses for a missing or changed quote, do what the refusal says: quote
+again, show, ask. Never start the batch another way.
+
+### Relay the answer as given
+
+`create_simulations` answers once the agent has accepted the batch. Its `message` is written for
+the user: relay it as is, with its numbers, and don't round, soften or drop any part of it. It says
+how many started of how many asked, which ones did not start and why, what the simulations now use
+an hour, and how long the credits last.
+
+- **Show what was built.** The message lists every simulation that is running or starting, with
+  its budget and the settings it was sent with. Show that part as a numbered list, one line each,
+  under "Here's what I just built on your dedicated Senpi agent:", and keep every label, budget
+  and setting as given (`simulations` carries the same as `budget_usd` and `settings`). For a
+  package you wrote, add one line on what its code does. A call with a key that was already sent
+  lists no settings: read each one's `settings_diff` from `list_my_simulations` instead.
+- **A partial answer is the normal answer at a limit.** `not_started` lists each variant that did
+  not start with its reason and a detail: `insufficient_credits` (the credits don't cover the next
+  hour), `invalid` (a setting the strategy doesn't have, or a repeated label: its detail says
+  which), `failed`, or one of three about the agent's box:
+  - `BOX_UPGRADE`: it doesn't fit, and the account hasn't paid for a larger agent. One comes with
+    bought credits, auto top-up or a plan, all in the user's Senpi account, usually within a
+    minute or two. Stopping a simulation or starting fewer makes room without it.
+  - `BOX_MEMORY`: the agent is being made larger right now, or its size couldn't be read (the
+    detail says which). They can be tried again in a couple of minutes.
+  - `BOX_FULL`: the agent is at its largest size. Room comes only from stopping other simulations.
+
+  Say which ones and why, in plain words: where the `message` names one of these in capitals, say
+  what it means instead. Never start them again on your own: once there is room or credits, they
+  go in a new batch with a new key, quoted and shown first. Credits are added in the Senpi app. An
+  `invalid` variant can be fixed and started the same way.
+- **They start one after another.** A started variant's id is empty until its deploy creates it.
+  Call `create_simulations` again with the same `idempotency_key` to read each one's progress and
+  id; nothing new starts.
+- **The agent is waking** (`waking`): nothing was created yet. Say so, and call again with the same
+  key and `quote_id` after the time it gives.
+- **The agent is starting** (`provisioning`): nothing was created yet. Say so. Once it runs, quote
+  the batch again, show it, ask, and on the yes start it with the new `quote_id` and a new key.
+- **Refused**: relay the reason as given (no plan, plan lapsed, out of credits, and the like). Plans
+  and credits are handled in the user's Senpi account; give no link.
+
+## Watch them
+
+- `list_my_simulations {group_id}` follows one batch; with no filter it lists every simulation,
+  and `totals` counts them by status with the credits a day they use.
+- `get_my_simulation {id, include: [positions, closed]}` is one simulation in full: its open
+  positions (entry and mark, size, leverage, margin, liquidation price, unrealized P&L, funding
+  since open, fees so far) and its closed ones (entry and exit, realized P&L, fees, funding, why it
+  closed). Funding paid is negative.
+- You can't wait for results. When the user asks for "after an hour", start the batch, say when the
+  results start to mean something, and rank when they ask again.
+
+## Find the winners
+
+- "Best", "winning" and "the winners" mean the highest return, unless the user names another
+  measure, such as Sharpe, drawdown or win rate: then sort by that one. Always pass the sort: with
+  none, the connector ranks by Sharpe.
+- Across strategies: `list_my_simulations {group_by: strategy, sort: return}` returns one row per
+  group with its best variant by return and how many variants matched.
+- Inside one group: `list_my_simulations {group_id, sort: return}`. Other sorts: `sharpe`,
+  `max_drawdown` (smallest first), `win_rate`, `profit_factor`, `trades`, `credits_per_day`.
+- Say what the winner changes from the group's base (`settings_diff`), with its return, Sharpe,
+  drawdown and trade count. Simulations with too few trades to rank come last; `min_trades` leaves
+  them out. A variant with a handful of trades has not shown anything yet: say so instead of
+  naming it a winner.
+- A ranking is a record of simulated results, not advice and not a promise of live returns.
+
+## Stop the losers
+
+- `stop_simulations {ids}` (up to 200) or `stop_simulations {group_id}` (every queued, running or
+  paused simulation of the group). Stopping is final: a stopped simulation keeps its record but
+  never runs again. Stop what the user named. When they ask to stop "the losers", list the ones you
+  would stop and why, and stop them once they agree.
+- Relay what was stopped, what could not be stopped and why, and the credits a day saved. Stopping
+  something already stopped is not an error.
+- `resume_simulation {id}` is for a paused simulation (paused when credits ran out, for example).
+  It is admitted like a new one. A refusal for credits means credits are added in the Senpi app.
+
+## Taking a simulation live
+
+Not from this plugin: it can't move money. Going live is never impossible, though. When the user
+wants to run a simulation with real money ("take my best simulation live with $500"), answer from
+what you already know and call no tool: don't look the simulation up or check what it runs.
+
+Say they take it live in Senpi: open the simulation and press Take it live, or ask their Senpi
+agent to. If the simulation runs code the user uploaded (written outside Senpi), they first approve
+that exact code there, once. When this conversation doesn't show which kind it is, say both in one line.
+Never say it can't go live.
+
+Give no link. Placing trades, funding a strategy and moving money also happen only in the user's
+Senpi account.
+
+## Presenting the result
+
+- In your own words to the user, the product is a "Hypersim" (plural "Hypersims"). Tool names,
+  arguments, ids and a connector `message` relayed as given keep their words.
+- Write for the user, not about the tools. Never name a tool, argument or response field, and never
+  quote a raw code or enum value: say "your agent's box is full", not `BOX_FULL`. The one exception
+  is the `message` of a create, which is already written for the user. Simulation ids, group names,
+  variant labels and coin symbols may be shown.
+- Quote figures as returned, with when they were read. A source named in `sources_unavailable`
+  "couldn't be read right now"; never fill it in.
+- Every figure is simulated: never call simulated P&L money the user made.
+- A simulation that is running is "running", never "live": "live" means a strategy trading real
+  money.
