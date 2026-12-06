@@ -26,7 +26,9 @@ each change one setting, started together on the same budget, then ranked. Unles
 for live, encourage simulating several variations before real money: it shows which settings earn
 their place before any money is at risk.
 
-Two limits decide how many run, nothing else:
+One batch holds at most 20 simulations, or 19 variations of a running simulation (it counts as the
+20th); a larger batch is refused. Split a larger ask into batches, each quoted
+and started on its own yes. Past that, two limits decide how many run:
 
 - **Credits.** A simulation starts only while the user's credits cover the next hour of everything
   already running plus the new ones. When credits run out, every simulation pauses, with no grace
@@ -96,7 +98,8 @@ Two limits decide how many run, nothing else:
    start the rest with `from_simulation_id`. If a change you showed has no key, say so instead of
    picking another.
 5. **`budget_usd`.** One budget for the whole batch, so the variants compare: the user's figure,
-   else $1,000 (leave `budget_usd` out). Above the maximum, the refusal names it. Hyperliquid refuses an order under $10,
+   else $1,000 (pass `budget_usd: 1000`: left out, a `from_simulation_id` batch starts with that
+   simulation's budget). Above the maximum, the refusal names it. Hyperliquid refuses an order under $10,
    and a strategy's order shrinks with its leverage, so a variant at lower leverage can order under
    $10 and never trade. Each variant needs `min_budget` × `leverage_max` ÷ its leverage, rounded up
    to a whole dollar (hawk: $15 × 5 ÷ 3 = $25 for a 3x variant). When the budget is lower than
@@ -171,8 +174,10 @@ an hour, and how long the credits last.
 - **They start one after another.** A started variant's id is empty until its deploy creates it.
   Call `create_simulations` again with the same `idempotency_key` to read each one's progress and
   id; nothing new starts.
-- **The agent is starting or waking** (`provisioning`, `waking`): nothing was created yet. Say so,
-  and call again with the same key after the time it gives.
+- **The agent is waking** (`waking`): nothing was created yet. Say so, and call again with the same
+  key and `quote_id` after the time it gives.
+- **The agent is starting** (`provisioning`): nothing was created yet. Say so. Once it runs, quote
+  the batch again, show it, ask, and on the yes start it with the new `quote_id` and a new key.
 - **Refused**: relay the reason as given (no plan, plan lapsed, out of credits, and the like). Plans
   and credits are handled in the user's Senpi account; give no link.
 

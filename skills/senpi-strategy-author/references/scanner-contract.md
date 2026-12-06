@@ -19,7 +19,8 @@ runtime sizes, places and exits every trade.
 - **Pure math in `scoring.py`.** No reads and no clock there; `scan.py` passes values in.
 - **Bounded work.** The whole tick must finish inside `timeout_seconds`. A tick that runs over is
   killed on every tick, so the strategy never trades. Each read can take up to 30 seconds before
-  it fails. Keep a tick in the tens of reads: fetch each asset once, read board-wide data once per
+  it fails, and one that fails on a network or server error is sent once more, so a read can take
+  up to 60 seconds. Budget for that. Keep a tick in the tens of reads: fetch each asset once, read board-wide data once per
   tick rather than once per asset, and pass `limit` for the rows you need.
 
 ## `inputs`
