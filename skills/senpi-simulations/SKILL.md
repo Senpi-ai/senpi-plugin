@@ -11,6 +11,7 @@ description: >-
   "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
   simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
   create_simulations only after a yes to the latest quote, with its arguments and quote_id.
+  "Just noise?": offer identical control copies.
 ---
 
 # Simulations
@@ -213,6 +214,11 @@ an hour, and how long the credits last.
   them out. A variant with a handful of trades has not shown anything yet: say so instead of
   naming it a winner.
 - A ranking is a record of simulated results, not advice and not a promise of live returns.
+- When the user asks whether a result is just timing or noise, offer identical copies of the
+  control: more variants with empty `settings`, each with its own label (`control-copy-2`), in a
+  new batch quoted like any other. They run the same code and settings, so the spread between them
+  is run-to-run noise from entry timing and fills, and a variant counts as better only when it beats
+  that spread.
 
 ## Stop the losers
 
