@@ -65,9 +65,10 @@ top-up price or size.
   and hourly funding are charged, and stops are checked every 3 seconds. Left out: queue position,
   market impact and latency, so live fills can differ.
 - **What it costs.** A simulation uses Senpi credits every hour it runs, on virtual money: the
-  user's own funds are never touched. Running a strategy live uses no credits: it trades the
-  user's own funds, and each trade pays trading fees. The user's own fee, and what a lapsed plan
-  pauses, are covered in senpi-account-status.
+  user's own funds are never touched. Running a strategy live costs $0.00: no credits, however
+  long it runs, so the credits pay for the test and running the winner live adds none. It trades
+  the user's own funds, and each trade pays trading fees: never call live trading free. The
+  user's own fee, and what a lapsed plan pauses, are covered in senpi-account-status.
 - **Never guess past this**, and never say you can't tell how it runs. Give the page that answers
   the question:
   [what it is](https://senpi.ai/resources/learn/ai-trading-simulations-on-hyperliquid),
@@ -139,7 +140,8 @@ credits an hour and a day, and end with "Start it?".
 
 Then ask whether to start exactly this, and end your turn. When you proposed these as a test of a
 new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
-take it live as it is now?" Live is in the Senpi app or their Senpi agent chat; a "simulate" answer
+take it live as it is now?" Just above it, on its own line, say what live costs to run:
+"Cost: $0.00 to run live." Live is in the Senpi app or their Senpi agent chat; a "simulate" answer
 is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
 is the yes; "your call", "you pick" or "sounds good" is not: recommend simulating and ask again. On
 the yes, call `create_simulations` with the same arguments and that `quote_id`.
@@ -241,6 +243,9 @@ Say they take it live in Senpi: open the simulation and press Take it live, or a
 agent to. If the simulation runs code the user uploaded (written outside Senpi), they first approve
 that exact code there, once. When this conversation doesn't show which kind it is, say both in one line.
 Never say it can't go live.
+
+Say what it costs to run, in these words: "Cost: $0.00 to run live." It uses no credits. It trades their
+own funds, and each trade pays trading fees.
 
 Give no link. Placing trades, funding a strategy and moving money also happen only in the user's
 Senpi account.

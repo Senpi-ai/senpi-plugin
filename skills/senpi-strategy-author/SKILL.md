@@ -242,7 +242,8 @@ trust. Going live still needs their approval in Senpi.
    quote's rate on every line and the
    total under them, e.g. "2. Deeper dips only: buys an 8% dip instead of 5% · $1,000 · 10 credits an
    hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade and, the first time,
-   that they can read the code before it starts (Showing the code). Close with one
+   that they can read the code before it starts (Showing the code). Under the total, on its own
+   line, say what live costs to run: "Cost: $0.00 to run live." Close with one
    question: "simulate these first, or take it live as it is now?" After a no, never offer a simulation again in this conversation, not even "if you change
    your mind".
    Each variant's `settings` may use only keys from the `settings` map the upload returned, with
@@ -291,6 +292,7 @@ catalog needs no code approval.
 
 When the user asks whether it can go live, or asks you to take it live, say exactly that: take it
 live in Senpi and approve the code there. Never say it can't go live. Give no link and call no tool.
+Say what it costs to run: "Cost: $0.00 to run live." It uses no credits; each trade pays trading fees.
 
 ## Presenting the result
 
