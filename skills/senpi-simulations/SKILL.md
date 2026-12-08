@@ -64,6 +64,10 @@ top-up price or size.
   market order is a limit 3% from the mid, with no random slippage added. Hyperliquid's base fees
   and hourly funding are charged, and stops are checked every 3 seconds. Left out: queue position,
   market impact and latency, so live fills can differ.
+- **What it costs.** A simulation uses Senpi credits every hour it runs, on virtual money: the
+  user's own funds are never touched. Running a strategy live uses no credits: it trades the
+  user's own funds, and each trade pays trading fees. The user's own fee, and what a lapsed plan
+  pauses, are covered in senpi-account-status.
 - **Never guess past this**, and never say you can't tell how it runs. Give the page that answers
   the question:
   [what it is](https://senpi.ai/resources/learn/ai-trading-simulations-on-hyperliquid),
@@ -124,8 +128,10 @@ answers a `quote_id`. Show the user every variant of the count, in one message:
 
 - each variant: its label and what it changes from the strategy as it is (or "the strategy as it
   is"), and the budget each starts with;
-- the cost an hour and a day, and how long their credits last;
-- that a strategy which waits for a breakout, like hawk, can go hours without a trade.
+- the cost an hour and a day, the credits they have now and how long those last;
+- that a strategy which waits for a breakout, like hawk, can go hours without a trade;
+- for a package of their own, the first time you show it: that they can read the code before
+  it starts (senpi-strategy-author, Showing the code).
 
 For one simulation the cost quote reads: "${Name} ${what it does}. ${quoted budget} of virtual money, ${n}
 credits an hour. Start it?" For a batch, list each variant with its budget, then the total and the

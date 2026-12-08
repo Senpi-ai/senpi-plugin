@@ -93,7 +93,8 @@ every later step.
   example does not show.
 - Open [references/findings.md](references/findings.md) only when an upload or a validation
   returns a finding.
-- Write each file once and keep it. Do not repeat the whole package in your messages to the user.
+- Write each file once and keep it. Do not repeat the whole package in your messages to the user,
+  unless they ask to see it (Showing the code).
 
 ## The package: flat, one instance
 
@@ -240,7 +241,8 @@ trust. Going live still needs their approval in Senpi.
    `retrace_threshold` while the early trail is off, tests nothing. Put the
    quote's rate on every line and the
    total under them, e.g. "2. Deeper dips only: buys an 8% dip instead of 5% · $1,000 · 10 credits an
-   hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade. Close with one
+   hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade and, the first time,
+   that they can read the code before it starts (Showing the code). Close with one
    question: "simulate these first, or take it live as it is now?" After a no, never offer a simulation again in this conversation, not even "if you change
    your mind".
    Each variant's `settings` may use only keys from the `settings` map the upload returned, with
@@ -269,6 +271,15 @@ last verdict. `get_strategy_package {strategy_id}` (or `package_id`, or `simulat
 copy a simulation runs, settings applied) answers the file list and `settings`. Add `path` to read
 one file; when the answer has a `next_offset`, call again with that `offset` for the next page.
 Read every file before you change any of them.
+
+## Showing the code
+
+The package is the user's own code. When they ask to see, export or download it, before a
+simulation starts or any time after, give them every file in full, each under its file name
+(the one place a file name is shown): from this conversation when you wrote it here, else read
+back as in "In a new conversation". For "export" or "download", also save the files where your
+client can, and say where. Never answer that a package can't be exported, and never give a
+summary in place of the code.
 
 ## Going live
 
