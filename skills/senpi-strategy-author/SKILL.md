@@ -292,8 +292,9 @@ catalog needs no code approval.
 
 When the user asks whether it can go live, or asks you to take it live, say exactly that: take it
 live in Senpi and approve the code there. Never say it can't go live. Give no link and call no tool.
-Say what it costs to run: "Cost: $0.00 to run live." It uses no credits, and Senpi charges no trading
-fees: only Hyperliquid's own exchange fees apply.
+Say what it costs to run: "Cost: $0.00 to run live." It uses no credits. On a paid plan Senpi charges
+no trading fee; without one, its trades pay the Senpi fee that senpi-account-status reports.
+Hyperliquid's own exchange fees apply either way.
 
 ## Presenting the result
 
