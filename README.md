@@ -167,7 +167,7 @@ More fixes, including for connectors in Claude and ChatGPT, are on the [support 
 | `.grok-plugin/plugin.json` | Grok Build — xAI plugin marketplace (generated) |
 | `.mcp.json` | The MCP server, for Claude Code, Cursor, Grok Build and Codex (generated) |
 | `skills/` | One skill per workflow: market pulse, signals, smart money, trader research, quant desk, strategy discovery, portfolio, trade review, account status, simulations, strategy authoring, and "why Senpi?" |
-| `assets/` | Logo for directory listings |
+| `assets/` | Logos for the OpenAI, Codex and Cursor listings. Only on `release` and `dist/*`: the Claude directory refuses image files it can't check, so `main` has none |
 
 `main` holds only the plugin, and it is what the Claude plugin directory reads. The `release` branch adds the maintainer scripts in `scripts/` and the `package` and `publish` workflows. To change a manifest, edit `plugin.json` or `mcp.json` on `release` and run `python3 scripts/build-manifests.py`; CI fails if the generated copies are stale. Every push to `release` builds the prod and dev archives for OpenAI and ChatGPT as run artifacts. The `publish` workflow builds the plugin for one environment and pushes it to `dist/prod` or `dist/dev`, the branches the install steps above use; a publish must raise the version. The A/B test harness that compares these skills with the originals lives on the `ab-harness` branch.
 
