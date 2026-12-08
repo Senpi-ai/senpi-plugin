@@ -132,6 +132,8 @@ hermes plugins enable senpi-agent
 
 The first call of any tool opens the Senpi sign-in in your browser. Approve it, then run `/reload-mcp` or start a new session so the tools load.
 
+Server only, without the skills: add `https://mcp.senpi.ai/mcp` as `senpi-agent` under `mcp_servers` in `~/.hermes/config.yaml`, with OAuth. Hermes's MCP catalog takes no new entries, so there is no `hermes mcp install senpi`.
+
 The plugin declares its server `trust: untrusted`, so Hermes itself asks before any tool call that can change something, such as starting or stopping a simulation.
 
 Server only, without the skills: add `https://mcp.senpi.ai/mcp` under `mcp_servers` in `~/.hermes/config.yaml` with OAuth. Five tools on this server change something (they start, stop or resume simulations, or upload or test a strategy package); every other tool is read-only.
