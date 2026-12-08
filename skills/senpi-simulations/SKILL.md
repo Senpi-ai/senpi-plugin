@@ -64,6 +64,12 @@ top-up price or size.
   market order is a limit 3% from the mid, with no random slippage added. Hyperliquid's base fees
   and hourly funding are charged, and stops are checked every 3 seconds. Left out: queue position,
   market impact and latency, so live fills can differ.
+- **What it costs.** A simulation uses Senpi credits every hour it runs, on virtual money: the
+  user's own funds are never touched. Running a strategy live costs $0.00: no credits, however
+  long it runs, so the credits pay for the test and running the winner live adds none. It trades
+  the user's own funds. On a paid plan Senpi charges no trading fee; without one, its trades pay
+  the Senpi fee that senpi-account-status reports. Hyperliquid's own exchange fees apply either
+  way. What a lapsed plan pauses is covered in senpi-account-status.
 - **Never guess past this**, and never say you can't tell how it runs. Give the page that answers
   the question:
   [what it is](https://senpi.ai/resources/learn/ai-trading-simulations-on-hyperliquid),
@@ -124,8 +130,10 @@ answers a `quote_id`. Show the user every variant of the count, in one message:
 
 - each variant: its label and what it changes from the strategy as it is (or "the strategy as it
   is"), and the budget each starts with;
-- the cost an hour and a day, and how long their credits last;
-- that a strategy which waits for a breakout, like hawk, can go hours without a trade.
+- the cost an hour and a day, the credits they have now and how long those last;
+- that a strategy which waits for a breakout, like hawk, can go hours without a trade;
+- for a package of their own, the first time you show it: that they can read the code before
+  it starts (senpi-strategy-author, Showing the code).
 
 For one simulation the cost quote reads: "${Name} ${what it does}. ${quoted budget} of virtual money, ${n}
 credits an hour. Start it?" For a batch, list each variant with its budget, then the total and the
@@ -133,7 +141,8 @@ credits an hour and a day, and end with "Start it?".
 
 Then ask whether to start exactly this, and end your turn. When you proposed these as a test of a
 new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
-take it live as it is now?" Live is in the Senpi app or their Senpi agent chat; a "simulate" answer
+take it live as it is now?" Just above it, on its own line, say what live costs to run:
+"Cost: $0.00 to run live." Live is in the Senpi app or their Senpi agent chat; a "simulate" answer
 is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
 is the yes; "your call", "you pick" or "sounds good" is not: recommend simulating and ask again. On
 the yes, call `create_simulations` with the same arguments and that `quote_id`.
@@ -235,6 +244,10 @@ Say they take it live in Senpi: open the simulation and press Take it live, or a
 agent to. If the simulation runs code the user uploaded (written outside Senpi), they first approve
 that exact code there, once. When this conversation doesn't show which kind it is, say both in one line.
 Never say it can't go live.
+
+Say what it costs to run, in these words: "Cost: $0.00 to run live." It uses no credits. On a paid
+plan Senpi charges no trading fee; without one, its trades pay the Senpi fee that
+senpi-account-status reports. Hyperliquid's own exchange fees apply either way.
 
 Give no link. Placing trades, funding a strategy and moving money also happen only in the user's
 Senpi account.
