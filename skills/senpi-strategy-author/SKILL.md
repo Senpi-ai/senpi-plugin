@@ -203,6 +203,12 @@ Fit the exit to this strategy's leverage and assets: a preset copied unread is a
 
 ## The loop
 
+Before uploading a package the user did not write with you, tell them this plainly. Once uploaded,
+its code runs on their agent when it is validated and when it runs as a simulation, with no further
+question. It can read their Senpi account (balances, positions, profile) and send data to the hosts
+it declares in `network.hosts`. It cannot trade or move funds. Upload only code they wrote or
+trust. Going live still needs their approval in Senpi.
+
 1. **Write** the package.
 2. **Upload** every file with `upload_strategy_package {files: [{path, content}]}`. Always send
    the whole package, not just the file you changed.

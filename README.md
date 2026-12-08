@@ -1,8 +1,16 @@
 # Senpi — AI Quant
 
-Senpi is an AI quant engineer for Hyperliquid. This plugin connects your AI assistant — Claude, ChatGPT, Codex, Cursor, Grok Bot, Grok Build or Hermes Agent — to Senpi's research tools: what's moving and why, ranked market signals, smart-money positioning, trader due diligence, the strategy catalog, and your own portfolio and trade history. It also runs simulations: variations of a strategy that trade with virtual money on your own Senpi agent, so you can find the ones that work.
+Senpi is an AI quant engineer for Hyperliquid. This plugin connects your AI assistant — Claude, ChatGPT, Codex, Cursor, Grok, Grok Bot, Grok Build, Hermes Agent or Muse — to Senpi's research tools: what's moving and why, ranked market signals, smart-money positioning, trader due diligence, the strategy catalog, and your own portfolio and trade history. It also runs simulations on HyperSim, Senpi's simulated Hyperliquid exchange: variations of a strategy that trade with virtual money against Hyperliquid's live order book, on your own Senpi agent, so you can find the ones that work.
 
 Simulations use your Senpi credits. Nothing in this plugin trades real money, moves funds or takes a strategy live: those happen in your Senpi account at [senpi.ai](https://senpi.ai).
+
+**Quick start.** In any of these apps, send your AI this prompt, and it follows the setup steps for its own app:
+
+```text
+Set up Senpi from senpi.ai/agents.md. Then research, code and simulate a trading strategy with me.
+```
+
+How HyperSim fills orders, charges fees and funding, and takes a winner live: [How HyperSim works](https://senpi.ai/resources/learn/how-hypersim-works) · [How simulated orders fill](https://senpi.ai/resources/learn/how-simulated-orders-fill-on-senpi) · [Taking a simulation live](https://senpi.ai/resources/learn/take-a-hypersim-simulation-live).
 
 ## What it does
 
@@ -24,7 +32,7 @@ Simulations use your Senpi credits. Nothing in this plugin trades real money, mo
 | **Simulations** — start variations of a strategy on virtual money, watch them, rank them to find the winners, stop the losers | `create_simulations`, `list_my_simulations`, `get_my_simulation`, `quote_simulations`, `stop_simulations`, `resume_simulation` |
 | **Strategy Author** — write your own strategy package, put it on your Senpi agent, fix what the checks report, prove it runs, then start it as simulations (`create_simulations` with a `package_id`). To take one live, ask your Senpi agent and approve the code once | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |
 
-Every tool runs through your connected Senpi account: the connector asks you to sign in to Senpi when you add it. The market, research and catalog tools read public data; the portfolio, trade-review, account and simulation tools read only your own account. Three tools change something: `create_simulations` and `resume_simulation` start simulations, and `stop_simulations` stops them. Every other tool is read-only.
+Every tool runs through your connected Senpi account: the connector asks you to sign in to Senpi when you add it. The market, research and catalog tools read public data; the portfolio, trade-review, account and simulation tools read only your own account. Five tools change something: `create_simulations` and `resume_simulation` start simulations, `stop_simulations` stops them, `upload_strategy_package` puts a strategy package on your own Senpi agent, and `validate_strategy_package` test-runs it there. Every other tool is read-only.
 
 ## Example prompts
 
@@ -42,47 +50,60 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 
 - **No real money.** This server exposes no tool that can place, change or close a real trade, take a strategy live, or move funds. Simulations trade with virtual money.
 - **Two limits on simulations: your credits and your agent's box.** A simulation starts only while your credits cover the next hour of everything running. Simulations run on your Senpi agent's box, which grows from 4 to 8 to 16 GB to fit them; past that, the rest don't start. Nothing else caps how many you run.
-- **No grace period.** When your credits run out, every simulation and strategy stops and your agent pauses.
+- **No grace period for simulations.** When your credits run out, your simulations pause, and they start again by themselves when you add credits. On an active plan, live strategies keep trading.
 - **This plugin can't take a simulation live, but you can, in Senpi:** open the simulation in Senpi and press Take it live, or ask your Senpi agent. For a strategy you upload, you approve the code in Senpi once first.
-- **Every tool says what it does.** Each carries `readOnlyHint`, `destructiveHint` and `openWorldHint`. The three simulation writes are marked not read-only, and `stop_simulations` is marked destructive, so your assistant can ask before it runs them.
+- **Every tool says what it does.** Each carries `readOnlyHint`, `destructiveHint` and `openWorldHint`. The five writes are marked not read-only, and `stop_simulations` is marked destructive, so your assistant can ask before it runs them.
 - Every result carries an `as_of` timestamp and is informational — not financial advice.
 - Portfolio tools return data only for the account that signed in via OAuth.
 - You can revoke any connected app in one click from Senpi → Connectors.
 
 ## What this plugin runs, sends, and fetches
 
-- **Runs:** nothing on your machine. The plugin has no hooks and no local server, and no skill runs a script.
+- **Runs:** nothing on your machine. The plugin has no hooks and no local server, and no skill runs a script. The files in `scripts/` are maintainer tools that regenerate the manifests, build the release archive and stage a build for one environment; nothing runs them when you install or use the plugin.
 - **Sends:** tool calls to `https://mcp.senpi.ai/mcp` over HTTPS. Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector; every tool runs through it, and the account tools read only that account. Nothing else leaves your assistant.
 - **Fetches:** market data, trader statistics, strategy catalog entries, and — when you are signed in — your own portfolio, trade history and simulations.
-- **Changes:** only your own simulations, and only when your assistant calls `create_simulations`, `stop_simulations` or `resume_simulation`.
+- **Changes:** only your own simulations and strategy packages, and only when your assistant calls `create_simulations`, `stop_simulations`, `resume_simulation`, `upload_strategy_package` or `validate_strategy_package`.
 
 Privacy policy: <https://senpi.ai/privacy> · Terms: <https://senpi.ai/terms> · Support: <https://senpi.ai/resources/support> · X: [@senpi_ai](https://x.com/senpi_ai)
 
+## Senpi's own promotion
+
+Some results mention Senpi's own paid plans and services, and where to get them:
+
+- **Account status** links to senpi.ai/pricing when you ask about plans.
+- **Simulations** show their cost in Senpi credits. When your credits run short, results say how to add more: a top-up, auto top-up or a plan.
+- **Going live:** when a strategy or simulation is ready for real money, results say to take it live in your Senpi account.
+- **Why Senpi** answers "why Senpi?" with Senpi's own positioning.
+
+Senpi adds no third-party affiliate links or promotion.
+
 ## Install
+
+The quick start above works in every app below. The steps here are the same ones it follows, and they install the build of this plugin published to the `dist/prod` branch.
 
 Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector. Manage or disconnect any time at Senpi → Connectors.
 
 ### Claude Code
 
 ```bash
-claude plugin marketplace add Senpi-ai/senpi-plugin
+claude plugin marketplace add "Senpi-ai/senpi-plugin#dist/prod"
 claude plugin install senpi-agent@senpi
 ```
 
-Then `/mcp` inside Claude Code to sign in. Server only, without the skills: `claude mcp add --transport http --scope user senpi-agent https://mcp.senpi.ai/mcp`.
+Then `/mcp` inside Claude Code to sign in, and `/reload-plugins` so the plugin loads. Server only, without the skills: `claude mcp add --transport http --scope user senpi-agent https://mcp.senpi.ai/mcp`.
 
 ### Claude (claude.ai and Claude Desktop)
 
-Add the plugin from **Customize → Plugins**, or add the connector directly with the URL `https://mcp.senpi.ai/mcp` and sign in.
+Add a custom connector with the URL `https://mcp.senpi.ai/mcp` and sign in to Senpi.
 
 ### ChatGPT
 
-Senpi is listed as **Senpi — AI Quant**. Or, in Developer Mode: Plugins → **+** → **Create MCP app**, server URL `https://mcp.senpi.ai/mcp`, authentication OAuth.
+In Developer Mode: Plugins → **+** → **Create MCP app**, server URL `https://mcp.senpi.ai/mcp`, authentication OAuth. Senpi is also listed as **Senpi — AI Quant**; a listed app keeps the tools of its last reviewed version, so use Developer Mode for the newest tools.
 
 ### Codex CLI
 
 ```bash
-codex plugin marketplace add Senpi-ai/senpi-plugin
+codex plugin marketplace add "Senpi-ai/senpi-plugin#dist/prod"
 codex plugin add senpi-agent@senpi
 codex mcp login senpi-agent
 ```
@@ -107,11 +128,15 @@ hermes plugins install senpi
 hermes plugins enable senpi-agent
 ```
 
-Until the catalog entry is live, install from this repository instead: `hermes plugins install Senpi-ai/senpi-plugin --no-enable`, then `hermes plugins enable senpi-agent`. The first call of any tool opens the Senpi sign-in in your browser — approve it, then run `/reload-mcp` or start a new session so the tools load.
+The first call of any tool opens the Senpi sign-in in your browser. Approve it, then run `/reload-mcp` or start a new session so the tools load.
 
 The plugin declares its server `trust: untrusted`, so Hermes itself asks before any tool call that can change something, such as starting or stopping a simulation.
 
-Server only, without the skills: `hermes mcp install senpi` once the MCP catalog entry is live, or add `https://mcp.senpi.ai/mcp` under `mcp_servers` in `~/.hermes/config.yaml` with OAuth. Three tools on this server start or stop simulations; every other tool is read-only.
+Server only, without the skills: add `https://mcp.senpi.ai/mcp` under `mcp_servers` in `~/.hermes/config.yaml` with OAuth. Five tools on this server change something (they start, stop or resume simulations, or upload or test a strategy package); every other tool is read-only.
+
+### Muse
+
+Add a custom connector with the URL `https://mcp.senpi.ai/mcp`. When Muse asks for a client ID, enter `senpi-muse`. Then sign in to Senpi.
 
 ### Anything else that speaks MCP
 
@@ -139,8 +164,11 @@ More fixes, including for connectors in Claude and ChatGPT, are on the [support 
 | `.mcp.json` | The MCP server, for Claude Code, Cursor, Grok Build and Codex (generated) |
 | `skills/` | One skill per workflow: market pulse, signals, smart money, trader research, quant desk, strategy discovery, portfolio, trade review, account status, simulations, strategy authoring, and "why did X move" |
 | `assets/` | Logo for directory listings |
+| `scripts/build-manifests.py`, `scripts/package.py` | Maintainer tools: regenerate the generated manifests, and build the archive for Claude and ChatGPT. The plugin never runs them. |
 
-`main` holds only the plugin and is what the Claude plugin directory reads. The `release` branch is `main` plus the maintainer scripts (regenerate the generated manifests from `plugin.json` and `mcp.json`, build the archive) and the `package` workflow, which builds the prod and dev archives for OpenAI and ChatGPT on every push to `release`. To ship: merge `main` into `release` and take the archive from that run. The A/B test harness lives on the `ab-harness` branch.
+This is the `release` branch: `main` plus these scripts and the `package` workflow (`main` holds only the plugin, which is what the Claude plugin directory reads). Edit `plugin.json` or `mcp.json`, then run `python3 scripts/build-manifests.py`; CI fails if the generated copies are stale. Every push to `release` builds the prod and dev archives for OpenAI and ChatGPT as run artifacts; `python3 scripts/package.py` builds one locally. The A/B test harness that compares these skills with the originals lives on the `ab-harness` branch.
+
+If Senpi helps your trading, star this repo so other traders can find it.
 
 ## License
 
