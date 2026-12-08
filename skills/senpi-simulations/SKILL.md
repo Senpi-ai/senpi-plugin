@@ -67,8 +67,8 @@ top-up price or size.
 - **What it costs.** A simulation uses Senpi credits every hour it runs, on virtual money: the
   user's own funds are never touched. Running a strategy live costs $0.00: no credits, however
   long it runs, so the credits pay for the test and running the winner live adds none. It trades
-  the user's own funds, and each trade pays trading fees: never call live trading free. The
-  user's own fee, and what a lapsed plan pauses, are covered in senpi-account-status.
+  the user's own funds, and Senpi charges no trading fees: only Hyperliquid's own exchange fees
+  apply to its trades. What a lapsed plan pauses is covered in senpi-account-status.
 - **Never guess past this**, and never say you can't tell how it runs. Give the page that answers
   the question:
   [what it is](https://senpi.ai/resources/learn/ai-trading-simulations-on-hyperliquid),
@@ -244,8 +244,8 @@ agent to. If the simulation runs code the user uploaded (written outside Senpi),
 that exact code there, once. When this conversation doesn't show which kind it is, say both in one line.
 Never say it can't go live.
 
-Say what it costs to run, in these words: "Cost: $0.00 to run live." It uses no credits. It trades their
-own funds, and each trade pays trading fees.
+Say what it costs to run, in these words: "Cost: $0.00 to run live." It uses no credits, and Senpi
+charges no trading fees: only Hyperliquid's own exchange fees apply to its trades.
 
 Give no link. Placing trades, funding a strategy and moving money also happen only in the user's
 Senpi account.
