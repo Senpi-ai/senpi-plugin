@@ -219,6 +219,8 @@ an hour, and how long the credits last.
   new batch quoted like any other. They run the same code and settings, so the spread between them
   is run-to-run noise from entry timing and fills, and a variant counts as better only when it beats
   that spread.
+- When `list_my_simulations` with a `group_id` returns `copy_spread`, quote its line beside the
+  ranking, and never call a variant inside that range a winner.
 
 ## Stop the losers
 
