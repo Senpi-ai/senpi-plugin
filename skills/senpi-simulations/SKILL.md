@@ -216,9 +216,11 @@ an hour, and how long the credits last.
 - A ranking is a record of simulated results, not advice and not a promise of live returns.
 - When the user asks whether a result is just timing or noise, offer a rerun beside identical
   copies of the control, in one new batch quoted like any other:
-  - `from_simulation_id` is the original control's simulation id (the group's base, the
-    strategy as it is), never the variant they asked about: empty `settings` copy whichever
-    simulation the batch starts from.
+  - `from_simulation_id` is the original control's simulation id: the row started as the
+    strategy as it is (its label says so: as-is, standard, control), never the variant they asked
+    about. Empty `settings` copy whichever simulation the batch starts from. The group's base, the
+    row `settings_diff` is measured from, can be a variation: when the control shows a
+    `settings_diff` and the winner shows none, the diff reads backwards, so go by the label.
   - Leave `budget_usd` out, so every row starts with the control's budget. When you show the
     batch, say each budget is the control's.
   - The variants are the candidate again (its `settings_diff` as `settings`, its label with
