@@ -232,8 +232,11 @@ an hour, and how long the credits last.
     differ before you offer anything else, such as copies of the catalog strategy with its own
     settings.
 
-  The copies run the same code and settings, so their spread is run-to-run noise from entry timing
-  and fills. Once the batch has run, the rerun counts as better only when its return is outside
+  A copy of control X is a variant labelled `<X>-copy-<n>` with X's settings and budget, started
+  with what it measures: the spread counts only rows labelled so, never a row just because its
+  `settings_diff` is empty. Keep the label within 40 characters. The copies run the same code and
+  settings, so their spread is run-to-run noise from entry timing and fills, an estimate from a
+  few runs. Once the batch has run, the rerun counts as better only when its return is outside
   that spread.
 - When `list_my_simulations` with a `group_id` returns `copy_spread`, quote its `note` beside the
   ranking. It covers only the copies that started together, so compare with it only the variants
