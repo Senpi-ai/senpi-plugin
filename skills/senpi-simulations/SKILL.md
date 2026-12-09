@@ -11,6 +11,7 @@ description: >-
   "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
   simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
   create_simulations only after a yes to the latest quote, with its arguments and quote_id.
+  "Just noise?": rerun beside the control's copies.
 ---
 
 # Simulations
@@ -222,6 +223,35 @@ an hour, and how long the credits last.
   them out. A variant with a handful of trades has not shown anything yet: say so instead of
   naming it a winner.
 - A ranking is a record of simulated results, not advice and not a promise of live returns.
+- When the user asks whether a result is just timing or noise, offer a rerun beside identical
+  copies of the control, in one new batch quoted like any other:
+  - `from_simulation_id` is the original control's simulation id: the run started as the
+    strategy as it is in that experiment, never the variant they asked about. Find it by its id
+    from that batch, or by a label that says so (as-is, standard, control). When labels are
+    generic or reused (`v1`, `v2`), ask which run was the control. Never pick it by
+    `settings_diff`, `is_base` or sort order: the group's base can be a variation.
+  - Leave `budget_usd` out, so every row starts with the control's budget. When you show the
+    batch, say each budget is the control's.
+  - The variants are the candidate again and at least two identical copies (empty `settings`,
+    `<control>-copy-2`, `<control>-copy-3`). Build the candidate's `settings` from its full
+    settings (`get_my_simulation`), never from its `settings_diff`, so it runs what the winner ran
+    even when the winner is the group's base. Label it `<its label>-rerun`.
+  - Labels have 40 characters at most. A control label over 33 characters cannot take
+    `-copy-<n>`, nor a candidate over 34 `-rerun`: ask for a short label before quoting, and when
+    there is none, say the ranking cannot pair them and compare the rows by id.
+  - They start together, so they trade the same market window. A result from another time traded
+    another market: never set the old run's return against the new copies.
+  - When the quote refuses the control (stopped, or its package can't be read), say what would
+    differ before you offer anything else, such as copies of the catalog strategy with its own
+    settings.
+
+  A copy of control X is a variant labelled `<X>-copy-<n>` with X's settings and budget, started
+  with what it measures: the spread counts only rows labelled so, never a row just because its
+  `settings_diff` is empty. The copies run the same code and settings, so their spread is
+  run-to-run noise from entry timing and fills, an estimate from a few runs. Rank them only once
+  the rerun and at least two copies of this batch are running (a row that failed or stopped
+  leaves the batch short), and only from this batch. Then the rerun counts as better only when
+  its return is outside that spread.
 
 ## Stop the losers
 
