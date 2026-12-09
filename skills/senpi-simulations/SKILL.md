@@ -11,7 +11,7 @@ description: >-
   "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
   simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
   create_simulations only after a yes to the latest quote, with its arguments and quote_id.
-  "Just noise?": offer identical control copies.
+  "Just noise?": rerun beside the control's copies.
 ---
 
 # Simulations
@@ -214,10 +214,24 @@ an hour, and how long the credits last.
   them out. A variant with a handful of trades has not shown anything yet: say so instead of
   naming it a winner.
 - A ranking is a record of simulated results, not advice and not a promise of live returns.
-- When the user asks whether a result is just timing or noise, offer identical copies of the
-  control: more variants with empty `settings`, each with its own label (`control-copy-2`), in a
-  new batch quoted like any other. They run the same code and settings, so the spread between them
-  is run-to-run noise from entry timing and fills, and a variant counts as better only when it beats
+- When the user asks whether a result is just timing or noise, offer a rerun beside identical
+  copies of the control, in one new batch quoted like any other:
+  - `from_simulation_id` is the original control's simulation id (the group's base, the
+    strategy as it is), never the variant they asked about: empty `settings` copy whichever
+    simulation the batch starts from.
+  - Leave `budget_usd` out, so every row starts with the control's budget. When you show the
+    batch, say each budget is the control's.
+  - The variants are the candidate again (its `settings_diff` as `settings`, its label with
+    `-rerun`) and at least two identical copies (empty `settings`, `<control>-copy-2`,
+    `<control>-copy-3`).
+  - They start together, so they trade the same market window. A result from another time traded
+    another market: never set the old run's return against the new copies.
+  - When the quote refuses the control (stopped, or its package can't be read), say what would
+    differ before you offer anything else, such as copies of the catalog strategy with its own
+    settings.
+
+  The copies run the same code and settings, so their spread is run-to-run noise from entry timing
+  and fills. Once the batch has run, the rerun counts as better only when its return is outside
   that spread.
 - When `list_my_simulations` with a `group_id` returns `copy_spread`, quote its line beside the
   ranking, and never call a variant inside that range a winner.
