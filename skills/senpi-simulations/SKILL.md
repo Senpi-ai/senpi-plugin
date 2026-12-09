@@ -233,12 +233,17 @@ an hour, and how long the credits last.
   - Leave `budget_usd` out, so every row starts with the control's budget. When you show the
     batch, say each budget is the control's.
   - The variants are the candidate again and at least two identical copies (empty `settings`,
-    `<control>-copy-2`, `<control>-copy-3`). Build the candidate's `settings` from its full
-    settings (`get_my_simulation`), never from its `settings_diff`, so it runs what the winner ran
-    even when the winner is the group's base. Label it `<its label>-rerun`.
-  - Labels have 40 characters at most. A control label over 33 characters cannot take
-    `-copy-<n>`, nor a candidate over 34 `-rerun`: ask for a short label before quoting, and when
-    there is none, say the ranking cannot pair them and compare the rows by id.
+    `<control>-copy-2`, `<control>-copy-3`). The candidate's `settings` are each key whose value
+    in its full settings differs from the control's (`get_my_simulation` on both). Never use its
+    `settings_diff`: it is measured from the group's base, which can be a variation. Never send
+    the unchanged keys either: one can be refused, such as `strategy.default_leverage` on a
+    strategy whose scanner sets each signal's leverage. Label it `<its label>-rerun`.
+  - Labels have 40 characters at most. A candidate label over 34 characters cannot take
+    `-rerun`: label it `rerun`. A copy always carries the control's full label, never a
+    shortened one, since a copy with any other prefix is not counted. A control label over 33
+    characters cannot take `-copy-<n>`, and a running control cannot be renamed: say before
+    quoting that `copy_spread` cannot pair copies of it, label them `copy-2`, `copy-3`, and after
+    they run compare the rerun with them yourself, by the ids the batch returned.
   - They start together, so they trade the same market window. A result from another time traded
     another market: never set the old run's return against the new copies.
   - When the quote refuses the control (stopped, or its package can't be read), say what would
@@ -255,7 +260,8 @@ an hour, and how long the credits last.
 - When `list_my_simulations` with a `group_id` returns `copy_spread`, quote its `note` beside the
   ranking, with what it left out. It counts the running control and tagged copies of one batch
   (stopped runs are left out), from the whole group whatever the call filters on, so compare with it only the variants
-  in its `same_window_labels`, and never call one inside that range a winner. With
+  in its `same_window_labels`, and never call one inside that range a winner. Use it for a rerun
+  only when its `batch_id` is the batch that rerun started in. With
   `copy_spread_unavailable` instead, say the spread could not be read and rank without it. A list
   without `group_id` carries no spread: read the group for it.
 
