@@ -216,16 +216,20 @@ an hour, and how long the credits last.
 - A ranking is a record of simulated results, not advice and not a promise of live returns.
 - When the user asks whether a result is just timing or noise, offer a rerun beside identical
   copies of the control, in one new batch quoted like any other:
-  - `from_simulation_id` is the original control's simulation id: the row started as the
-    strategy as it is (its label says so: as-is, standard, control), never the variant they asked
-    about. Empty `settings` copy whichever simulation the batch starts from. The group's base, the
-    row `settings_diff` is measured from, can be a variation: when the control shows a
-    `settings_diff` and the winner shows none, the diff reads backwards, so go by the label.
+  - `from_simulation_id` is the original control's simulation id: the run started as the
+    strategy as it is in that experiment, never the variant they asked about. Find it by its id
+    from that batch, or by a label that says so (as-is, standard, control). When labels are
+    generic or reused (`v1`, `v2`), ask which run was the control. Never pick it by
+    `settings_diff`, `is_base` or sort order: the group's base can be a variation.
   - Leave `budget_usd` out, so every row starts with the control's budget. When you show the
     batch, say each budget is the control's.
-  - The variants are the candidate again (its `settings_diff` as `settings`, its label with
-    `-rerun`) and at least two identical copies (empty `settings`, `<control>-copy-2`,
-    `<control>-copy-3`).
+  - The variants are the candidate again and at least two identical copies (empty `settings`,
+    `<control>-copy-2`, `<control>-copy-3`). Build the candidate's `settings` from its full
+    settings (`get_my_simulation`), never from its `settings_diff`, so it runs what the winner ran
+    even when the winner is the group's base. Label it `<its label>-rerun`.
+  - Labels have 40 characters at most. A control label over 33 characters cannot take
+    `-copy-<n>`, nor a candidate over 34 `-rerun`: ask for a short label before quoting, and when
+    there is none, say the ranking cannot pair them and compare the rows by id.
   - They start together, so they trade the same market window. A result from another time traded
     another market: never set the old run's return against the new copies.
   - When the quote refuses the control (stopped, or its package can't be read), say what would
@@ -234,13 +238,14 @@ an hour, and how long the credits last.
 
   A copy of control X is a variant labelled `<X>-copy-<n>` with X's settings and budget, started
   with what it measures: the spread counts only rows labelled so, never a row just because its
-  `settings_diff` is empty. Keep the label within 40 characters. The copies run the same code and
-  settings, so their spread is run-to-run noise from entry timing and fills, an estimate from a
-  few runs. Once the batch has run, the rerun counts as better only when its return is outside
-  that spread.
+  `settings_diff` is empty. The copies run the same code and settings, so their spread is
+  run-to-run noise from entry timing and fills, an estimate from a few runs. Rank them only once
+  the rerun and at least two copies of this batch are running (a row that failed or stopped
+  leaves the batch short), and only from this batch. Then the rerun counts as better only when
+  its return is outside that spread.
 - When `list_my_simulations` with a `group_id` returns `copy_spread`, quote its `note` beside the
-  ranking, with what it left out. It counts the control and its tagged copies that traded one
-  window, from the whole group whatever the call filters on, so compare with it only the variants
+  ranking, with what it left out. It counts the running control and tagged copies of one batch
+  (stopped runs are left out), from the whole group whatever the call filters on, so compare with it only the variants
   in its `same_window_labels`, and never call one inside that range a winner. With
   `copy_spread_unavailable` instead, say the spread could not be read and rank without it. A list
   without `group_id` carries no spread: read the group for it.
