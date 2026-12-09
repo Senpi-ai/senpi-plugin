@@ -252,6 +252,12 @@ an hour, and how long the credits last.
   the rerun and at least two copies of this batch are running (a row that failed or stopped
   leaves the batch short), and only from this batch. Then the rerun counts as better only when
   its return is outside that spread.
+- When `list_my_simulations` with a `group_id` returns `copy_spread`, quote its `note` beside the
+  ranking, with what it left out. It counts the running control and tagged copies of one batch
+  (stopped runs are left out), from the whole group whatever the call filters on, so compare with it only the variants
+  in its `same_window_labels`, and never call one inside that range a winner. With
+  `copy_spread_unavailable` instead, say the spread could not be read and rank without it. A list
+  without `group_id` carries no spread: read the group for it.
 
 ## Stop the losers
 
