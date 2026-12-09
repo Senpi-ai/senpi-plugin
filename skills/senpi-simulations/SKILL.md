@@ -233,8 +233,9 @@ an hour, and how long the credits last.
   The copies run the same code and settings, so their spread is run-to-run noise from entry timing
   and fills. Once the batch has run, the rerun counts as better only when its return is outside
   that spread.
-- When `list_my_simulations` with a `group_id` returns `copy_spread`, quote its line beside the
-  ranking, and never call a variant inside that range a winner.
+- When `list_my_simulations` with a `group_id` returns `copy_spread`, quote its `note` beside the
+  ranking. It covers only the copies that started together, so compare with it only the variants
+  in its `same_window_labels`, and never call one inside that range a winner.
 
 ## Stop the losers
 
