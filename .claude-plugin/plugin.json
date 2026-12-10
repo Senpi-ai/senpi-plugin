@@ -37,6 +37,7 @@
     "crypto market analysis"
   ],
   "displayName": "Senpi — AI Quant",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/Senpi-ai/senpi-plugin#readme",
   "supportUrl": "https://senpi.ai/resources/support",
   "privacyPolicyUrl": "https://senpi.ai/privacy",
