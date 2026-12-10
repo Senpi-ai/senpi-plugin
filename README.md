@@ -34,6 +34,8 @@ How HyperSim fills orders, charges fees and funding, and takes a winner live: [H
 
 Every tool runs through your connected Senpi account: the connector asks you to sign in to Senpi when you add it. The market, research and catalog tools read public data; the portfolio, trade-review, account and simulation tools read only your own account. Five tools change something: `create_simulations` and `resume_simulation` start simulations, `stop_simulations` stops them, `upload_strategy_package` puts a strategy package on your own Senpi agent, and `validate_strategy_package` test-runs it there. Every other tool is read-only.
 
+The full reference — every tool's inputs and read classification, sign-in setup, response format, errors and limits — is in [docs/MCP.md](docs/MCP.md).
+
 ## Example prompts
 
 - "What's moving the markets today?"
