@@ -113,7 +113,14 @@ tools read it. Both are read-only and start nothing.
 - `list_public_simulations` answers "what's working on Discover?", "top simulations this month",
   "the worst ones", "the most forked" and "how have people's simulations of hawk done?".
   - `strategy` takes the catalog id. `asset` takes the exact symbol, in the case it is listed
-    (`BTC`, `kPEPE`).
+    (`BTC`, `kPEPE`). An asset or strategy in the question goes in these filters: never pick rows
+    out of an unfiltered page yourself.
+  - `limit` is at most 25. A reply with `next_cursor` has more rows: call again with the same
+    arguments plus `cursor`, until you hold the count asked for ("top 50" is two pages of 25). A
+    cursor sent with other filters or sort is refused: list again without it.
+  - `summary` covers every match, not the page. How many match is `total_count`;
+    `summary.simulation_count` counts public simulations only. `summary.traded` is the sample the
+    median and `positive_pct` cover. Never add `traded` and `never_traded` for a total.
   - Leave `direction` out for best first. `asc` is worst first, except with `max_drawdown`, where
     `desc` is.
   - `group_by` `strategy` gives one row per catalog strategy with its medians across users. A row
