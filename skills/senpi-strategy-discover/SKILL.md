@@ -111,9 +111,16 @@ Senpi's Discover page lists every user's simulations (Hypersims) under their use
 tools read it. Both are read-only and start nothing.
 
 - `list_public_simulations` answers "what's working on Discover?", "top simulations this month",
-  "the worst ones", "the most forked" and "how have people's simulations of hawk done?" (`strategy`
-  takes the catalog id; `group_by` `strategy` gives one row per catalog strategy with its medians
-  across users). Its `platform` block holds Discover's Senpi-wide counts.
+  "the worst ones", "the most forked" and "how have people's simulations of hawk done?".
+  - `strategy` takes the catalog id. `asset` takes the exact symbol, in the case it is listed
+    (`BTC`, `kPEPE`).
+  - Leave `direction` out for best first. `asc` is worst first, except with `max_drawdown`, where
+    `desc` is.
+  - `group_by` `strategy` gives one row per catalog strategy with its medians across users. A row
+    with no strategy id is a single run that isn't from the catalog.
+  - Its `platform` block holds Discover's Senpi-wide counts, private simulations included ("how
+    many simulations are running on Senpi?"). When it is `null`, the counts couldn't be read
+    right now: say so, and never fill them in.
 - `get_public_simulation` opens one by the `id` on its row: the owner's username, every setting
   with its value, what it changes from its base, its results and the catalog strategy it came
   from.
@@ -121,7 +128,8 @@ tools read it. Both are read-only and start nothing.
 What they never show: a strategy's code, or another user's wallet, positions and fills. A private
 simulation is listed by its owner's username and results only. It has no id, so it can't be
 opened: keep its place in the ranking and say it is private. A row marked as the user's own is
-theirs: say so.
+theirs: say so, and open it with their own simulation tools (senpi-simulations), which also read
+their private ones.
 
 Every figure here is simulated: a record, not a promise, and not a live track record. A run with
 too few trades is too early to judge, and one user's return came from one market window: say so
