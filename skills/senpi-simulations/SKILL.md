@@ -100,7 +100,11 @@ top-up price or size.
    not already use). Keep each far enough from the strategy's own value to show a difference, and
    say in plain words what it tests ("pickier entries: score 7 instead of 5"). Each variant is a
    `settings` map applied over the strategy's own, with a short `label` that says what it changes
-   (`lev3`, `score7`).
+   (`lev3`, `score7`). When the user wants to see what is noise ("test these and show me what's
+   just luck"), add identical copies of the control as rows after it: empty `settings`, labelled
+   `<control>-copy-2`, `<control>-copy-3` (Find the winners says what a copy is). They are quoted
+   and started with the control and the variations, on the same yes and budget. A copy never
+   starts without its control in the same batch.
 4. **Setting keys.** Use only keys you have read for this strategy. For a catalog strategy, read
    `get_catalog_strategy` before you show the batch: its `settings` lists every key a variant can
    change, with the strategy's own value. Show each variant's exact values, and after the yes start
@@ -134,16 +138,17 @@ answers a `quote_id`. Show the user every variant of the count, in one message:
 - the cost an hour and a day, the credits they have now and how long those last;
 - that a strategy which waits for a breakout, like hawk, can go hours without a trade;
 - for a package of their own, the first time you show it: that they can read the code before
-  it starts (senpi-strategy-author, Showing the code).
+  it starts (senpi-strategy-author, Showing the code). An ask to see the code is not a yes: show
+  every file, then ask the same question again.
 
 For one simulation the cost quote reads: "${Name} ${what it does}. ${quoted budget} of virtual money, ${n}
 credits an hour. Start it?" For a batch, list each variant with its budget, then the total and the
-credits an hour and a day, and end with "Start it?".
+credits an hour and a day, and end with "Start it?". Just above the question, on its own line, say
+what live costs to run: "Cost: $0.00 to run live."
 
 Then ask whether to start exactly this, and end your turn. When you proposed these as a test of a
 new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
-take it live as it is now?" Just above it, on its own line, say what live costs to run:
-"Cost: $0.00 to run live." Live is in the Senpi app or their Senpi agent chat; a "simulate" answer
+take it live as it is now?" Live is in the Senpi app or their Senpi agent chat; a "simulate" answer
 is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
 is the yes; "your call", "you pick" or "sounds good" is not: recommend simulating and ask again. On
 the yes, call `create_simulations` with the same arguments and that `quote_id`.
