@@ -271,9 +271,14 @@ the new `package_id`. A clean upload replaces the earlier package of the same st
 
 You have no copy of the files. `list_my_strategy_packages` lists the user's packages with their
 last verdict. `get_strategy_package {strategy_id}` (or `package_id`, or `simulation_id` for the
-copy a simulation runs, settings applied) answers the file list and `settings`. Add `path` to read
-one file; when the answer has a `next_offset`, call again with that `offset` for the next page.
-Read every file before you change any of them.
+copy a simulation runs, settings applied) answers the file list and `settings`. Two more answer
+the file list only: `live_strategy_id`, the code a live strategy runs (a wallet's `strategy_id` in
+`get_my_portfolio`; never pass it as `strategy_id`, which is a package's own id), and
+`package_path` ("strategies/<dir>"), a strategy their Senpi agent wrote in the app. Give exactly
+one. `no_package` means the strategy has no code files. Add `path` to read one file; when the
+answer has a `next_offset`, call again with that `offset` for the next page. Read every file
+before you change any of them. Reading is read-only, covers only the user's own strategies, and
+is always offered, even where uploading is off.
 
 ## Showing the code
 
