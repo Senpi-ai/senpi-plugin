@@ -25,14 +25,14 @@ How HyperSim fills orders, charges fees and funding, and takes a winner live: [H
 | **Market Data** — instrument specs, one asset's candles, order book, open interest and funding, funding extremes across the market | `list_instruments`, `get_asset_market_data`, `get_funding` |
 | **4h Leaderboard** — the live board: ranking, asset concentration, one trader's row and positions | `get_leaderboard` |
 | **Quant Desk** — read any wallet like a quant: 0-100 quant score, six dimensions, the live book's protection, priced leaks, deep dives, side by side | `get_wallet_analysis`, `get_wallet_positions`, `compare_wallets` (and `find_top_traders` with a size band, `get_my_portfolio` for your wallets) |
-| **Strategy Discovery** — browse Senpi's strategy template catalog by goal and risk | `browse_strategy_catalog`, `get_catalog_strategy` |
+| **Strategy Discovery** — browse Senpi's strategy template catalog by goal and risk, and read what other users are simulating on Senpi's Discover page: their settings and results, never their code | `browse_strategy_catalog`, `get_catalog_strategy`, `list_public_simulations`, `get_public_simulation` |
 | **Strategy Ideas** — starter ideas for a first strategy, as short theses, with the day the list was written and how to bring it up to date | `list_strategy_ideas` |
 | **Portfolio & Trade Review** — your own book, your closed trades reviewed whole with your equity path and your stop events; the wallet-history tools read your own wallets when given no address | `get_my_portfolio`, `get_wallet_closed_trades`, `get_wallet_pnl_history`, `get_my_stop_events` |
 | **Account Status** — your plan, remaining credits, points and rank, fee, referral earnings | `get_account_status` |
 | **Simulations** — start variations of a strategy on virtual money, watch them, rank them to find the winners, stop the losers | `create_simulations`, `list_my_simulations`, `get_my_simulation`, `quote_simulations`, `stop_simulations`, `resume_simulation` |
 | **Strategy Author** — write your own strategy package, put it on your Senpi agent, fix what the checks report, prove it runs, then start it as simulations (`create_simulations` with a `package_id`). To take one live, ask your Senpi agent and approve the code once | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |
 
-Every tool runs through your connected Senpi account: the connector asks you to sign in to Senpi when you add it. The market, research and catalog tools read public data; the portfolio, trade-review, account and simulation tools read only your own account. Five tools change something: `create_simulations` and `resume_simulation` start simulations, `stop_simulations` stops them, `upload_strategy_package` puts a strategy package on your own Senpi agent, and `validate_strategy_package` test-runs it there. Every other tool is read-only.
+Every tool runs through your connected Senpi account: the connector asks you to sign in to Senpi when you add it. The market, research, catalog and Discover tools read public data; the portfolio, trade-review, account and simulation tools read only your own account. Five tools change something: `create_simulations` and `resume_simulation` start simulations, `stop_simulations` stops them, `upload_strategy_package` puts a strategy package on your own Senpi agent, and `validate_strategy_package` test-runs it there. Every other tool is read-only.
 
 ## Example prompts
 
@@ -61,7 +61,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 
 - **Runs:** nothing on your machine. The plugin has no hooks and no local server, and no skill runs a script. The maintainer scripts live only on the `release` branch and are not part of the plugin you install.
 - **Sends:** tool calls to `https://mcp.senpi.ai/mcp` over HTTPS. Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector; every tool runs through it, and the account tools read only that account. Nothing else leaves your assistant.
-- **Fetches:** market data, trader statistics, strategy catalog entries, and — when you are signed in — your own portfolio, trade history and simulations.
+- **Fetches:** market data, trader statistics, strategy catalog entries, the public simulations on Senpi's Discover page, and — when you are signed in — your own portfolio, trade history and simulations.
 - **Changes:** only your own simulations and strategy packages, and only when your assistant calls `create_simulations`, `stop_simulations`, `resume_simulation`, `upload_strategy_package` or `validate_strategy_package`.
 
 Privacy policy: <https://senpi.ai/privacy> · Terms: <https://senpi.ai/terms> · Support: <https://senpi.ai/resources/support> · X: [@senpi_ai](https://x.com/senpi_ai)
