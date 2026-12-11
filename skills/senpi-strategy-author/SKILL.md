@@ -134,6 +134,11 @@ Two whole packages to copy from: [references/examples.md](references/examples.md
   outside API is read only as "Outside APIs" below says.
 - Remember things between ticks with `ctx.state` (`last()`, `recent(n)`, `append(dict)`). Set
   `state_history_max_count` above 0 or `append` raises.
+- The package folder is read-only in a simulation, and the strategy id changes with each
+  simulation and redeploy. Keep memory in `ctx.state`, never in a file in the package folder, and
+  read positions for `ctx.wallet`, never for a strategy id written into the code. Spell every
+  `inputs` key exactly as `runtime.yaml` does: code that reads `require_x` when the yaml says
+  `requireX` gets nothing.
 - A gate that returns early (outside a session, during warm-up) must still read when
   `ctx.dry_run` is true. A tick that reads nothing cannot be proven.
 - Each signal is `{"asset", "direction": "LONG"|"SHORT", "marginPct", "leverage", "data"}`.
@@ -283,6 +288,14 @@ simulation starts or any time after, give them every file in full, each under it
 back as in "In a new conversation". For "export" or "download", also save the files where your
 client can, and say where. Never answer that a package can't be exported, and never give a
 summary in place of the code.
+
+For a simulation ("what does the lev3 one run?"), read that simulation's own copy with
+`get_strategy_package {simulation_id}`. A simulation keeps the copy it started with, so files
+edited in this conversation since are not what it runs: never show them as its code. A stopped
+simulation can be gone from the agent: when the read says it doesn't run there, say its code can't
+be read now, and never show other files in its place.
+Say first which strategy or simulation it is and, for a simulation, the settings it runs. An ask to
+see the code is not a yes to a batch: show it, then ask the batch's question again.
 
 ## Going live
 
