@@ -290,8 +290,10 @@ client can, and say where. Never answer that a package can't be exported, and ne
 summary in place of the code.
 
 For a simulation ("what does the lev3 one run?"), read that simulation's own copy with
-`get_strategy_package {simulation_id}`, whatever its status. A simulation keeps the copy it started
-with, so files edited in this conversation since are not what it runs: never show them as its code.
+`get_strategy_package {simulation_id}`. A simulation keeps the copy it started with, so files
+edited in this conversation since are not what it runs: never show them as its code. A stopped
+simulation can be gone from the agent: when the read says it doesn't run there, say its code can't
+be read now, and never show other files in its place.
 Say first which strategy or simulation it is and, for a simulation, the settings it runs. An ask to
 see the code is not a yes to a batch: show it, then ask the batch's question again.
 
