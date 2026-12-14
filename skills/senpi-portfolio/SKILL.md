@@ -4,8 +4,9 @@ description: >-
   Show the signed-in user their own Senpi account with the Senpi connector. Use for "my portfolio",
   "my balance", "my positions", "my strategies", "how am I doing?" — and for their stops: "did any
   of my stops trigger?", "my ratchet-stop events", "did my stop fire?". Calls get_my_portfolio,
-  get_wallet_positions (what a saved wallet or a strategy holds, and its stops) and
-  get_my_stop_events. Reads only the connected user's own account. Read-only — nothing here
+  get_wallet_positions (what a saved wallet or a strategy holds, and its stops),
+  get_my_stop_events and get_strategy_package (a strategy's code: "show me my strategy's code").
+  Reads only the connected user's own account. Read-only — nothing here
   trades, moves funds, or changes the account.
 ---
 
@@ -88,6 +89,9 @@ strategies. Present and judge each group as one strategy, with its wallets as de
   Each is its own entry. They have no runtime and no mandate by design: never call one "not
   running", unprotected for lack of a runtime, or off-mandate, and never say its mandate lives
   on the user's machine.
+- **Its code.** To show a strategy's code, read it with `get_strategy_package {live_strategy_id}`,
+  set to a wallet's `strategy_id` from `instances` (senpi-strategy-author, Showing the code). A
+  copy-trade, or a strategy with no package, has no code files.
 - **Totals** cover every wallet of the strategy. A total that is null means a wallet couldn't be
   read: say so, never $0.
 - **A wallet with no open position** (`flat_wallets`, by address) in a multi-wallet strategy is its
