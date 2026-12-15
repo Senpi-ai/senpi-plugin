@@ -39,3 +39,21 @@ jobs:
               print(f"{'FAIL' if over else 'ok  '} {n:5d}/{cap} {name}")
           sys.exit(f"{bad} description(s) over the limit" if bad else 0)
           EOF
+  shared-text:
+    # Skill rules written once in senpi-skills shared/ must match their regions here, rendered from
+    # the senpi-skills commit in shared-text.json. Fix: edit the fragment in senpi-skills, never the
+    # region, then run senpi-skills' scripts/shared_text.py --target plugin --root <this checkout>.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: source
+        run: echo "commit=$(python3 -c 'import json; print(json.load(open("shared-text.json"))["commit"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Senpi-ai/senpi-skills
+          ref: ${{ steps.source.outputs.commit }}
+          path: .senpi-skills
+          sparse-checkout: |
+            scripts/shared_text.py
+            shared
+      - run: python3 .senpi-skills/scripts/shared_text.py --target plugin --root . --check
