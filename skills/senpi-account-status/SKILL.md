@@ -30,13 +30,14 @@ the credits for them, and you tell them.
   or as often as the user asks, that calls `get_account_status` and tells the user only when
   `credits.status` is `low` (under `credits.low_below`) or `out`. Say what it will do and how
   often before you create it. If your app can't schedule work, call `get_account_status` at the
-  start of each conversation about Senpi instead, and say that is what you will do.
+  start of each conversation about Senpi instead, and say that is what you will do. If the user
+  says no, don't offer it again in this conversation.
 - **A check costs no Senpi credits.** It reads the account and starts nothing. It runs on your
   own model.
 - **Low**: say how many credits are left and that when they run out, simulations and the user's
   Senpi agent pause until credits are added. **Out**: say they are paused now. Either way, give
-  the fix first: adding credits or turning on auto top-up, in their own Senpi account (no link,
-  price or size), then the rule under "Short on credits" below.
+  the fix first: adding credits, or turning on auto top-up if it isn't on already, in their own
+  Senpi account (no link, price or size), then the rule under "Short on credits" below.
 - **Notices on tool replies.** Any Senpi tool reply can carry a `notice` (credits low, credits out,
   or simulations paused for credits). Tell the user what it says, in plain words, once per
   conversation, even when they asked about something else.
@@ -66,10 +67,11 @@ that people already on it keep).
   than sending the user to the app. `by_category` splits the cycle's use between simulations and
   AI chat. `burn_per_hour` and `hours_left` are the account's own burn rate and runway: quote them
   as returned when the user asks how long their credits last. Whether credits are low is
-  `credits.status`, never your own call: do not compute your own "low credits" percentages or projections — top-ups make simple ratios misleading. A field that came
-  back empty is unknown, not zero. Credit top-ups exist; they are
-  handled in the user's own Senpi account, never through this connector. Give no link to a payment
-  page, and never quote a top-up price or size from memory.
+  `credits.status`, never your own call: do not compute your own "low credits" percentages or
+  projections — top-ups make simple ratios misleading. A field that came back empty is unknown,
+  not zero. Credit top-ups exist; they are handled in the user's own Senpi account, never through
+  this connector. Give no link to a payment page, and never quote a top-up price or size from
+  memory.
 - **Referral**: `unclaimed_usdc > 0` is claimable — in the Senpi app, not here. Referrals pay 15%
   of a referred friend's monthly Senpi spend for their first 12 months.
 - A source named in `sources_unavailable` is unknown, not zero — say so rather than reporting
