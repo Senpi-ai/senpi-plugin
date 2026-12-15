@@ -9,6 +9,9 @@ description: >-
   Read-only catalog: nothing is deployed or funded from here — that happens in senpi.ai. A live ask
   ("deploy spider live with $50") gets that pointer and no simulation offer. Trying a
   strategy as a simulation, on virtual money, is senpi-simulations.
+  Also reads Senpi's Discover page, every user's public simulations with their settings and
+  results: "what's working on Discover?", "top simulations this month", "show me that one's
+  settings" (list_public_simulations, get_public_simulation).
 ---
 
 # Strategy Discovery
@@ -94,12 +97,61 @@ up a number. This is context for the choice, not a signal to act on.
 
 - Entries are **declared template metadata** (what the strategy does, its risk posture, its
   minimum budget). Tracked live performance is not in this result — never invent a return number,
-  and say so if the user asks for one.
+  and say so if the user asks for one. How users' simulations of it have done is a separate read
+  (What others are simulating).
 - The catalog has a version (`catalog_version`, `catalog_updated`); quote it when the user asks
   how current the list is.
   The catalog is read live from senpi-skills and reread every 15 minutes: `catalog_as_of` is when
   it was last confirmed current, and `catalog_stale: true` means the last refresh failed and this
   is the last good copy — say so if the user is choosing on the latest entries.
+
+## What others are simulating
+
+Senpi's Discover page lists every user's simulations (Hypersims) under their username. Two more
+tools read it. Both are read-only and start nothing.
+
+- `list_public_simulations` answers "what's working on Discover?", "top simulations this month",
+  "the worst ones", "the most forked" and "how have people's simulations of hawk done?".
+  - `strategy` takes the catalog id. `asset` takes the exact symbol, in the case it is listed
+    (`BTC`, `kPEPE`). An asset or strategy in the question goes in these filters: never pick rows
+    out of an unfiltered page yourself.
+  - `limit` is at most 25. A reply with `next_cursor` has more rows: call again with the same
+    arguments plus `cursor`, until you hold the count asked for ("top 50" is two pages of 25). A
+    cursor sent with other filters or sort is refused: list again without it.
+  - `summary` covers every match, not the page. How many match is `total_count`;
+    `summary.simulation_count` counts public simulations only. `summary.traded` is the sample the
+    median and `positive_pct` cover. Never add `traded` and `never_traded` for a total.
+  - Leave `direction` out for best first. `asc` is worst first, except with `max_drawdown`, where
+    `desc` is.
+  - `group_by` `strategy` gives one row per catalog strategy with its medians across users. A row
+    with no strategy id is a single run that isn't from the catalog.
+  - Its `platform` block holds Discover's Senpi-wide counts, private simulations included ("how
+    many simulations are running on Senpi?"). When it is `null`, the counts couldn't be read
+    right now: say so, and never fill them in.
+- `get_public_simulation` opens one by the `id` on its row: the owner's username, every setting
+  with its value, what it changes from its base, its results and the catalog strategy it came
+  from.
+
+What they never show: a strategy's code, or another user's wallet, positions and fills. A private
+simulation is listed by its owner's username and results only. It has no id, so it can't be
+opened: keep its place in the ranking and say it is private. A row marked as the user's own is
+theirs: say so, and open it with their own simulation tools (senpi-simulations), which also read
+their private ones.
+
+Every figure here is simulated: a record, not a promise, and not a live track record. A run with
+too few trades is too early to judge, and one user's return came from one market window: say so
+rather than naming a winner. Usernames and simulation ids may be shown.
+
+When the user wants to try what they found:
+
+- **A forkable one runs a catalog strategy as it is** (its source names which). The user can test
+  that setup here: the same catalog strategy with those settings as one variation beside the
+  control, changing only the settings whose value differs from the catalog strategy's own
+  (senpi-simulations quotes it, shows it and starts it on their yes). An exact copy is a fork,
+  which is not in this plugin: they ask their Senpi agent to fork it, by its id.
+- **One that is not forkable says why.** When it runs its owner's own code, there is nothing to
+  copy: take what its settings and results say about the idea and build the user's own strategy
+  with them (senpi-strategy-author).
 
 ## Presenting the result
 
