@@ -86,7 +86,8 @@ the rest of the preset as it is. Tell the user every number you moved and why.
 - **The stop follows the best price**, not the current one. It only moves up for a long and down for
   a short, except for the one step back at the first lock when the early trail is on (below).
   Nothing is sold on the way up; a lock only sets where a reversal closes the trade.
-- **Every close is a full close.**
+- **Every exit is a full close.** Only a scanner signal with `intent: "reduce"` takes part of a
+  position off ([position-scaling.md](position-scaling.md)).
 - **The locks are the trailing stop.** From the first trigger on, the stop trails the best price.
   A user who asks for a trailing stop is asking for this; no preset needs its early trail turned
   on for it.
@@ -151,7 +152,8 @@ size the preset to the widest stop the idea tolerates and tell the user.
 
 ## Risk limits (`risk.guard_rails`)
 
-They are checked before every new entry. Closes are never blocked. A package with an entry action and
+They are checked before every new entry and every add to a held position. Closes are never
+blocked. A package with an entry action and
 no `guard_rails` block is refused.
 
 | Limit | What it does | When it resets |
@@ -160,7 +162,7 @@ no `guard_rails` block is refused.
 | `drawdown_halt_pct` | stops new entries after a drawdown from the profit peak passes this percent | never by itself, unless `drawdown_reset_on_day_rollover: true` (then at 00:00 UTC) |
 | `max_consecutive_losses` + `cooldown_seconds` | after that many losing trades in a row, pauses entries for the cooldown. Needs both fields | after the cooldown |
 | `per_asset_cooldown_seconds` | no new entry on an asset closed less than this long ago | when the time passes |
-| `max_entries_per_day` | at most this many entries per UTC day | 00:00 UTC |
+| `max_entries_per_day` | at most this many entries per UTC day; each add to a held position counts as one | 00:00 UTC |
 | `bypass_max_entries_per_day_on_profit` | lets entries past the cap while the day is in profit | |
 
 `max_entries_per_day` is a ceiling, not a pace: the whole allowance can fire minutes after 00:00 UTC.
