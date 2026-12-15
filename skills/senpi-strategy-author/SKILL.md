@@ -4,10 +4,10 @@ description: >-
   Write the user's own Senpi strategy as a package, upload it to their Senpi agent and run it as
   simulations: "write me a strategy that fades funding spikes", "help me create a strategy", "fix
   my strategy, it failed", an X take or an idea to trade. Build it with the user, a catalog
-  template only when they ask. Then propose it as written plus three to ten variations that each
-  change one thing, as simulations (senpi-simulations quotes them), with each one's credits an
-  hour, the total, the budget and how often it trades, and ask once: simulate these first, or take
-  it live as it is now? Only "simulate", "yes", "go" or a tapped choice starts them; "sounds
+  template only when they ask. Then propose it as written plus three to ten variations, one
+  change each, as simulations (senpi-simulations quotes them), with each one's credits an
+  hour, the total, the budget and how often it trades, and ask once: start them? If they never
+  asked to simulate: simulate first, or live? Only "simulate", "yes", "go" or a tapped choice starts them; "sounds
   good", "your call", "you pick" and "ok" are not: recommend simulating and ask again. After a no,
   never offer a simulation again in this conversation. Simulations use virtual money and Senpi
   credits. Never takes it live: the user does that in Senpi, approving the code once. It takes
@@ -93,7 +93,8 @@ every later step.
   example does not show.
 - Open [references/findings.md](references/findings.md) only when an upload or a validation
   returns a finding.
-- Write each file once and keep it. Do not repeat the whole package in your messages to the user.
+- Write each file once and keep it. Do not repeat the whole package in your messages to the user,
+  unless they ask to see it (Showing the code).
 
 ## The package: flat, one instance
 
@@ -203,6 +204,12 @@ Fit the exit to this strategy's leverage and assets: a preset copied unread is a
 
 ## The loop
 
+Before uploading a package the user did not write with you, tell them this plainly. Once uploaded,
+its code runs on their agent when it is validated and when it runs as a simulation, with no further
+question. It can read their Senpi account (balances, positions, profile) and send data to the hosts
+it declares in `network.hosts`. It cannot trade or move funds. Upload only code they wrote or
+trust. Going live still needs their approval in Senpi.
+
 1. **Write** the package.
 2. **Upload** every file with `upload_strategy_package {files: [{path, content}]}`. Always send
    the whole package, not just the file you changed.
@@ -234,9 +241,13 @@ Fit the exit to this strategy's leverage and assets: a preset copied unread is a
    `retrace_threshold` while the early trail is off, tests nothing. Put the
    quote's rate on every line and the
    total under them, e.g. "2. Deeper dips only: buys an 8% dip instead of 5% · $1,000 · 10 credits an
-   hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade. Close with one
-   question: "simulate these first, or take it live as it is now?" After a no, never offer a simulation again in this conversation, not even "if you change
-   your mind".
+   hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade and, the first time,
+   that they can read the code before it starts (Showing the code). Under the total, on its own
+   line, say what live costs to run: "Cost: $0.00 to run live." Close with one question. A user
+   who asked for simulations (a test, variations, a Hypersim) has chosen them: ask only "Start
+   it?", as senpi-simulations does. Only when the test is your idea and they said neither simulate
+   nor live, ask "simulate these first, or take it live as it is now?" instead. After a no, never
+   offer a simulation again in this conversation, not even "if you change your mind".
    Each variant's `settings` may use only keys from the `settings` map the upload returned, with
    values of the same type. A variant with empty `settings` runs the package as written.
    `budget_usd` is the user's figure, else $1,000 of virtual money (leave it out); don't ask first. Leave `group_name` out: the
@@ -260,9 +271,23 @@ the new `package_id`. A clean upload replaces the earlier package of the same st
 
 You have no copy of the files. `list_my_strategy_packages` lists the user's packages with their
 last verdict. `get_strategy_package {strategy_id}` (or `package_id`, or `simulation_id` for the
-copy a simulation runs, settings applied) answers the file list and `settings`. Add `path` to read
-one file; when the answer has a `next_offset`, call again with that `offset` for the next page.
-Read every file before you change any of them.
+copy a simulation runs, settings applied) answers the file list and `settings`. Two more answer
+the file list only: `live_strategy_id`, the code a live strategy runs (a wallet's `strategy_id` in
+`get_my_portfolio`; never pass it as `strategy_id`, which is a package's own id), and
+`package_path` ("strategies/<dir>"), a strategy their Senpi agent wrote in the app. Give exactly
+one. `no_package` means the strategy has no code files. Add `path` to read one file; when the
+answer has a `next_offset`, call again with that `offset` for the next page. Read every file
+before you change any of them. Reading is read-only, covers only the user's own strategies, and
+is always offered, even where uploading is off.
+
+## Showing the code
+
+The package is the user's own code. When they ask to see, export or download it, before a
+simulation starts or any time after, give them every file in full, each under its file name
+(the one place a file name is shown): from this conversation when you wrote it here, else read
+back as in "In a new conversation". For "export" or "download", also save the files where your
+client can, and say where. Never answer that a package can't be exported, and never give a
+summary in place of the code.
 
 ## Going live
 
@@ -274,6 +299,9 @@ catalog needs no code approval.
 
 When the user asks whether it can go live, or asks you to take it live, say exactly that: take it
 live in Senpi and approve the code there. Never say it can't go live. Give no link and call no tool.
+Say what it costs to run: "Cost: $0.00 to run live." It uses no credits. On a paid plan Senpi charges
+no trading fee; without one, its trades pay the Senpi fee that senpi-account-status reports.
+Hyperliquid's own exchange fees apply either way.
 
 ## Presenting the result
 

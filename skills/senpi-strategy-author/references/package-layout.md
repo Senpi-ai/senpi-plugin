@@ -83,7 +83,8 @@ refused. Never write an address.
 
 ## One package per strategy id
 
-- Uploading the same files again returns the same `package_id` and the stored result.
+- Uploading the same files again returns the same `package_id`. A passed validation is kept; one
+  that did not pass is cleared, so the next validate runs again.
 - A clean upload with the same `id` and different files replaces the earlier package. The
   answer's `replaced` names the old `package_id`, which stops working.
 - An upload with any error-level finding stores nothing. The previous clean package of that id

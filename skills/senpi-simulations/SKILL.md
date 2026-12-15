@@ -11,6 +11,7 @@ description: >-
   "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
   simulating, ask again. A change ("$500 each", "swap it in") is not a yes: requote and ask. Call
   create_simulations only after a yes to the latest quote, with its arguments and quote_id.
+  "Just noise?": rerun beside the control's copies.
 ---
 
 # Simulations
@@ -26,7 +27,9 @@ each change one setting, started together on the same budget, then ranked. Unles
 for live, encourage simulating several variations before real money: it shows which settings earn
 their place before any money is at risk.
 
-Two limits decide how many run, nothing else:
+One batch holds at most 20 simulations, or 19 variations of a running simulation (it counts as the
+20th); a larger batch is refused. Split a larger ask into batches, each quoted
+and started on its own yes. Past that, two limits decide how many run:
 
 - **Credits.** A simulation starts only while the user's credits cover the next hour of everything
   already running plus the new ones. When credits run out, every simulation pauses, with no grace
@@ -38,6 +41,13 @@ Two limits decide how many run, nothing else:
   pays for, not how many simulations are asked for: every account gets a starting size, and a
   plan, bought credits or auto top-up raise it, usually within a minute or two. What doesn't fit
   doesn't start, and the answer says why.
+
+**Short on credits: credits first, stopping second.** When the user's credits won't cover what
+they run or ask for, or they ask how to make them last, say first what keeps every simulation
+running: adding credits, or turning on auto top-up, both in their own Senpi account. Offer to stop
+some only after that, as the second choice. Running out only pauses a simulation, and it picks up
+again once credits arrive; a stop is final and ends that test for good. Give no link, and no
+top-up price or size.
 
 ## How it works, when the user asks
 
@@ -55,6 +65,12 @@ Two limits decide how many run, nothing else:
   market order is a limit 3% from the mid, with no random slippage added. Hyperliquid's base fees
   and hourly funding are charged, and stops are checked every 3 seconds. Left out: queue position,
   market impact and latency, so live fills can differ.
+- **What it costs.** A simulation uses Senpi credits every hour it runs, on virtual money: the
+  user's own funds are never touched. Running a strategy live costs $0.00: no credits, however
+  long it runs, so the credits pay for the test and running the winner live adds none. It trades
+  the user's own funds. On a paid plan Senpi charges no trading fee; without one, its trades pay
+  the Senpi fee that senpi-account-status reports. Hyperliquid's own exchange fees apply either
+  way. What a lapsed plan pauses is covered in senpi-account-status.
 - **Never guess past this**, and never say you can't tell how it runs. Give the page that answers
   the question:
   [what it is](https://senpi.ai/resources/learn/ai-trading-simulations-on-hyperliquid),
@@ -84,7 +100,11 @@ Two limits decide how many run, nothing else:
    not already use). Keep each far enough from the strategy's own value to show a difference, and
    say in plain words what it tests ("pickier entries: score 7 instead of 5"). Each variant is a
    `settings` map applied over the strategy's own, with a short `label` that says what it changes
-   (`lev3`, `score7`).
+   (`lev3`, `score7`). When the user wants to see what is noise ("test these and show me what's
+   just luck"), add identical copies of the control as rows after it: empty `settings`, labelled
+   `<control>-copy-2`, `<control>-copy-3` (Find the winners says what a copy is). They are quoted
+   and started with the control and the variations, on the same yes and budget. A copy never
+   starts without its control in the same batch.
 4. **Setting keys.** Use only keys you have read for this strategy. For a catalog strategy, read
    `get_catalog_strategy` before you show the batch: its `settings` lists every key a variant can
    change, with the strategy's own value. Show each variant's exact values, and after the yes start
@@ -96,7 +116,8 @@ Two limits decide how many run, nothing else:
    start the rest with `from_simulation_id`. If a change you showed has no key, say so instead of
    picking another.
 5. **`budget_usd`.** One budget for the whole batch, so the variants compare: the user's figure,
-   else $1,000 (leave `budget_usd` out). Above the maximum, the refusal names it. Hyperliquid refuses an order under $10,
+   else $1,000 (pass `budget_usd: 1000`: left out, a `from_simulation_id` batch starts with that
+   simulation's budget). Above the maximum, the refusal names it. Hyperliquid refuses an order under $10,
    and a strategy's order shrinks with its leverage, so a variant at lower leverage can order under
    $10 and never trade. Each variant needs `min_budget` × `leverage_max` ÷ its leverage, rounded up
    to a whole dollar (hawk: $15 × 5 ÷ 3 = $25 for a 3x variant). When the budget is lower than
@@ -114,12 +135,16 @@ answers a `quote_id`. Show the user every variant of the count, in one message:
 
 - each variant: its label and what it changes from the strategy as it is (or "the strategy as it
   is"), and the budget each starts with;
-- the cost an hour and a day, and how long their credits last;
-- that a strategy which waits for a breakout, like hawk, can go hours without a trade.
+- the cost an hour and a day, the credits they have now and how long those last;
+- that a strategy which waits for a breakout, like hawk, can go hours without a trade;
+- for a package of their own, the first time you show it: that they can read the code before
+  it starts (senpi-strategy-author, Showing the code). An ask to see the code is not a yes: show
+  every file, then ask the same question again.
 
 For one simulation the cost quote reads: "${Name} ${what it does}. ${quoted budget} of virtual money, ${n}
 credits an hour. Start it?" For a batch, list each variant with its budget, then the total and the
-credits an hour and a day, and end with "Start it?".
+credits an hour and a day, and end with "Start it?". Just above the question, on its own line, say
+what live costs to run: "Cost: $0.00 to run live."
 
 Then ask whether to start exactly this, and end your turn. When you proposed these as a test of a
 new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
@@ -171,8 +196,10 @@ an hour, and how long the credits last.
 - **They start one after another.** A started variant's id is empty until its deploy creates it.
   Call `create_simulations` again with the same `idempotency_key` to read each one's progress and
   id; nothing new starts.
-- **The agent is starting or waking** (`provisioning`, `waking`): nothing was created yet. Say so,
-  and call again with the same key after the time it gives.
+- **The agent is waking** (`waking`): nothing was created yet. Say so, and call again with the same
+  key and `quote_id` after the time it gives.
+- **The agent is starting** (`provisioning`): nothing was created yet. Say so. Once it runs, quote
+  the batch again, show it, ask, and on the yes start it with the new `quote_id` and a new key.
 - **Refused**: relay the reason as given (no plan, plan lapsed, out of credits, and the like). Plans
   and credits are handled in the user's Senpi account; give no link.
 
@@ -201,6 +228,44 @@ an hour, and how long the credits last.
   them out. A variant with a handful of trades has not shown anything yet: say so instead of
   naming it a winner.
 - A ranking is a record of simulated results, not advice and not a promise of live returns.
+- When the user asks whether a result is just timing or noise, offer a rerun beside identical
+  copies of the control, in one new batch quoted like any other:
+  - `from_simulation_id` is the original control's simulation id: the run started as the
+    strategy as it is in that experiment, never the variant they asked about. Find it by its id
+    from that batch, or by a label that says so (as-is, standard, control). When labels are
+    generic or reused (`v1`, `v2`), ask which run was the control. Never pick it by
+    `settings_diff`, `is_base` or sort order: the group's base can be a variation.
+  - Leave `budget_usd` out, so every row starts with the control's budget. When you show the
+    batch, say each budget is the control's.
+  - The variants are the candidate again and at least two identical copies (empty `settings`,
+    `<control>-copy-2`, `<control>-copy-3`). The candidate's `settings` are each key whose value
+    in its full settings differs from the control's (`get_my_simulation` on both). Never use its
+    `settings_diff`: it is measured from the group's base, which can be a variation. Never send
+    the unchanged keys either: one can be refused, such as `strategy.default_leverage` on a
+    strategy whose scanner sets each signal's leverage. Label it `<its label>-rerun`.
+  - Labels have 40 characters at most. A candidate label over 34 characters cannot take
+    `-rerun`: label it `rerun`. A copy always carries the control's full label, never a
+    shortened one, since a copy with any other prefix is not counted. A control label over 33
+    characters cannot take `-copy-<n>`, and a running control cannot be renamed: say before
+    quoting that `copy_spread` cannot pair copies of it, label them `copy-2`, `copy-3`, and after
+    they run compare the rerun with them yourself, by the ids the batch returned.
+  - They start together, so they trade the same market window. A result from another time traded
+    another market: never set the old run's return against the new copies.
+  - When the quote refuses the control (stopped, or its package can't be read), say what would
+    differ before you offer anything else, such as copies of the catalog strategy with its own
+    settings.
+
+  A copy of control X is a variant labelled `<X>-copy-<n>` with X's settings and budget, started
+  with what it measures: the spread counts only rows labelled so, never a row just because its
+  `settings_diff` is empty. The copies run the same code and settings, so their spread is
+  run-to-run noise from entry timing and fills, an estimate from a few runs. Rank them only once
+  the rerun and at least two copies of this batch are running (a row that failed or stopped
+  leaves the batch short), and only from this batch. Then the rerun counts as better only when
+  its return is outside that spread.
+
+<!-- shared:copy-spread -->
+**Ranking them:** `list_my_simulations {group_id}`'s `copy_spread` counts the running control and tagged copies of one batch (stopped runs are left out: their return froze), read from every simulation in the group whatever the call filters on. Quote its note beside the ranking, including what it left out, and compare with it only the variations in its `same_window_labels`: one inside the spread is no winner. Use it for a rerun only when its `batch_id` is the batch that rerun started in: another batch traded another market. With `copy_spread_unavailable` instead, say the spread could not be read and rank without it. A list without `group_id` carries no spread: read the group for it.
+<!-- /shared:copy-spread -->
 
 ## Stop the losers
 
@@ -223,6 +288,10 @@ Say they take it live in Senpi: open the simulation and press Take it live, or a
 agent to. If the simulation runs code the user uploaded (written outside Senpi), they first approve
 that exact code there, once. When this conversation doesn't show which kind it is, say both in one line.
 Never say it can't go live.
+
+Say what it costs to run, in these words: "Cost: $0.00 to run live." It uses no credits. On a paid
+plan Senpi charges no trading fee; without one, its trades pay the Senpi fee that
+senpi-account-status reports. Hyperliquid's own exchange fees apply either way.
 
 Give no link. Placing trades, funding a strategy and moving money also happen only in the user's
 Senpi account.

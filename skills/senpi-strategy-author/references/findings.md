@@ -97,8 +97,9 @@ the box: upload the files again and use the new id.
 
 ## Not the package
 
-These say the environment failed, not the code. Do not edit the package for them. Validate again
-later, and if it repeats, tell the user.
+These say the environment failed, not the code. Do not edit the package for them. Later, upload
+the same files again, then validate: validate alone answers the stored result, and the same upload
+clears it. If it repeats, tell the user.
 
 `W_VALIDATE_UNIVERSE_UNAVAILABLE`, `E_VALIDATE_NO_CREDENTIALS`, `E_VALIDATE_ENV_MISSING_SDK`,
 `E_VALIDATE_IMPORT_HARNESS_FAILED`, `W_VALIDATE_PROOF_NOT_RECORDED`.
