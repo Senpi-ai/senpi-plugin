@@ -6,7 +6,10 @@ description: >-
   "how many credits do I have left?", and what running out of credits or a lapsed plan stops
   ("what happens if I run out of credits?", "do my strategies stop?"). Calls get_account_status
   (the user's own account). A question about which plans Senpi has or what one costs is answered
-  with a link to senpi.ai/pricing, never a list. Read-only.
+  with a link to senpi.ai/pricing, never a list. Read-only. Also use right after the user first
+  connects Senpi or starts their first simulation: offer to set up a recurring credits check with
+  get_account_status that tells the user when credits.status is low or out. Any Senpi tool reply
+  with a notice: tell the user what it says.
 ---
 
 # Senpi Account Status
@@ -15,6 +18,28 @@ One tool, `get_account_status`: the user's own standing. Returns: current plan w
 Senpi credits (remaining, granted and used this cycle, burn per hour and hours left), points
 (total, base/perp split, multiplier, rank and rank change), the Senpi trading fee, unclaimed
 referral earnings, and account basics.
+
+## Keep watch on the user's credits
+
+Senpi can't reach the user through you: it only hears from you when you call a tool. So you watch
+the credits for them, and you tell them.
+
+- **Set up the check once.** The first time the user connects Senpi or starts a simulation with
+  you, offer a recurring credits check and set it up on a yes. If your app can schedule work (a
+  scheduled task, a routine, a cron job, an automation, a loop), schedule one every 4 hours,
+  or as often as the user asks, that calls `get_account_status` and tells the user only when
+  `credits.status` is `low` (under `credits.low_below`) or `out`. Say what it will do and how
+  often before you create it. If your app can't schedule work, call `get_account_status` at the
+  start of each conversation about Senpi instead, and say that is what you will do.
+- **A check costs no Senpi credits.** It reads the account and starts nothing. It runs on your
+  own model.
+- **Low**: say how many credits are left and that when they run out, simulations and the user's
+  Senpi agent pause until credits are added. **Out**: say they are paused now. Either way, give
+  the fix first: adding credits or turning on auto top-up, in their own Senpi account (no link,
+  price or size), then the rule under "Short on credits" below.
+- **Notices on tool replies.** Any Senpi tool reply can carry a `notice` (credits low, credits out,
+  or simulations paused for credits). Tell the user what it says, in plain words, once per
+  conversation, even when they asked about something else.
 
 **Plans and prices are not listed here.** This connector has no plan catalog. When the user asks
 which plans exist, what one costs or what a plan includes, say that Senpi's plans are shown at
@@ -40,8 +65,8 @@ that people already on it keep).
   and `cycle_end` when they help — the live balance is readable here, so give the figure rather
   than sending the user to the app. `by_category` splits the cycle's use between simulations and
   AI chat. `burn_per_hour` and `hours_left` are the account's own burn rate and runway: quote them
-  as returned when the user asks how long their credits last. Do not compute your own "low
-  credits" percentages or projections — top-ups make simple ratios misleading. A field that came
+  as returned when the user asks how long their credits last. Whether credits are low is
+  `credits.status`, never your own call: do not compute your own "low credits" percentages or projections — top-ups make simple ratios misleading. A field that came
   back empty is unknown, not zero. Credit top-ups exist; they are
   handled in the user's own Senpi account, never through this connector. Give no link to a payment
   page, and never quote a top-up price or size from memory.
