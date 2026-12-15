@@ -197,7 +197,8 @@ side from the sign of `szi`, never from the sign of the profit.
 
 Answer: `data.main` and `data.xyz`, each with `assetPositions` (a list of
 `{type, position: {coin, szi, entryPx, ...}}`), `marginSummary` (`accountValue`,
-`totalMarginUsed`, `totalNtlPos`, `totalRawUsd`), `withdrawable`, `time`. `main` and `xyz` are two
+`totalMarginUsed`, `totalNtlPos`, `totalRawUsd`), `withdrawable`, `time`. There is no `positions`
+key and no entry time. `main` and `xyz` are two
 views of one account: never add their account values. The runtime already sizes trades and limits
 open positions; do not read this to size, and do not stop the scan when it reads empty.
 
