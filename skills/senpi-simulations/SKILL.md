@@ -170,7 +170,9 @@ again, show, ask. Never start the batch another way.
 `create_simulations` answers once the agent has accepted the batch. Its `message` is written for
 the user: relay it as is, with its numbers, and don't round, soften or drop any part of it. It says
 how many started of how many asked, which ones did not start and why, what the simulations now use
-an hour, and how long the credits last.
+an hour, and how long the credits last. After the first simulation the user starts with you,
+end that answer by offering a recurring credits check (senpi-account-status, "Keep watch on the
+user's credits"), unless one is already set up or the user said no to it in this conversation.
 
 - **Show what was built.** The message lists every simulation that is running or starting, with
   its budget and the settings it was sent with. Show that part as a numbered list, one line each,
