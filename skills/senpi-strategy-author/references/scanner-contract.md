@@ -118,9 +118,10 @@ Return a list of dicts, one per trade you want:
 | `data` | no | checked against `signal_data_schema` |
 | `valid_for_seconds` | no | a positive integer, or leave it out to use `default_signal_validity_seconds`. Any other value drops the signal |
 | `signal_type` | no | a label |
+| `intent`, `reducePct`, `addMarginMultiple` | no | top level, only to add to or reduce a held position: [position-scaling.md](position-scaling.md) |
 
-- `marginPct` and `leverage` are the only sizing keys. Any other top-level key is dropped and the
-  size falls back to the recipe's margin.
+- The sizing keys are `marginPct` and `leverage`, plus `addMarginMultiple` on an add. Any other
+  top-level key not in this table is dropped and the size falls back to the recipe's margin.
 - `data` must match `signal_data_schema` exactly: an undeclared key, a missing required key, or a
   wrong type drops the signal. A `bool` is not a `number`.
 - Put the score in `data`. It is the record of why the trade was taken.
