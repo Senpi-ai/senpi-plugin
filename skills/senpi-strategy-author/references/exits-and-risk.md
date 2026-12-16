@@ -120,6 +120,12 @@ Then the ladder as outcomes, starting where the trade is now. For `let_winners_r
 
 Add a line for each time cut the chosen preset has.
 
+If the user says "take profit at X", that is a take profit, not a lock: set `exit.take_profit_roe_pct`
+(below). With one set, add: *"When a position's gain on your margin (ROE) reaches your target, the
+whole position is sold, unless the stop closes it first. This covers every position of the strategy,
+including ones already open."* A `takeProfitRoePct` the scanner sends on a signal covers only the
+position that signal opens; say so.
+
 ### Check the ladder before you build it
 
 Offer a concrete alternative, never just a warning:
@@ -148,6 +154,37 @@ SHORT: max_loss_pct = (stop_price / entry_price - 1) × leverage × 100
 
 The preset is one value for the whole strategy. A stop that changes per trade cannot be expressed;
 size the preset to the widest stop the idea tolerates and tell the user.
+
+## Take profit (`exit.take_profit_roe_pct`, signal `takeProfitRoePct`)
+
+Only if the user wants one.
+
+- **Where:** `exit.take_profit_roe_pct: <number>`, under `exit:` beside `dsl_preset`, never inside it,
+  is the strategy default. A signal's top-level `takeProfitRoePct` overrides it for the position that
+  signal opens ([scanner-contract.md](scanner-contract.md)). A later position on the same coin, or a
+  flip to the other direction, gets the yaml value or its own signal's value.
+- **Unit:** ROE %, the same unit as `trigger_pct`. A number from 0.1 to 1000, inclusive; any other yaml
+  value is refused. A signal with any other value is refused whole: nothing opens, and the yaml value
+  is not used instead.
+- **What it does:** closes the whole position. The runtime places it after the open fills, checks
+  every ~30 s, and places it again when it is missing, short of the size or off its price. The yaml
+  value covers every position of the strategy: positions already open, adopted ones, and resting
+  entries once they fill. If the price is already past the target, the runtime closes the position at
+  market.
+- **Short limit:** a short whose target price would be at or below 0 (take profit at or above
+  100 × leverage, for example 300 or more at 3x) gets no take profit.
+- **Tiers:** a take profit at or below the first tier's `trigger_pct` closes before the ratchet
+  starts, so no tier engages; tell the user.
+- **Adding it to a running strategy:** a position already past its target closes at market within
+  about 30 s, and a take profit set by hand or by `strategy_update` on that coin is replaced.
+  **Removing it:** the runtime cancels, once, every take-profit order on the main dex and on each dex
+  with a position, including ones set by hand or by `strategy_update`. An order on a coin whose signal
+  value still applies is kept. Tell the user before either.
+- **Simulations:** the take profit works the same.
+- **Close reason:** `take_profit` marks only the runtime's own market close. When the take-profit order
+  fills on the exchange, the runtime's record reads `manual_close`, or `closed_externally`.
+- **Not `takeProfitPercentage`.** Both are ROE, but `strategy_update` `takeProfitPercentage` is a
+  separate setting of the trading engine. On a runtime strategy use the runtime key.
 
 ## Risk limits (`risk.guard_rails`)
 

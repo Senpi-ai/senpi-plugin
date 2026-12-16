@@ -115,17 +115,19 @@ Return a list of dicts, one per trade you want:
 | `direction` | yes | `LONG` or `SHORT`. Anything else is refused |
 | `marginPct` | no | top level. Percent of the free balance, in (0, 100]: `10` is 10%. Out of range drops the signal |
 | `leverage` | no | top level. A positive number |
+| `takeProfitRoePct` | no | top level. Take profit in ROE %, 0.1 to 1000 inclusive, for this open only ([exits-and-risk.md](exits-and-risk.md)) |
 | `data` | no | checked against `signal_data_schema` |
 | `valid_for_seconds` | no | a positive integer, or leave it out to use `default_signal_validity_seconds`. Any other value drops the signal |
 | `signal_type` | no | a label |
 
-- `marginPct` and `leverage` are the only sizing keys. Any other top-level key is dropped and the
-  size falls back to the recipe's margin.
+- `marginPct` and `leverage` are the only sizing keys. Any other top-level key, except
+  `takeProfitRoePct`, is dropped and the size falls back to the recipe's margin.
 - `data` must match `signal_data_schema` exactly: an undeclared key, a missing required key, or a
   wrong type drops the signal. A `bool` is not a `number`.
 - Put the score in `data`. It is the record of why the trade was taken.
 - `data` records; it never instructs. A `stop_price` or `take_profit` in `data` does nothing. The
-  only stop is the exit preset (see [exits-and-risk.md](exits-and-risk.md)).
+  only stop is the exit preset (see [exits-and-risk.md](exits-and-risk.md)). A take profit binds only
+  as the top-level `takeProfitRoePct`.
 - Do not set `valid_until`, `produced_at` or `signal_id`; the runtime owns them.
 - Read `marginPct` from `inputs` as a constant. If you compute it, clamp it with `min(pct, 100.0)`.
 - Emit one signal for "one best trade", or all that qualify and let `slots` cap them.
