@@ -164,8 +164,8 @@ Only if the user wants one.
   signal opens ([scanner-contract.md](scanner-contract.md)). A later position on the same coin, or a
   flip to the other direction, gets the yaml value or its own signal's value.
 - **Unit:** ROE %, the same unit as `trigger_pct`. A number from 0.1 to 1000, inclusive; any other yaml
-  value is refused. A signal with any other value is refused whole: nothing opens, and the yaml value
-  is not used instead.
+  value is refused. The scanner rejects a signal with any other value before it is sent, as a scanner
+  error: nothing opens, and the yaml value is not used instead.
 - **What it does:** closes the whole position. The runtime places it after the open fills, checks
   every ~30 s, and places it again when it is missing, short of the size or off its price. The yaml
   value covers every position of the strategy: positions already open, adopted ones, and resting
@@ -173,13 +173,13 @@ Only if the user wants one.
   market.
 - **Short limit:** a short whose target price would be at or below 0 (take profit at or above
   100 × leverage, for example 300 or more at 3x) gets no take profit.
-- **Tiers:** a take profit at or below the first tier's `trigger_pct` closes before the ratchet
-  starts, so no tier engages; tell the user.
+- **Tiers:** a take profit at or below the first tier's trigger in ROE (`trigger_pct`, or `trigger_r`
+  × 1R) closes before the ratchet starts, so no tier engages; tell the user.
 - **Adding it to a running strategy:** a position already past its target closes at market within
   about 30 s, and a take profit set by hand or by `strategy_update` on that coin is replaced.
-  **Removing it:** the runtime cancels, once, every take-profit order on the main dex and on each dex
-  with a position, including ones set by hand or by `strategy_update`. An order on a coin whose signal
-  value still applies is kept. Tell the user before either.
+  **Removing it:** the runtime stops placing new take profits and cancels nothing. Existing take-profit
+  orders stay and can still fill; a position with its own signal value keeps its take profit. To drop
+  one, cancel it with `edit_position` (`takeProfit.percentage: 0`). Tell the user before either.
 - **Simulations:** the take profit works the same.
 - **Close reason:** `take_profit` marks only the runtime's own market close. When the take-profit order
   fills on the exchange, the runtime's record reads `manual_close`, or `closed_externally`.
