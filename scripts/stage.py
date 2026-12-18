@@ -22,6 +22,10 @@ source's "nothing here trades real money" lines for the full door's wording
 (exact strings, each found exactly once, or the build fails), and
 full-door/skills/ adds the skills only the full door needs. Elsewhere the
 skills and wording are the source's own. full-door/ itself never ships.
+The overrides come from the scripts' branch and apply to whatever source ref
+is staged: a source whose plugin.json or skill text differs fails the dev
+build on purpose (README text that differs only warns). After the swaps the
+description limits validate.yml holds are checked again on the staged text.
 
 Usage: python3 scripts/stage.py --env dev|prod --source DIR --out DIR [--build N]
 """
@@ -77,7 +81,29 @@ def apply_full_door(out):
         if (out / "skills" / skill.name).exists():
             sys.exit(f"full-door skill {skill.name} is already in the source")
         shutil.copytree(skill, out / "skills" / skill.name, ignore=SKIP)
+    check_lengths(out)
     return applied
+
+
+# The limits validate.yml holds: claude.ai's upload refuses a plugin description
+# over 500 characters, and the Agent Skills format caps a skill description at
+# 1,024 (after YAML folding). Checked again on the overridden text.
+def check_lengths(out):
+    import yaml
+    bad = []
+    for f in sorted(out.rglob("*.json")):
+        if f.name not in ("plugin.json", "marketplace.json"):
+            continue
+        d = json.loads(f.read_text())
+        entries = [("description", d.get("description"))]
+        entries += [(f"plugins[{p.get('name')}].description", p.get("description")) for p in d.get("plugins", [])]
+        bad += [f"{f.relative_to(out)} {k}: {len(v)}/500" for k, v in entries if v and len(v) > 500]
+    for f in sorted(out.rglob("SKILL.md")):
+        n = len(yaml.safe_load(f.read_text().split("---", 2)[1])["description"])
+        if n > 1024:
+            bad.append(f"{f.relative_to(out)} description: {n}/1024")
+    if bad:
+        sys.exit("full-door text over the description limits: " + "; ".join(bad))
 
 
 def build_manifests(out):

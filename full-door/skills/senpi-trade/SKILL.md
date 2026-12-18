@@ -9,7 +9,7 @@ description: >-
   the tool, action and exact args, show the user what it does, ask, end your turn. Only "yes",
   "go" or "place it" is a yes; "sounds good" or "your call" is not. After the yes, call the tool
   with the same args and the quote_id within 60 seconds; any change needs a new quote. Never
-  deposits or withdrawals (they stay in Senpi), never a crypto address, never a saved wallet, never
+  deposits into or withdrawals out of Senpi (they stay in the app), never a crypto address, never a saved wallet, never
   without a yes.
 ---
 
@@ -31,18 +31,20 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
 ## Every write: quote, show, ask, stop
 
 1. Call `quote` with `tool`, `action` and `args`: the exact arguments the tool will be called with,
-   without `quote_id`. `slippagePct` is 0.1 to 10, 3 when left out.
+   without `quote_id`. `slippagePct` is 0.1 to 10, 3 when left out. On a strategy the user's Senpi
+   agent runs, `trade` edit and `trade_close` close take only the default 3%: leave `slippagePct`
+   out there.
 2. Show the user what it does, in plain words: the asset, long or short, the margin and the
-   leverage, the stop, the slippage, and the price and fees when the quote's `pricing` has them.
+   leverage, the stop, the slippage, and the price and fees when the quote's `summary.pricing` has them.
    Say any `warning` the quote gives. Say when it has no stop (`has_stop` false). Write for the
    user: never name a tool, argument or field, and never show a quote id.
 3. Ask whether to go ahead, and end your turn.
 4. Only an explicit yes counts: "yes", "go", "place it". "Sounds good", "your call", "you pick"
    or "ok?" are not: ask again. A change ("make it $200", "3x instead") is not a yes: quote again
    and ask again.
-5. After the yes, call the tool with the same args and the `quote_id` within 60 seconds. A quote is
-   good for one call of exactly what it quoted. Expired, or anything changed: a new quote, shown
-   and asked again.
+5. After the yes, call the tool with the same args and the `quote_id` within 60 seconds of the
+   quote: the 60 seconds are for this first call only. A quote is good for one call of exactly what
+   it quoted. Expired, or anything changed: a new quote, shown and asked again.
 
 ## The tools
 
@@ -60,7 +62,8 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
 - `ratchet_stop` set, edit or remove: `{"action":"set","strategyWallet":"0x…","asset":"BTC","floorPrice":61000}`.
   `floorPrice` is the trigger price. `tiers`: on an agent-run strategy `[{triggerPct, lockHwPct}]`
   (set needs `floorPrice`); on others `[{triggerRoe, lockRoe}]` (set needs `tiers`, edit changes
-  tiers only). remove leaves the position unprotected: say so before you ask.
+  tiers only). remove leaves the position unprotected and cancels its stop order; on an agent-run
+  strategy it cancels every stop order on that side. Say so before you ask.
 - `strategy` create: `{"action":"create","catalogStrategyId":"hawk","budget":200}`. `budget` is
   USD from the funding wallet.
 - `strategy` copy_trader: `{"action":"copy_trader","traderAddress":"0x…","budget":200}`, with
@@ -87,11 +90,13 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
 - Tell the user what the tool's message says, in plain words, and do what it says. Don't soften it
   and don't add to it.
 - Never quote again and retry on your own: ask the user first.
-- "Could not confirm" with "send the same call again with the same quote_id": send exactly the same
-  call with the same `quote_id`. It finishes the call or reads its outcome and never runs twice.
-  Never a new quote for it.
-- "Could not confirm" with "read the account" or "don't repeat the call": read `get_my_portfolio`
-  and `get_my_orders`, say what they show, and send nothing again.
+- Follow what the reply tells you to do next, whatever its first words:
+  - It says to send the same call again with the same quote_id (the agent could not confirm, was
+    asleep or starting, or another deploy was running): send exactly the same call with the same
+    `quote_id`, within 10 minutes, waiting first if it says to. It finishes the call or reads its
+    outcome and never runs twice. Never a new quote for it. Reading the account as well is fine.
+  - It says don't repeat the call, or to read the account before anything else: read
+    `get_my_portfolio` and `get_my_orders`, tell the user what they show, and send nothing again.
 - An empty wallet pool, a lapsed plan or no credits: the user fixes it in the Senpi app; don't
   retry before they do.
 
