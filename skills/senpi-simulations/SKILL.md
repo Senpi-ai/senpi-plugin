@@ -95,9 +95,14 @@ top-up price or size.
    variant they did not say yes to, a base included: when they ask for 3, the batch has 3.
 3. **The variants.** Vary what the user asked about. When they named no setting, pick what tests
    the strategy, one change per variant: its scoring (the entry score), a scanner threshold, its
-   entry management (cooldown, size, leverage, never above the catalog's `leverage_max`) or its exit
+   entry management (cooldown, size), its leverage, up or down, or its exit
    management (stop, trailing, profit lock; never a timed close or weak-peak cut the strategy does
-   not already use). Keep each far enough from the strategy's own value to show a difference, and
+   not already use). The catalog's `leverage_max` is the leverage that version was built at, not a
+   limit: on virtual money, 3x against 10x is what the user should learn. Say what moves with it:
+   the same ROE stop sits closer in price and is hit more often, and fees cost more ROE. The only
+   limits are each coin's Hyperliquid maximum (a `leverage_capped` row trades at that maximum there)
+   and a refused row: relay its detail, and when it names a setting to raise with the leverage, set
+   both in that variant. Keep each far enough from the strategy's own value to show a difference, and
    say in plain words what it tests ("pickier entries: score 7 instead of 5"). Each variant is a
    `settings` map applied over the strategy's own, with a short `label` that says what it changes
    (`lev3`, `score7`). When the user wants to see what is noise ("test these and show me what's
