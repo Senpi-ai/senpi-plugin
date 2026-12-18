@@ -6,8 +6,8 @@ description: >-
   "what's in the catalog?", "show me templates", "details on Athena". An idea or a take the user
   wants to trade is senpi-strategy-author: build it with them, not from the catalog. Calls browse_strategy_catalog and get_catalog_strategy, with get_my_portfolio
   (the user's budget and holdings, when signed in) and get_asset_market_data (why now).
-  Read-only catalog: nothing is deployed or funded from here — that happens in senpi.ai. A live ask
-  ("deploy spider live with $50") gets that pointer and no simulation offer. Trying a
+  Read-only catalog. A live ask ("deploy spider live with $50") is senpi-trade: a quoted
+  strategy create after the user's yes, and no simulation offer. Trying a
   strategy as a simulation, on virtual money, is senpi-simulations.
   Also reads Senpi's Discover page, every user's public simulations with their settings and
   results: "what's working on Discover?", "top simulations this month", "show me that one's
@@ -166,9 +166,10 @@ When the user wants to try what they found:
   runs the strategy on live Hyperliquid prices with virtual money, so they can run the pick as it
   is (the control) next to three to ten variations of its settings, see which does best, and only
   then put money on that one (senpi-simulations). Their call. A user who already asked for live
-  gets the pointer and no question.
+  gets the quote (senpi-trade) and no question.
 - Encourage the user to code their own strategy from their idea (senpi-strategy-author): a catalog
   strategy is a starting point, not the end.
-- Always end with the honest boundary: reviewing, funding, and starting a strategy with real money
-  happen in the user's Senpi account at senpi.ai. Here the user can only try it as a simulation, on
-  virtual money (senpi-simulations). Never imply you deployed anything.
+- Always end with the honest boundary: starting a strategy with real money is a quoted strategy
+  create (senpi-trade) that runs only after the user's explicit yes; deposits and withdrawals stay
+  in the user's Senpi account at senpi.ai. A simulation tries it on virtual money
+  (senpi-simulations). Never imply you deployed anything you didn't.

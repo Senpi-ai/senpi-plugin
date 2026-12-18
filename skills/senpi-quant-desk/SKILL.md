@@ -321,6 +321,6 @@ Skip any offer that has nothing behind it (a fully protected book needs no prote
   trading more coins than the desk reads; the field names which) and `no_activity` (no perp trades
   and no open positions in the window) are answers, not errors: say which, plainly.
 - Findings stay descriptive: what the book shows and what it cost. Never prescribe a trade, a size,
-  a leverage or a stop price. Setting stops, fixing a leak in a live strategy or deploying one
-  happens in the user's own Senpi account at senpi.ai — on a wallet the user custodies, they set
-  stops on Hyperliquid themselves.
+  a leverage or a stop price. Setting a stop or fixing a leak on a Senpi strategy wallet is
+  senpi-trade, only when the user asks, quoted and after their yes; on a wallet the user
+  custodies, they set stops on Hyperliquid themselves.

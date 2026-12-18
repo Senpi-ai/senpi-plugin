@@ -6,8 +6,8 @@ description: >-
   of my stops trigger?", "my ratchet-stop events", "did my stop fire?". Calls get_my_portfolio,
   get_wallet_positions (what a saved wallet or a strategy holds, and its stops),
   get_my_stop_events and get_strategy_package (a strategy's code: "show me my strategy's code").
-  Reads only the connected user's own account. Read-only — nothing here
-  trades, moves funds, or changes the account.
+  Reads only the connected user's own account. Read-only: trades, stops and
+  strategy changes are senpi-trade, quoted and only after the user's yes.
 ---
 
 # Portfolio
@@ -134,8 +134,8 @@ account shows (funded, positions, last close) and that the runtime's own status 
 this connector; their Senpi agent can read it. Never say a strategy is running, or broken, on that
 evidence alone.
 - Quote figures exactly as returned with `as_of`. Never extrapolate value, promise performance, or
-  advise a trade. Deposits, withdrawals, and any change to positions or strategies happen in the
-  Senpi app, not here.
+  advise a trade. A change to positions, stops or strategies is senpi-trade: quoted first, done
+  only after the user's yes. Deposits and withdrawals happen in the Senpi app, not here.
 
 ## My stops
 

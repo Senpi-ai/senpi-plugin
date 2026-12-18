@@ -8,7 +8,7 @@ description: >-
   is, 1–5 at once; with vet, its current book read for copyability), get_wallet_closed_trades (a
   wallet's trades), get_wallet_pnl_history (its P&L curve) and get_market_pulse (the day's tape a
   shortlist is read against).
-  Read-only public data; nothing here copies or follows anyone.
+  Read-only public data; copying a trader is senpi-trade, quoted, on the user's ask and yes.
 ---
 
 # Trader Research
@@ -150,5 +150,6 @@ A vet always reads the book itself, not only its summary:
   read right now", not its error. Wallet addresses, strategy ids and coin symbols may be shown.
 - A compact table reads best: address (shortened), ROI, win rate, drawdown, current exposure.
 - Quote `as_of`. Describe the record; never promise the record continues, and never tell the user
-  to copy a trader. Copying/mirroring is a Senpi-app action, not something these tools do.
+  to copy a trader. When the user asks to copy one, that is senpi-trade: a quoted copy_trader,
+  run only after their yes.
 - "Show me their trades" → `get_wallet_closed_trades`; "how has their equity moved" → `get_wallet_pnl_history`.
