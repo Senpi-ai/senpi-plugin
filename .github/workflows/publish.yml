@@ -43,6 +43,7 @@ on:
     paths:
       - .github/workflows/publish.yml
       - scripts/**
+      - full-door/**
 
 permissions:
   contents: read
@@ -71,6 +72,8 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           path: src
+      # stage.py checks the full door's description lengths after YAML folding.
+      - run: pip install pyyaml==6.0.2
       - name: Stage (${{ env.ENVIRONMENT }})
         id: stage
         run: |
