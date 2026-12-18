@@ -99,7 +99,9 @@ top-up price or size.
    management (stop, trailing, profit lock; never a timed close or weak-peak cut the strategy does
    not already use). The catalog's `leverage_max` is the leverage that version was built at, not a
    limit: on virtual money, 3x against 10x is what the user should learn. Say what moves with it:
-   the same ROE stop sits closer in price and is hit more often, and fees cost more ROE. The only
+   the same ROE stop sits closer in price and is hit more often, fees cost more ROE, and the
+   liquidation price comes closer (at 10x it can be under 10% from entry; simulations liquidate as
+   Hyperliquid does), so a wide stop can sit past it. The only
    limits are each coin's Hyperliquid maximum (a `leverage_capped` row trades at that maximum there)
    and a refused row: relay its detail, and when it names a setting to raise with the leverage, set
    both in that variant. Keep each far enough from the strategy's own value to show a difference, and
