@@ -62,6 +62,7 @@ actions:
 exit:
   engine: dsl
   interval_seconds: 30
+  # take_profit_roe_pct: 30   # optional take profit, ROE % (exits-and-risk.md)
   dsl_preset:            # a preset copied from dsl-presets.yaml
     phase1: { enabled: false, max_loss_pct: 6.0, retrace_threshold: 6, consecutive_breaches_required: 1 }
     phase2:
@@ -182,6 +183,7 @@ on the `OPEN_POSITION` action in `decision_mode: rule`: [position-scaling.md](po
 | `order_type` | `MARKET` \| `FEE_OPTIMIZED_LIMIT` | how exits are placed |
 | `fee_optimized_limit_options` | as on the entry | |
 | `dsl_preset` | map | copy one from `dsl-presets.yaml` |
+| `take_profit_roe_pct` | ROE %, 0.1 to 1000 inclusive | optional take profit, beside `dsl_preset`, never inside it ([exits-and-risk.md](exits-and-risk.md)) |
 
 ### `dsl_preset`
 
