@@ -171,7 +171,8 @@ number or string in `inputs`.
 
 Every external scanner must be listed by an action. A close is never a `direction`: the entry
 action refuses anything but `LONG` and `SHORT`. To close on a signal, add a second scanner that emits
-the open position's asset and side, and a `CLOSE_POSITION` action listing only that scanner.
+the open position's asset and side, and a `CLOSE_POSITION` action listing only that scanner. Adding to or reducing a held position runs
+on the `OPEN_POSITION` action in `decision_mode: rule`: [position-scaling.md](position-scaling.md).
 
 ## `exit`
 
@@ -213,6 +214,7 @@ the open position's asset and side, and a `CLOSE_POSITION` action listing only t
 | `guard_rails.max_consecutive_losses` | integer ≥ 1 |
 | `guard_rails.cooldown_seconds` | seconds, ≥ 60 |
 | `guard_rails.per_asset_cooldown_seconds` | seconds, ≥ 300 |
+| `position_scaling` | adds to and reduces of a held position; off by default. Keys and rules: [position-scaling.md](position-scaling.md) |
 
 Any other key directly under `risk` is refused. The old `cooldown_minutes`,
 `per_asset_cooldown_minutes` and `data_retention_hours` are refused. What each limit does:

@@ -144,6 +144,9 @@ Two whole packages to copy from: [references/examples.md](references/examples.md
 - Each signal is `{"asset", "direction": "LONG"|"SHORT", "marginPct", "leverage", "data"}`.
   `marginPct` is a percent of the free balance in (0, 100]: 10 means 10%. `marginPct` and
   `leverage` go at the top level, never inside `data`.
+- Adding to or reducing a held position is a signal too: `intent: "add"`, or `intent: "reduce"`
+  with `reducePct`, turned on under `risk.position_scaling`. Keys and rules:
+  [references/position-scaling.md](references/position-scaling.md).
 - Every key in `data` must be declared in `signal_data_schema`, and every declared key is
   required unless it says `required: false`. Put the score in `data`.
 - A stop computed in the scanner does nothing. The only stop is the exit preset in
@@ -242,7 +245,8 @@ trust. Going live still needs their approval in Senpi.
    quote_id}`, only after senpi-simulations' quote, show, ask and the user's yes to that exact
    batch. Unless they named a count, propose the package as written (the control) plus three to
    ten variations, depending on how much the design left open, each one change to it (scoring, a
-   scanner threshold, entry or exit management), said in plain words with what it tests. A
+   scanner threshold, entry or exit management, adds to a held position), said in plain words
+   with what it tests. A
    variation has to change what the strategy does: a setting that is switched off, such as
    `retrace_threshold` while the early trail is off, tests nothing. Put the
    quote's rate on every line and the
