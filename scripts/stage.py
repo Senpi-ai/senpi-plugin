@@ -56,20 +56,28 @@ def dump(path, data):
 def apply_full_door(out):
     """Swap the source's default-door wording for the full door's, and add its skills."""
     overrides = json.loads((FULL_DOOR / "overrides.json").read_text())
+    applied = 0
     for o in overrides:
         path = out / o["path"]
         text = path.read_text() if path.is_file() else ""
         n = text.count(o["old"])
         if n != 1:
             snippet = o["old"][:120].replace("\n", "\\n")
-            sys.exit(f"full-door override for {o['path']}: found {n} times, not once: {snippet!r}")
+            msg = f"full-door override for {o['path']}: found {n} times, not once: {snippet!r}"
+            # The README is for people, not the model: a source branch that words it
+            # differently warns. Plugin manifest and skill text must match exactly.
+            if o["path"] == "README.md":
+                print(f"warning: {msg}", file=sys.stderr)
+                continue
+            sys.exit(msg)
         path.write_text(text.replace(o["old"], o["new"]))
+        applied += 1
     skills = FULL_DOOR / "skills"
     for skill in sorted(p for p in skills.iterdir() if p.is_dir()):
         if (out / "skills" / skill.name).exists():
             sys.exit(f"full-door skill {skill.name} is already in the source")
         shutil.copytree(skill, out / "skills" / skill.name, ignore=SKIP)
-    return len(overrides)
+    return applied
 
 
 def build_manifests(out):
