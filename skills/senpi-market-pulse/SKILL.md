@@ -6,8 +6,8 @@ description: >-
   in crypto perps?" — any cross-market question that names no single asset. Calls get_market_pulse,
   then get_leaderboard and get_whale_moves (the last 4 hours) and scan_market_signals (a short
   signals brief). Also for funding: "funding extremes?", "which coins pay the most funding?", "what's funding on
-  ETH?" — calls get_funding. For one asset's signals, use read_asset_signal instead; for ranked
-  anomalies, scan_market_signals (senpi-signals).
+  ETH?" — calls get_funding. For one asset, use senpi-asset-read instead; for ranked anomalies,
+  scan_market_signals (senpi-signals).
 ---
 
 # Market Pulse
@@ -60,8 +60,22 @@ in order and narrate each layer as it returns:
 4. **A catalyst, when one is needed.** When one of the day's biggest movers is unusually large or unexplained, run at most
    one web search for the reason and say it is a search result, not Senpi data. Skip it otherwise.
 5. **Close** with "What do you want to do next?" and three numbered offers, the last block of the
-   answer: (1) the full signals scan, (2) Quant Desk on their wallet, (3) one asset's card (the
-   asset's signal read). Keep it to these three.
+   answer. Keep it to these three:
+   1. See who is behind today's biggest move: the top traders and whales in that market
+      (`get_smart_money_flow` or `get_whale_moves` with its asset, senpi-smart-money).
+   2. Get a Senpi morning brief every day: where the app can schedule work, a task that runs this
+      read each morning, worded so every run calls Senpi ("Every morning at 8, use Senpi to read the
+      market pulse, the last 4 hours' top traders and Senpi's top signals. Lead with what changed
+      since yesterday. Do not offer to start anything."). Say what it will do before you create it.
+   3. Build your own strategy to play today's market and test versions of it with virtual money
+      on HyperSim: the test step of senpi-asset-read, on today's market.
+
+   On a scheduled run, report and offer nothing. Quant Desk joins the offers only when the user gave
+   a wallet, says they trade on Hyperliquid, or their account read shows it.
+
+   When the user asks how you would play it, give your own take with the reasons from the read, then
+   offer to code it as their strategy with senpi-strategy-author: a control plus variants that each
+   change one thing, quoted before anything starts. The user decides what goes in it.
 
 A narrow ask ("how's gold?", "what's the dollar doing?") runs step 1 only and answers what was asked.
 Fail open: if a later read fails or is unavailable, say once, in plain words, that the layer couldn't
@@ -114,9 +128,10 @@ their average, annualized.
 
 ## Follow-ups to offer
 
-- A mover caught their eye → `read_asset_signal` on it.
+- A mover caught their eye → the read on that asset (senpi-asset-read).
 - "Want the full signals scan?" → `scan_market_signals` at its default size (senpi-signals).
-- Quant Desk on their wallet → `get_wallet_analysis` (senpi-quant-desk).
+- Quant Desk on their wallet, when they gave a wallet or say they trade on Hyperliquid →
+  `get_wallet_analysis` (senpi-quant-desk).
 - "What are the big traders doing?" → `get_smart_money_positioning` or `get_whale_moves`
   (senpi-smart-money).
 - The exact name of an instrument ("is gold listed?", "what's the ticker?") → `list_instruments`

@@ -125,6 +125,10 @@ app, without choosing for them: for a copy-trade, lowering the multiplier, setti
 copying someone else or stopping; for any other strategy, pausing it, closing it, or adding to it.
 Listing options is not advice: never say which to take, and never suggest a trade.
 
+When the user asks for your call ("should I stick with this or switch?"), or on a check-in, they
+asked for it: give it the way senpi-check-in says, with the number behind it and what would change
+it. They still decide, and anything with real money happens in the Senpi app.
+
 ## What this connector can't see
 
 Whether a strategy's runtime is actually running, why a running strategy hasn't opened a position,
@@ -155,6 +159,8 @@ evidence alone.
 
 ## Follow-ups to offer
 
+- A strategy trading real money or a Hypersim running, and no check-in set up → offer the check-in
+  once (senpi-check-in, "Offer it").
 - "How did I trade?" → `get_wallet_closed_trades` with no address (senpi-improve-trades).
 - A position's market → `read_asset_signal`.
 - "My closed trades" one page at a time, per wallet → `get_wallet_closed_trades` with no address;

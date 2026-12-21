@@ -24,8 +24,11 @@ referral earnings, and account basics.
 Senpi can't reach the user through you: it only hears from you when you call a tool. So you watch
 the credits for them, and you tell them.
 
-- **Set up the check once.** The first time the user connects Senpi or starts a simulation with
-  you, offer a recurring credits check and set it up on a yes. If your app can schedule work (a
+- **Set up the check once.** The first time the user connects Senpi or starts a simulation with you,
+  offer a recurring credits check and set it up on a yes, but not during setup (senpi-get-started):
+  it comes after the check-in answer. Right after a batch starts, the check-in is the one offer
+  (senpi-check-in), and it reads the credits on every run: offer this credits check only when the
+  user said no to the check-in. If your app can schedule work (a
   scheduled task, a routine, a cron job, an automation, a loop), schedule one every 4 hours,
   or as often as the user asks, that calls `get_account_status` and tells the user only when
   `credits.status` is `low` (under `credits.low_below`) or `out`. Say what it will do and how
