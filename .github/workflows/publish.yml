@@ -1,19 +1,22 @@
 name: publish
-# Builds the full package of the plugin (the one people install from the setup
-# prompt: scripts/stage.py says how it differs from the directory package) for
-# one environment from a branch you pick, and can push the result to the
-# dist/<environment> branch, which is what an agent installs:
+# Builds one edition of the plugin (scripts/stage.py says how they differ) for
+# one environment from a branch you pick, and can push the result to that
+# edition's dist branch, which is what an agent installs:
 #
-#   claude plugin marketplace add "Senpi-ai/senpi-plugin#dist/dev"
+#   default (senpi-agent, research and simulations)   dist/prod, dist/dev
+#   pro     (senpi-pro, adds real-money trading)       dist/pro,  dist/pro-dev
+#
+#   claude plugin marketplace add "Senpi-ai/senpi-plugin#dist/pro-dev"
 #
 # Run it from the Actions tab (Run workflow, on the release branch) or with
-#   gh workflow run publish.yml --ref release -f environment=dev -f publish=true
+#   gh workflow run publish.yml --ref release -f edition=pro -f environment=dev -f publish=true
 #
 # The plugin comes from the "source" branch. The scripts come from release,
 # because main and the launch branches hold only the plugin. With "publish" off
 # it only builds: the zip is kept as the run's artifact and no branch changes.
-# A pull request into release runs it as a build-only check on that branch,
-# whatever it changes: a skill or README edit can break a full-door swap.
+# A pull request into release runs it as a build-only check of the Pro dev
+# build on that branch, whatever it changes: a skill or README edit can break a
+# Pro swap. (validate.yml stages both editions for both environments.)
 #
 # A prod publish runs only from the release branch (Run workflow on release),
 # so the scripts that build it are the reviewed ones.
@@ -27,6 +30,12 @@ name: publish
 on:
   workflow_dispatch:
     inputs:
+      edition:
+        description: "Plugin to build: default (senpi-agent) or pro (senpi-pro)"
+        type: choice
+        options: [default, pro]
+        default: default
+        required: true
       environment:
         description: Environment to build for
         type: choice
@@ -39,7 +48,7 @@ on:
         default: launch/daemon-runtime-prod
         required: true
       publish:
-        description: Push the build to the dist/<environment> branch
+        description: Push the build to the edition's dist branch (dist/prod, dist/dev, dist/pro or dist/pro-dev)
         type: boolean
         default: false
   pull_request:
@@ -49,7 +58,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish-${{ inputs.environment || 'dev' }}
+  group: publish-${{ inputs.edition || 'pro' }}-${{ inputs.environment || 'dev' }}
   cancel-in-progress: false
 
 jobs:
@@ -58,6 +67,7 @@ jobs:
     permissions:
       contents: write
     env:
+      EDITION: ${{ inputs.edition || 'pro' }}
       ENVIRONMENT: ${{ inputs.environment || 'dev' }}
       SOURCE: ${{ inputs.source }}
       PUBLISH: ${{ inputs.publish || 'false' }}
@@ -86,15 +96,26 @@ jobs:
         run: |
           printf '%s\n' 'pyyaml==6.0.2 --hash=sha256:80bab7bfc629882493af4aa31a4cfa43a4c57c83813253626916b8c7ada83476 --hash=sha256:70b189594dbe54f75ab3a1acec5f1e3faa7e8cf2f1e08d9b561cb41b845f69d5' > "$RUNNER_TEMP/requirements.txt"
           pip install --require-hashes --only-binary :all: -r "$RUNNER_TEMP/requirements.txt"
-      - name: Stage (${{ env.ENVIRONMENT }})
+      - name: Stage (${{ env.EDITION }}, ${{ env.ENVIRONMENT }})
         id: stage
         run: |
           case "$SOURCE" in dist/*) echo "::error::$SOURCE is a published build, not a source"; exit 1 ;; esac
-          python3 tools/scripts/stage.py --env "$ENVIRONMENT" --source src --out stage --build "$GITHUB_RUN_NUMBER"
-          version=$(python3 -c "import json; print(json.load(open('stage/plugin.json'))['version'])")
+          # Each edition has its own branches: the default plugin's stay dist/prod and dist/dev.
+          case "$EDITION/$ENVIRONMENT" in
+            default/prod) branch=dist/prod ;;
+            default/dev)  branch=dist/dev ;;
+            pro/prod)     branch=dist/pro ;;
+            pro/dev)      branch=dist/pro-dev ;;
+            *) echo "::error::unknown edition or environment: $EDITION/$ENVIRONMENT"; exit 1 ;;
+          esac
+          python3 tools/scripts/stage.py --edition "$EDITION" --env "$ENVIRONMENT" --source src --out stage --build "$GITHUB_RUN_NUMBER"
+          read -r name version marketplace < <(python3 -c "import json; p=json.load(open('stage/plugin.json')); m=json.load(open('stage/.claude-plugin/marketplace.json')); print(p['name'], p['version'], m['name'])")
           {
+            echo "branch=$branch"
+            echo "name=$name"
+            echo "marketplace=$marketplace"
             echo "version=$version"
-            echo "zip=senpi-agent-$version.zip"
+            echo "zip=$name-$version.zip"
             echo "sha=$(git -C src rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
       - name: Archive
@@ -114,11 +135,12 @@ jobs:
           path: upload/
           include-hidden-files: true
           if-no-files-found: error
-      - name: Push to dist/${{ env.ENVIRONMENT }}
+      - name: Push to ${{ steps.stage.outputs.branch }}
         id: push
         if: github.event_name == 'workflow_dispatch' && env.PUBLISH == 'true'
         working-directory: src
         env:
+          BRANCH: ${{ steps.stage.outputs.branch }}
           VERSION: ${{ steps.stage.outputs.version }}
           SHA: ${{ steps.stage.outputs.sha }}
           TOKEN: ${{ github.token }}
@@ -126,7 +148,7 @@ jobs:
           # The checkout keeps no credentials (persist-credentials: false): only this
           # step's fetch and push carry the token, and it is never written to .git/config.
           auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)")
-          branch="dist/$ENVIRONMENT"
+          branch="$BRANCH"
           published=""
           if git "${auth[@]}" fetch -q --depth 1 origin "refs/heads/$branch"; then
             git checkout -q -B "$branch" FETCH_HEAD
@@ -161,32 +183,35 @@ jobs:
           fi
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -q -m "$VERSION ($ENVIRONMENT) from ${SOURCE:-$GITHUB_REF_NAME}@${SHA:0:7}"
+              commit -q -m "$VERSION ($EDITION, $ENVIRONMENT) from ${SOURCE:-$GITHUB_REF_NAME}@${SHA:0:7}"
           git "${auth[@]}" push -q origin "HEAD:refs/heads/$branch"
           echo "pushed $(git rev-parse --short HEAD) to $branch"
           echo "pushed=true" >> "$GITHUB_OUTPUT"
       - name: Summary
         env:
+          BRANCH: ${{ steps.stage.outputs.branch }}
+          NAME: ${{ steps.stage.outputs.name }}
+          MARKETPLACE: ${{ steps.stage.outputs.marketplace }}
           VERSION: ${{ steps.stage.outputs.version }}
           SHA: ${{ steps.stage.outputs.sha }}
           ZIP: ${{ steps.stage.outputs.zip }}
           PUSHED: ${{ steps.push.outputs.pushed }}
         run: |
           {
-            echo "### senpi-agent $VERSION ($ENVIRONMENT)"
+            echo "### $NAME $VERSION ($EDITION, $ENVIRONMENT)"
             echo "- Plugin from \`${SOURCE:-$GITHUB_REF_NAME}\` at \`${SHA:0:7}\`"
             echo "- Archive: \`$ZIP\`, in this run's artifacts"
             if [ "$PUSHED" = true ]; then
-              echo "- Published to the \`dist/$ENVIRONMENT\` branch. Install in Claude Code:"
+              echo "- Published to the \`$BRANCH\` branch. Install in Claude Code:"
               echo
               echo '  ```'
-              echo "  claude plugin marketplace add \"$GITHUB_REPOSITORY#dist/$ENVIRONMENT\""
-              echo "  claude plugin install senpi-agent@senpi"
+              echo "  claude plugin marketplace add \"$GITHUB_REPOSITORY#$BRANCH\""
+              echo "  claude plugin install $NAME@$MARKETPLACE"
               echo '  ```'
-              echo "- This is the full package: its server address carries \`?toolset=full\`."
+              echo "- Server: \`$(python3 -c "import json; print(next(iter(json.load(open('stage/.mcp.json'))['mcpServers'].values()))['url'])")\`"
               echo "- Installs that follow this branch pick it up through their app's own plugin update."
             elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$PUBLISH" = true ]; then
-              echo "- Nothing published: \`dist/$ENVIRONMENT\` already holds this build"
+              echo "- Nothing published: \`$BRANCH\` already holds this build"
             else
               echo "- Build only: no branch was changed"
             fi

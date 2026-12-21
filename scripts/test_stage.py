@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for stage.py's full-door swaps: python3 -m unittest discover -s scripts -p 'test_*.py'"""
-import importlib.util, json, pathlib, tempfile, unittest
+"""Tests for stage.py: python3 -m unittest discover -s scripts -p 'test_*.py'"""
+import importlib.util, json, pathlib, subprocess, sys, tempfile, unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("stage", HERE / "stage.py")
@@ -15,6 +15,7 @@ class FullDoorSwaps(unittest.TestCase):
         self.tmp = pathlib.Path(tempfile.mkdtemp())
         self.door = self.tmp / "full-door"
         (self.door / "skills").mkdir(parents=True)
+        (self.door / "edition.json").write_text(json.dumps({"name": "p", "displayName": "P", "marketplace": "m"}))
         self.out = self.tmp / "stage"
         (self.out / "skills" / "s").mkdir(parents=True)
         (self.out / "skills" / "s" / "SKILL.md").write_text(SKILL)
@@ -55,6 +56,70 @@ class FullDoorSwaps(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             self.apply([{"path": "README.md", "old": "Nothing in this plugin trades any money.", "new": "It trades."}])
         self.assertIn("found 0 times", str(e.exception.code))
+
+
+class Editions(unittest.TestCase):
+    """Stage this checkout as each edition, for each environment."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = pathlib.Path(tempfile.mkdtemp())
+        cls.stages = {}
+        for edition in ("default", "pro"):
+            for env in ("dev", "prod"):
+                out = cls.tmp / f"{edition}-{env}"
+                subprocess.run([sys.executable, str(HERE / "stage.py"), "--edition", edition, "--env", env,
+                                "--source", str(HERE.parent), "--out", str(out), "--build", "7"],
+                               check=True, stdout=subprocess.DEVNULL)
+                cls.stages[edition, env] = out
+
+    def read(self, edition, env, path):
+        return json.loads((self.stages[edition, env] / path).read_text())
+
+    def url(self, edition, env):
+        return self.read(edition, env, ".mcp.json")["mcpServers"]["senpi-agent"]["url"]
+
+    def test_default_is_the_source_on_the_plain_default_door(self):
+        self.assertEqual(self.url("default", "prod"), "https://mcp.senpi.ai/mcp")
+        self.assertEqual(self.url("default", "dev"), "https://senpi-agent-bridge.dev.senpi.ai/connector/mcp")
+        for env in ("dev", "prod"):
+            out = self.stages["default", env]
+            self.assertEqual(self.read("default", env, "plugin.json")["name"], "senpi-agent")
+            self.assertEqual(self.read("default", env, ".claude-plugin/marketplace.json")["name"], "senpi")
+            self.assertFalse((out / "skills" / "senpi-trade").exists())
+            for f in ("README.md", "skills/senpi-portfolio/SKILL.md", "skills/senpi-simulations/SKILL.md"):
+                self.assertEqual((out / f).read_text(), (HERE.parent / f).read_text(), f)
+        self.assertEqual((self.stages["default", "prod"] / "plugin.json").read_text(), (HERE.parent / "plugin.json").read_text())
+        self.assertEqual(self.read("default", "dev", "plugin.json")["version"].split("-dev.")[1], "7")
+
+    def test_pro_is_its_own_plugin_on_the_pro_door(self):
+        edition = json.loads((HERE.parent / "full-door" / "edition.json").read_text())
+        self.assertEqual(self.url("pro", "prod"), "https://mcp.senpi.ai/pro")
+        self.assertEqual(self.url("pro", "dev"), "https://senpi-agent-bridge.dev.senpi.ai/connector/pro")
+        for env in ("dev", "prod"):
+            out = self.stages["pro", env]
+            plugin = self.read("pro", env, "plugin.json")
+            self.assertEqual(plugin["name"], "senpi-pro")
+            self.assertEqual(plugin["extensions"]["com.openai"]["interface"]["displayName"], edition["displayName"])
+            for m in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"):
+                self.assertEqual(self.read("pro", env, m)["name"], "senpi-pro")
+                self.assertEqual(self.read("pro", env, m)["plugins"][0]["name"], "senpi-pro")
+            self.assertEqual(self.read("pro", env, ".claude-plugin/plugin.json")["displayName"], edition["displayName"])
+            self.assertTrue((out / "README.md").read_text().startswith(f"# {edition['displayName']}\n"))
+            skills = sorted(p.parent.name for p in (out / "skills").glob("*/SKILL.md"))
+            self.assertEqual(len(skills), 13)
+            self.assertIn("senpi-trade", skills)
+            for f in out.rglob("*"):
+                if f.is_file() and f.suffix in (".md", ".json"):
+                    self.assertNotIn("trades real money, moves funds", f.read_text(), f)
+            trade = (out / "skills/senpi-trade/SKILL.md").read_text()
+            self.assertIn("If the quote tool isn't listed in this connection, trading isn't available here: send the user to the Senpi app.", trade)
+            self.assertIn("confirm box", trade)
+
+    def test_unknown_edition_fails(self):
+        r = subprocess.run([sys.executable, str(HERE / "stage.py"), "--edition", "gold", "--env", "dev",
+                            "--source", str(HERE.parent), "--out", str(self.tmp / "gold")], capture_output=True)
+        self.assertNotEqual(r.returncode, 0)
 
 
 if __name__ == "__main__":
