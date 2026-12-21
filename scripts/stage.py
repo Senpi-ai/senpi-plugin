@@ -23,8 +23,9 @@ source's "nothing here trades real money" lines for the full door's wording
 full-door/skills/ adds the skills only the full door needs. Elsewhere the
 skills and wording are the source's own. full-door/ itself never ships.
 The overrides come from the scripts' branch and apply to whatever source ref
-is staged: a source whose plugin.json or skill text differs fails the dev
-build on purpose (README text that differs only warns). After the swaps the
+is staged: a source whose plugin.json, README or skill text differs fails
+the dev build on purpose, so a stale swap never ships the source's "nothing
+here trades real money" beside the full door's tools. After the swaps the
 description limits validate.yml holds are checked again on the staged text.
 
 Usage: python3 scripts/stage.py --env dev|prod --source DIR --out DIR [--build N]
@@ -61,19 +62,19 @@ def apply_full_door(out):
     """Swap the source's default-door wording for the full door's, and add its skills."""
     overrides = json.loads((FULL_DOOR / "overrides.json").read_text())
     applied = 0
+    source = {}  # each file's text as the source staged it, before any swap
     for o in overrides:
-        path = out / o["path"]
+        path = (out / o["path"]).resolve()
+        if not path.is_relative_to(out.resolve()):
+            sys.exit(f"full-door override path {o['path']!r} is outside the stage")
         text = path.read_text() if path.is_file() else ""
-        n = text.count(o["old"])
-        if n != 1:
-            snippet = o["old"][:120].replace("\n", "\\n")
-            msg = f"full-door override for {o['path']}: found {n} times, not once: {snippet!r}"
-            # The README is for people, not the model: a source branch that words it
-            # differently warns. Plugin manifest and skill text must match exactly.
-            if o["path"] == "README.md":
-                print(f"warning: {msg}", file=sys.stderr)
-                continue
-            sys.exit(msg)
+        original = source.setdefault(path, text)
+        snippet = o["old"][:120].replace("\n", "\\n")
+        # Exactly once in the source's own text, and still exactly once now: a swap
+        # that matches only another swap's output, or that an earlier swap broke, fails.
+        for where, n in (("the source", original.count(o["old"])), ("the swapped text", text.count(o["old"]))):
+            if n != 1:
+                sys.exit(f"full-door override for {o['path']}: found {n} times in {where}, not once: {snippet!r}")
         path.write_text(text.replace(o["old"], o["new"]))
         applied += 1
     skills = FULL_DOOR / "skills"
