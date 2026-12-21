@@ -247,7 +247,11 @@ trust. Going live still needs their approval in Senpi.
    scanner threshold, entry or exit management, adds to a held position), said in plain words
    with what it tests. A
    variation has to change what the strategy does: a setting that is switched off, such as
-   `retrace_threshold` while the early trail is off, tests nothing. Put the
+   `retrace_threshold` while the early trail is off, tests nothing. Variations can come from the
+   strategy's own open choices and, where it helps, from what others are testing on Discover
+   (`list_public_simulations` by asset or strategy, shown as senpi-strategy-discover says; open a
+   run with `get_public_simulation` before you take a setting from it), and the
+   user chooses. Put the
    quote's rate on every line and the
    total under them, e.g. "2. Deeper dips only: buys an 8% dip instead of 5% · $1,000 · 10 credits an
    hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade and, the first time,

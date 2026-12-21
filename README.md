@@ -16,9 +16,10 @@ How HyperSim fills orders, charges fees and funding, and takes a winner live: [H
 
 | Workflow | Tools |
 |---|---|
+| **Get started**: setup after you install, or "how do I get started?": checks that Senpi is connected and what your account runs, then a market read with Senpi's signals and three ideas to build as your own strategy, or the check-in when you already run something | `get_account_status`, `list_my_simulations`, `get_my_portfolio`, `get_market_pulse`, `scan_market_signals` |
 | **Market Pulse** — cross-asset read: momentum, funding regime, open-interest shifts, smart-money lean | `get_market_pulse` |
 | **Signals** — ranked anomalies from Senpi's detectors, with the card and market data behind the top hits | `scan_market_signals`, `read_asset_signal`, `get_asset_market_data` |
-| **Asset Signal** — one asset: its signals card, with price, daily move, funding and open interest | `read_asset_signal` |
+| **Asset Read**: one asset, with Senpi's signals and the top traders against the crowd first and the price in one line, then go deeper, watch it on a schedule, or build your own strategy on it and test versions of it with virtual money | `read_asset_signal`, `get_smart_money_flow`, `get_asset_market_data` |
 | **Smart Money Radar** — the proven cohort's positioning, what the cohorts did over a window, and recent large moves | `get_smart_money_positioning`, `get_smart_money_flow`, `get_whale_moves` |
 | **Trader Research** — rank Hyperliquid traders by window and metric, and who a wallet is | `find_top_traders`, `get_wallet_profile` |
 | **Wallet History** — any wallet's closed trades, paged with totals, and its P&L, account value, flows and drawdown over a window | `get_wallet_closed_trades`, `get_wallet_pnl_history` |
@@ -30,6 +31,7 @@ How HyperSim fills orders, charges fees and funding, and takes a winner live: [H
 | **Portfolio & Trade Review** — your own book, your closed trades reviewed whole with your equity path and your stop events; the wallet-history tools read your own wallets when given no address | `get_my_portfolio`, `get_wallet_closed_trades`, `get_wallet_pnl_history`, `get_my_stop_events` |
 | **Account Status** — your plan, remaining credits, points and rank, fee, referral earnings | `get_account_status` |
 | **Simulations** — start variations of a strategy on virtual money, watch them, rank them to find the winners, stop the losers | `create_simulations`, `list_my_simulations`, `get_my_simulation`, `quote_simulations`, `stop_simulations`, `resume_simulation` |
+| **Check-in**: twice a day or on request, a read of everything you run (strategies with real money and their stops, your Hypersims, Discover, the market, your credits) that ends in a call, stick with what's running or switch; read-only, on your dot in ChatGPT or as a scheduled task | `get_my_portfolio`, `get_wallet_positions`, `get_my_stop_events`, `list_my_simulations`, `get_my_simulation`, `list_public_simulations`, `get_market_pulse`, `read_asset_signal`, `get_account_status` |
 | **Strategy Author** — write your own strategy package, put it on your Senpi agent, fix what the checks report, prove it runs, then start it as simulations (`create_simulations` with a `package_id`). To take one live, ask your Senpi agent in the Senpi app: you approve the code there once and it takes it live | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |
 | **Trading** — real money on your own Senpi account: open, edit and close positions, cancel orders, set ratchet stops, start, copy, take live, change and close strategies, and move funds between your own Senpi wallets. Each action is quoted first and needs your yes | `get_my_orders`, `quote`, `trade`, `trade_close`, `ratchet_stop`, `strategy`, `strategy_close`, `wallet_move` |
 
@@ -156,7 +158,7 @@ More fixes, including for connectors in Claude and ChatGPT, are on the [support 
 | `.cursor-plugin/plugin.json` | Cursor / Grok Bot marketplace listing (generated) |
 | `.grok-plugin/plugin.json` | Grok Build — xAI plugin marketplace (generated) |
 | `.mcp.json` | The MCP server, for Claude Code, Cursor, Grok Build and Codex (generated) |
-| `skills/` | One skill per workflow: market pulse, signals, smart money, trader research, quant desk, strategy discovery, portfolio, trade review, account status, simulations, strategy authoring, and "why Senpi?" |
+| `skills/` | One skill per workflow: setup, market pulse, one asset's read, signals, smart money, trader research, quant desk, strategy discovery, portfolio, trade review, account status, simulations, the check-in, strategy authoring, and "why Senpi?" |
 | `assets/` | Logo for directory listings |
 
 `main` holds only the plugin, and it is what the Claude plugin directory reads. The `release` branch adds the maintainer scripts in `scripts/` and the `package` and `publish` workflows. To change a manifest, edit `plugin.json` or `mcp.json` on `release` and run `python3 scripts/build-manifests.py`; CI fails if the generated copies are stale. Every push to `release` builds the prod and dev archives for OpenAI and ChatGPT as run artifacts. The `publish` workflow builds the plugin for one environment and pushes it to `dist/prod` or `dist/dev` (Senpi's research-only plugin, senpi-agent) or `dist/pro` or `dist/pro-dev` (this plugin, the one the install steps above use); a publish must raise the version. The A/B test harness that compares these skills with the originals lives on the `ab-harness` branch.

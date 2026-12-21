@@ -87,27 +87,24 @@ Never name the tool or its fields to the user.
 
 ## How every run ends: one question
 
-After the sections and a few sentences, end with one question and nothing after it: "Want to act on
-any of these?" Offer a single trade on one read, or four strategies the user can look at in the
-catalog (see senpi-strategy-discover; `get_catalog_strategy` for details):
+After the sections and a few sentences, end with one question and its three offers, and nothing
+after them: "Want to go further on any of these?"
 
-- Signals Hunter: trades these smart-money signals on an hourly clock. It runs its own scan, so its
-  reads are close to this feed but not identical, and its score floor is higher, so it acts on fewer.
-- Puffin: the same engine, one position at a time, higher risk and reward: one stop-out is about
-  19-23% of the account, and a round trip costs roughly 0.8-0.9% of the wallet in fees. It is listed
-  with that cost in the same breath, but never recommended as the default or a first strategy: Signals
-  Hunter stays the default answer for this feed, and Puffin is the one to lean on only when the user
-  asks for size or the aggressive one.
-- Athena: a hedge-fund style strategy built on these smart-money signals.
-- Hyperfeed momentum strategies (such as Penguin for crypto, Pelican for all assets): these chase
-  live Hyperfeed rotations, a different source from the smart-money reads above, so say so; they do
-  not trade what was just read.
+1. Open the strongest signal's asset: the read on it (senpi-asset-read).
+2. Tell me when a signal this strong fires again: where the app can schedule work, a task that runs
+   the scan on a schedule, worded so every run calls Senpi, and reports only a read at or above this
+   strength. Say what it will do and how often before you create it.
+3. Build your own strategy around one of these signals and test versions of it with virtual money:
+   the test step of senpi-asset-read, starting from the signal the user picks.
 
-List all four every time (OG's rule); the cost and default notes above govern how each is described. These are strategies to explore. Starting one with real money is a quoted
-strategy create (senpi-trade), only after the user's explicit yes. A single trade on a read takes the
-side the read names (a funding extreme names no side, so it is never a one-trade setup). Never promise
-results or call a strategy proven. If the user says no or doesn't answer, stop; don't repeat the offer.
-Keep the question out of anything written for public posting, which stays observation-only.
+When the user asks how you would play it, give your own take with the reasons from the read, then
+offer to code it as their strategy with senpi-strategy-author: a control plus variants that each
+change one thing, quoted before anything starts. The user decides what goes in it.
+
+A signal is an observation, not a trade instruction: never present one as a reason to buy or sell,
+and never promise results. On a scheduled run, report and offer nothing. If the user says no or
+doesn't answer, stop; don't repeat the offer. Keep the question out of anything written for public
+posting, which stays observation-only.
 
 ## Follow-ups to offer
 
@@ -118,3 +115,14 @@ above, with nothing after it.
 - Who is driving it → `get_whale_moves` with that asset, or the cohorts' lean from
   `get_smart_money_positioning` (senpi-smart-money).
 - Funding across the market → `get_funding`.
+- A catalog strategy that trades this feed, when the user asks for one (senpi-strategy-discover;
+  `get_catalog_strategy` for details). Signals Hunter trades these smart-money signals on an hourly
+  clock with its own scan, so its reads are close to this feed but not identical, and its score
+  floor is higher. Puffin runs the same engine one position at a time, with higher risk: one
+  stop-out is about 19-23% of the account and a round trip costs roughly 0.8-0.9% of the wallet in
+  fees; say so in the same breath. Signals Hunter stays the default for this feed, and Puffin is for
+  a user who asks for size, never a first strategy. Never call a strategy proven. Athena is
+  a hedge-fund style strategy built on these signals. Hyperfeed momentum strategies (Penguin for
+  crypto, Pelican for all assets) chase live Hyperfeed rotations, a different source: say so.
+  These are strategies to explore. Starting one with real money is a quoted
+strategy create (senpi-trade), only after the user's explicit yes.

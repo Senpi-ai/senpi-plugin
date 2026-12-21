@@ -171,9 +171,16 @@ again, show, ask. Never start the batch another way.
 `create_simulations` answers once the agent has accepted the batch. Its `message` is written for
 the user: relay it as is, with its numbers, and don't round, soften or drop any part of it. It says
 how many started of how many asked, which ones did not start and why, what the simulations now use
-an hour, and how long the credits last. After the first simulation the user starts with you,
-end that answer by offering a recurring credits check (senpi-account-status, "Keep watch on the
-user's credits"), unless one is already set up or the user said no to it in this conversation.
+an hour, and how long the credits last. End that answer with one offer, once in a conversation,
+only when something is running or starting and not when the user already has one: the check-in
+(senpi-check-in, "Offer it"). "Want me to check on
+these twice a day? Every morning and evening I'll read the market, your Hypersims, what others are
+testing on Discover and any strategy you run with real money, then make a call: stick with what's
+running, or switch." On a yes, save it the way that skill says: it only reads, and it never starts,
+stops or changes anything. The check-in reads the user's credits on every run, so offer the
+recurring credits check (senpi-account-status, "Keep watch on the user's credits") only when the
+user said no to the check-in, never in the same message, unless one is already set up or the user
+said no to it in this conversation.
 
 - **Show what was built.** The message lists every simulation that is running or starting, with
   its budget and the settings it was sent with. Show that part as a numbered list, one line each,
@@ -214,8 +221,10 @@ user's credits"), unless one is already set up or the user said no to it in this
   positions (entry and mark, size, leverage, margin, liquidation price, unrealized P&L, funding
   since open, fees so far) and its closed ones (entry and exit, realized P&L, fees, funding, why it
   closed). Funding paid is negative.
-- You can't wait for results. When the user asks for "after an hour", start the batch, say when the
-  results start to mean something, and rank when they ask again.
+- You can't wait in this conversation, but a schedule can. When the user asks for results "after an
+  hour" or "every morning", start the batch (after its yes), say when the results start to mean
+  something, and offer the check-in once (senpi-check-in) at the times they asked for. Otherwise
+  rank when they ask again.
 
 ## Trade inside a simulation
 

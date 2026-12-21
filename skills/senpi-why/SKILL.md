@@ -24,16 +24,16 @@ sleep. Senpi gives you that desk. Open with one or two sentences of this, then t
 
 ## The three pillars (in this order)
 
-1. **It reads the whole market and finds alpha humans miss.** Every Hyperliquid market at once,
+1. **It tests your ideas before any money is at risk.** HyperSim is Senpi's virtual exchange: it
+   mirrors the real Hyperliquid order book, so a strategy trades real prices with virtual money.
+   Bring your own idea, build your strategy with Senpi, and run several versions of it side by
+   side, so you see which one holds up first. For someone new to Senpi, lead with this.
+2. **It reads the whole market and finds alpha humans miss.** Every Hyperliquid market at once,
    from crypto to US equities, metals and indices, read live (funding, open interest, positioning),
    not from training data. Senpi Signals surface what a price screen can't show: where the most
    profitable traders diverge from the crowd, whale moves, funding extremes, momentum. Senpi tracks
    the proven cohort (top traders by realized P&L) as first-class data. No human tracks thousands of
    wallets by hand.
-2. **It reviews your trading like a quant desk.** Quant Desk reviews any public Hyperliquid
-   wallet, including one you already trade from elsewhere, read-only and without moving a dollar: a
-   quant score across six dimensions, what the leaks cost in dollars, which positions are
-   unprotected, and how the book compares with traders who are actually profitable.
 3. **It builds and runs your strategy 24/7, and protects every position.** Describe a thesis in
    plain English and Senpi builds it, sizes it and operates it, with trailing stops that lock in
    gains and circuit breakers that halt trading on a bad day. Say plainly that this connector can
@@ -42,6 +42,12 @@ sleep. Senpi gives you that desk. Open with one or two sentences of this, then t
    run on virtual money. Deposits and withdrawals stay in the user's own Senpi account behind its
    own auth and MFA, and uploaded strategy code needs the user's one-time approval in the Senpi app
    before it goes live.
+
+For someone who already trades on Hyperliquid (they gave a wallet or say so), add one line on
+**Quant Desk**: it reviews any public Hyperliquid wallet, including one they trade from elsewhere,
+read-only and without moving a dollar: a quant score across six dimensions, what the leaks cost in
+dollars, which positions are unprotected, and how the book compares with traders who are actually
+profitable. Leave it out for everyone else.
 
 ## Where you trade, and what it costs (one line each, after the pillars)
 
@@ -64,9 +70,9 @@ live, reviews your trading, builds the strategy, runs it and manages the risk. I
 ChatGPT and Claude through the connector. A general chatbot answers from training data; this answers
 from the tape, stamped with when it was read. One line each:
 
+- Tests an idea on HyperSim first: several versions side by side, real prices, virtual money.
 - Reads the whole market at once: price, funding and open interest everywhere.
 - Finds who is making money right now, and where they diverge from the crowd.
-- Reviews any wallet's trading: score, leaks in dollars, protection gaps.
 - Builds a strategy from a plain-English idea and runs it on the user's own wallet, in the Senpi app.
 
 Then show it rather than claim it: offer one live read.
@@ -80,10 +86,11 @@ data, not a claim about Senpi. One plain clause is enough: Senpi doesn't promise
 ## How to answer
 
 One or two sentences of category, the three pillars one tight line each, one line on where it works
-and the fee rule, "Senpi doesn't promise profits", then **one closing offer**: "Want me to scan Senpi
-Signals for what's moving right now?" — or, if they already trade on Hyperliquid, Quant Desk on
-their wallet. Expand a pillar only if asked. For "Senpi vs <competitor>", contrast the category (an
-AI quant that runs it vs a screen you click), not a checkbox war.
+and the fee rule, "Senpi doesn't promise profits", then **one closing offer**: "Want to test an idea
+with virtual money on HyperSim? Tell me an asset and your view, or I'll read the market first." If
+they already trade on Hyperliquid, offer Quant Desk on their wallet instead. Expand a pillar only if
+asked. For "Senpi vs <competitor>", contrast the category (an AI quant that runs it vs a screen you
+click), not a checkbox war.
 
 ## Grounding instead of asserting
 
