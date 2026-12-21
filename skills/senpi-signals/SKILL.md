@@ -97,9 +97,11 @@ after them: "Want to go further on any of these?"
 3. Build your own strategy around one of these signals and test versions of it with virtual money:
    the test step of senpi-asset-read, starting from the signal the user picks.
 
-When the user asks how you would play it, give your own take with the reasons from the read, then
-offer to code it as their strategy with senpi-strategy-author: a control plus variants that each
-change one thing, quoted before anything starts. The user decides what goes in it.
+When the user asks how you would play it, suggest two or three ways to play the read, each as a
+strategy to test with virtual money, and put first the one you would test, with why. These are
+ideas to test, never an answer on whether to buy or sell. Then offer to code the one they pick as
+their strategy with senpi-strategy-author: a control plus variants that each change one thing,
+quoted before anything starts. The user decides what goes in it.
 
 A signal is an observation, not a trade instruction: never present one as a reason to buy or sell,
 and never promise results. On a scheduled run, report and offer nothing. If the user says no or

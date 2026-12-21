@@ -2,7 +2,8 @@
 name: senpi-portfolio
 description: >-
   Show the signed-in user their own Senpi account with the Senpi connector. Use for "my portfolio",
-  "my balance", "my positions", "my strategies", "how am I doing?" — and for their stops: "did any
+  "my balance", "my positions", "my strategies", "how are my strategies doing?", "how am I
+  doing?" — and for their stops: "did any
   of my stops trigger?", "my ratchet-stop events", "did my stop fire?". Calls get_my_portfolio,
   get_wallet_positions (what a saved wallet or a strategy holds, and its stops),
   get_my_stop_events and get_strategy_package (a strategy's code: "show me my strategy's code").

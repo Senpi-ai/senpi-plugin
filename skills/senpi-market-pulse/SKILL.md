@@ -73,9 +73,11 @@ in order and narrate each layer as it returns:
    On a scheduled run, report and offer nothing. Quant Desk joins the offers only when the user gave
    a wallet, says they trade on Hyperliquid, or their account read shows it.
 
-   When the user asks how you would play it, give your own take with the reasons from the read, then
-   offer to code it as their strategy with senpi-strategy-author: a control plus variants that each
-   change one thing, quoted before anything starts. The user decides what goes in it.
+   When the user asks how you would play it, suggest two or three ways to play the read, each as a
+   strategy to test with virtual money, and put first the one you would test, with why. These are
+   ideas to test, never an answer on whether to buy or sell. Then offer to code the one they pick
+   as their strategy with senpi-strategy-author: a control plus variants that each change one
+   thing, quoted before anything starts. The user decides what goes in it.
 
 A narrow ask ("how's gold?", "what's the dollar doing?") runs step 1 only and answers what was asked.
 Fail open: if a later read fails or is unavailable, say once, in plain words, that the layer couldn't

@@ -74,7 +74,7 @@ Some results mention Senpi's own paid plans and services, and where to get them:
 
 - **Account status** links to senpi.ai/pricing when you ask about plans.
 - **Simulations** show their cost in Senpi credits. When your credits run short, results say how to add more: a top-up, auto top-up or a plan.
-- **Going live:** when a strategy or simulation is ready for real money, results say to take it live in your Senpi account.
+- **Going live:** taking a strategy or simulation live happens in your Senpi account, never in this plugin. Results say so when you ask.
 - **Why Senpi** answers "why Senpi?" with Senpi's own positioning.
 
 Senpi adds no third-party affiliate links or promotion.

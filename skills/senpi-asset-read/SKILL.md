@@ -1,16 +1,17 @@
 ---
 name: senpi-asset-read
 description: >-
-  One asset, read with Senpi's own data first. Use for any question that names one asset: "what's
-  going on with ETH?", "how's gold?", "is SOL looking strong?", "should I long HYPE?", "what do you
-  think of NVDA here?", a ticker or a company name. Calls read_asset_signal and
-  get_smart_money_flow with the asset, and get_asset_market_data for funding, open interest and
-  price, then offers three next steps once: go deeper, watch it on a schedule, or build the user's
-  own strategy on it with them and test versions of it with virtual money on HyperSim (quote first,
-  start nothing without a yes). For the whole market use
-  senpi-market-pulse; for a ranked sweep, senpi-signals; for smart money or whales alone,
-  senpi-smart-money; for funding alone, get_funding (senpi-market-pulse); for a wallet,
-  senpi-quant-desk. Not for an order to trade now ("long BTC 10x with $1,000"): that is not a read.
+  A market read on one named asset, with Senpi's own data first. Not for the user's own position
+  or strategy on that asset (senpi-portfolio), not for writing a strategy (senpi-strategy-author),
+  not for funding alone (get_funding, senpi-market-pulse) and not for an order to trade now ("long
+  BTC 10x with $1,000"). Use for "what's going on with ETH?", "is SOL looking strong?", "should I
+  long HYPE?", "what do you think of NVDA here?", a ticker or a company name asked about as a
+  market. Calls read_asset_signal and get_smart_money_flow with the asset, and
+  get_asset_market_data for funding, open interest and price, then offers three next steps once: go
+  deeper, watch it on a schedule, or build the user's own strategy on it with them and test
+  versions of it with virtual money on HyperSim (quote first, start nothing without a yes). For the
+  whole market use senpi-market-pulse; for a ranked sweep, senpi-signals; for smart money or whales
+  alone, senpi-smart-money; for a wallet, senpi-quant-desk.
 ---
 
 # Asset Read
@@ -46,9 +47,10 @@ Answer in this order:
    either way, or open interest surging or draining. Say who pays whom.
 4. **Price, in one line.**
 
-An asset Hyperliquid does not list: say Senpi has no signal or top-trader data for it, name the
-closest markets Senpi covers (`list_instruments` has every exact name), and offer the read on one
-of those. A read that fails "couldn't be read right now": say so once and carry on.
+An asset the markets Senpi covers do not list: say Senpi has no signal or top-trader data for it.
+A similarly spelled market is often a different asset: name one only as a question ("did you mean
+{market}?") and never read it in the asked asset's place (`list_instruments` has every exact
+name). A read that fails "couldn't be read right now": say so once and carry on.
 
 Then close with the three next steps, as the last block:
 
@@ -75,9 +77,11 @@ Which next step is offered:
   your leaks" (senpi-quant-desk). Never offer Quant Desk to anyone else.
 - A scheduled run (see Step 3): report what changed and offer nothing.
 
-When the user asks how you would play it, give your own take with the reasons from the read, then
-offer to code it as their strategy with senpi-strategy-author: a control plus variants that each
-change one thing, quoted before anything starts. The user decides what goes in it.
+When the user asks how you would play it, suggest two or three ways to play the read, each as a
+strategy to test with virtual money, and put first the one you would test, with why. These are
+ideas to test, never an answer on whether to buy or sell. Then offer to code the one they pick as
+their strategy with senpi-strategy-author: a control plus variants that each change one thing,
+quoted before anything starts. The user decides what goes in it.
 
 ## Step 2: go deeper
 
@@ -115,8 +119,8 @@ no earlier report to compare with says what it sees now, in a few lines.
 
 ## Step 4: test it
 
-The strategy is the user's. You explain, draft, suggest and give your own take when asked; they
-direct it and decide. Explain first, because most people have never run a rule-based strategy:
+The strategy is the user's. You explain, draft and suggest ideas to test; they direct it and
+decide. Explain first, because most people have never run a rule-based strategy:
 
 > Here is how testing works on Senpi.
 >
@@ -133,7 +137,7 @@ direct it and decide. Explain first, because most people have never run a rule-b
 > The useful part is running several versions of your own strategy side by side: the one you
 > designed, and variants that each change one thing. Within days you see which one holds up.
 
-Then ask two things, and give your own take when the user asks for one:
+Then ask two things:
 
 > How would you play {asset}? Tell me your idea in your own words. If you are not sure, I can
 > suggest two or three ways to play what we just read, and you pick.
