@@ -216,6 +216,16 @@ user's credits"), unless one is already set up or the user said no to it in this
 - You can't wait for results. When the user asks for "after an hour", start the batch, say when the
   results start to mean something, and rank when they ask again.
 
+## Trade inside a simulation
+
+- `simulation_trade` opens or changes a position in one of the user's simulations (`simulation`:
+  its id or wallet): `{"action":"open","simulation":"simulation-…","asset":"BTC","side":"long","sizeUsd":100,"leverage":5,"stopLoss":{"percentage":20}}`;
+  edit changes `sizeUsd`, `leverage`, `stopLoss` or `takeProfit`. `simulation_trade_close` closes
+  a position (`sizePct`, all of it when left out) or cancels an order (`orderId`).
+- Virtual money, no quote: the user's own ask is enough. Never trade a simulation on your own
+  initiative or suggest a trade. They act on simulations only; a real strategy wallet is refused.
+- An unclear answer: call again with the same `idempotency_key` it gave, never a new one.
+
 ## Find the winners
 
 - "Best", "winning" and "the winners" mean the highest return, unless the user names another
