@@ -37,7 +37,10 @@ Run these together:
 Answer in this order:
 
 1. **The signal.** What Senpi flagged on this asset, how strong, and the read behind it. No signal
-   is a read too: say Senpi has nothing firing on it right now.
+   is a read too: say Senpi has nothing firing on it right now. Say that only from a fresh card
+   that measured it. A stale card, a source the card did not measure, an asset outside Senpi's
+   universe or a read that failed is not "nothing firing": say which it is, the way senpi-signals
+   says.
 2. **Top traders against the crowd** over the last 4 hours.
 3. **Funding or open interest, only when one is at an extreme**: funding beyond about 20% a year
    either way, or open interest surging or draining. Say who pays whom.
@@ -99,10 +102,12 @@ The watch is built on Senpi's signals, not on price. The offer:
 On a yes, if your app can schedule work (a scheduled task, a routine, an automation), save it worded
 so every run calls Senpi and not a web search:
 
-> Every {hour / morning at 8}, use Senpi to read the signal on {asset} and the smart-money flow on
-> it for the last {hour / day}. Message me only if a signal fired, ended or changed strength, if
-> the top traders flipped against the crowd, or if funding or open interest hit an extreme. Lead
-> with what changed. Price goes in one line at the end. Do not offer to start anything.
+> Every {hour / morning at 8}, use Senpi to read the signal on {asset}, the smart-money flow on it
+> for the last {hour / day}, and its funding and open interest. Message me only if a signal fired,
+> ended or changed strength, if the top traders flipped against the crowd, or if funding or open
+> interest hit an extreme. Compare with the last run that read it. If a read failed or the signal
+> is stale, say so, and do not report a signal as ended. Lead with what changed. Price goes in one
+> line at the end. Do not offer to start anything.
 
 Several assets go in one task. Say what it will do and how often before you create it. If your app
 can't schedule work, say so and offer to run the same check whenever the user asks. A run that has
@@ -143,11 +148,14 @@ is today's market or the signal the user picked.
 ## Step 5: report back
 
 Right after the batch starts, under the list of what was built, offer the check-in once (in place of
-the general offer in senpi-simulations; the task to save is in senpi-check-in, "Offer it"):
+the general offer in senpi-simulations; the task to save is in senpi-check-in, "Offer it"). Open
+with the counts the start returned, running and still starting kept apart, and make no offer when
+nothing is running or starting:
 
-> Your {n} versions are running. Want me to check on them twice a day? Every morning and evening
-> I'll read the market, your Hypersims, what others are testing on Discover and any strategy you run
-> with real money, then make a call: stick with what's running, or switch. I only read.
+> {n} of your versions are running and {m} are still starting. Want me to check on them twice a
+> day? Every morning and evening I'll read the market, your Hypersims, what others are testing on
+> Discover and any strategy you run with real money, then make a call: stick with what's running,
+> or switch. I only read.
 
 Judge the versions by days running, not by trade count.
 

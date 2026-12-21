@@ -7,8 +7,8 @@ description: >-
   these for me", and on every run of a check-in the user scheduled or gave their dot. Reads their
   strategies that trade real money and their stops (get_my_portfolio, get_wallet_positions,
   get_my_stop_events), their Hypersims (list_my_simulations, get_my_simulation), what others are
-  testing on Discover (list_public_simulations), the market (get_market_pulse, read_asset_signal)
-  and their credits (get_account_status). Offered once after a batch of Hypersims starts and after
+  testing on Discover (list_public_simulations, get_public_simulation), the market
+  (get_market_pulse, read_asset_signal) and their credits (get_account_status). Offered once after a batch of Hypersims starts and after
   a portfolio read, then set up on the user's dot in ChatGPT or as a scheduled task. Read-only:
   nothing here starts, stops, trades or moves money.
 ---
@@ -49,11 +49,14 @@ On a yes:
 
 > Every day at {8 am and 6 pm}, use Senpi to check how my strategies are doing. Read the market, my
 > Hypersims, what others are testing on Discover and any strategy I run with real money. Then make
-> a call: stick with what is running, or switch? Put risks first: stops, distance to liquidation,
-> positions that overlap. Give one call for each strategy trading real money: keep, reduce risk,
-> consider a switch, or not enough evidence. For my Hypersims, say which versions are ahead of
-> their control, by how much and after how many days, and what changed since the last check. Name
-> a replacement only if it holds up against comparable runs, not because it tops a leaderboard.
+> a call: stick with what is running, or switch? Put risks first, for every open position, also in
+> a paused strategy: stops, distance to liquidation, positions that overlap. Give one call for each
+> strategy trading real money: keep, reduce risk, consider a switch, or not enough evidence. For my
+> Hypersims, say which versions are ahead of their control, by how much and after how many days,
+> and what changed since the last check that ran. Call a switch, or a version ready for real money,
+> only when it has run 7 days beside its control and is still ahead. Before that, say there is not
+> enough evidence yet. Name a replacement only if it holds up against comparable runs you opened,
+> not because it tops a leaderboard. Say how much you read, and name anything you could not read.
 > Tell me when my credits are running short. Read only: do not start, stop, trade or change
 > anything.
 
@@ -65,12 +68,15 @@ remembers the last check-in and can reach the user outside the chat.
 - **You are that assistant** (in ChatGPT, the user's dot): schedule it yourself, and send each
   result where the user asked to be reached.
 - **You are a ChatGPT conversation:** the user's dot is the best home for it. Say so in one line
-  and give them the request above as one message to hand their dot. For a user with no dot, or one
-  who wants it here, save it as a scheduled task in this conversation. Either way the user leaves
-  with a check-in set up.
+  and give them the request above as one message to hand their dot. It starts once their dot
+  confirms it: until then say it is ready to hand over, never that it is set up. For a user with
+  no dot, or one who wants it here, save it as a scheduled task in this conversation.
 - **Any other app:** save it where the app schedules work (a scheduled task, a routine, an
   automation).
 - **Nothing can schedule work:** say so, and run the same check-in whenever the user asks.
+
+Say the check-in is set up only after the scheduler confirms the task, with the times it
+confirmed. If it refused the task or changed the times, say what was set instead.
 
 ## What a check-in reads
 
@@ -78,19 +84,28 @@ Read the summaries first and open the detail only where a call depends on it.
 
 1. **Real money.** `get_my_portfolio`: every active strategy with its positions and its closed
    record. A strategy is all its wallets, and its name, protection and mandate are read the way
-   senpi-portfolio says. Then `get_wallet_positions` with no address, which reads the user's
-   whole book in one call, a page at a time: each position's stop (protected, partly,
-   unprotected, or unknown when it couldn't be read) and its distance to liquidation against the
-   asset's daily range. `get_my_stop_events` since the last check-in: what Senpi's stops did. A
-   user with no strategy trading real money has no such section: leave it out.
+   senpi-portfolio says. Then `get_wallet_positions` with no address, which reads every strategy
+   wallet of the account in one call, a page at a time, whatever the strategy's status: each
+   position's stop (protected, partly, unprotected, or unknown when it couldn't be read) and its
+   distance to liquidation against the asset's daily range. A paused strategy can still hold a
+   position, so the risks come from this read, not from the list of active strategies.
+   `get_my_stop_events` since the last check-in that ran: what Senpi's stops did. Leave the
+   section out only when the account has no strategy wallet (this read says so), or when the
+   read came back with nothing open and no strategy is active. A book that couldn't be read is
+   not a flat book: say it couldn't be read.
 2. **Their Hypersims.** `list_my_simulations` grouped by strategy and sorted by return, every
-   status, so stopped runs count as evidence too. Then each running group by its id: the control,
-   each version against it, and the copy spread where the group has copies of its control
-   (senpi-simulations, "Find the winners"). `get_my_simulation` for a version a call depends on:
-   its open positions, its closes, its drawdown.
+   status, so stopped runs count as evidence too. A grouped row shows one version, the group's
+   best, and how many matched: page until there is no next page, then read the same list once
+   more for the Hypersims still running or paused, because a stopped version can lead a group
+   that still runs. Then each of those groups by its id: the control, each version against it,
+   and the copy spread where the group has copies of its control (senpi-simulations, "Find the
+   winners"). `get_my_simulation` for a version a call depends on: its open positions, its
+   closes, its drawdown.
 3. **Discover.** `list_public_simulations` for the asset or the strategy of what the user runs:
-   what others are testing, shown the way senpi-strategy-discover says. Settings and results,
-   never code.
+   what others are testing, shown the way senpi-strategy-discover says. The list has results
+   only. Open a run with `get_public_simulation` before you call it comparable or take a setting
+   from it: its settings, its budget and when it started are there. A run you can't open (a
+   private one has no id) stays leaderboard context. Settings and results, never code.
 4. **The market.** `get_market_pulse`: the day's classification and the funding regime.
    `read_asset_signal` for an asset a call depends on.
 5. **Credits.** `get_account_status`: the credits left, the burn an hour and the hours left.
@@ -117,7 +132,10 @@ Short enough to read on a phone, in this order:
    then, the way senpi-account-status says, with adding credits or auto top-up named first.
 8. **The last line:** "Nothing was changed."
 
-Say how much you read: "I screened all {n} of your Hypersims, {m} of them stopped."
+Say how much you read, and only what you read: "I screened all {g} of your strategy groups ({n}
+Hypersims, {m} of them stopped) and opened the {k} that still run." Say "all" only after the last
+page. If you stopped earlier, say how many of how many. The account's totals count what exists,
+not what you read.
 
 ## The calls
 
@@ -149,6 +167,11 @@ strategy: its budget, a version with other settings, pausing it or closing it.
   Where the group has copies of its control, a version inside their spread is not ahead yet.
 - **Days running, not a trade count.** Some strategies rarely trade. Say how many days a result
   stands on. A version that has barely traded has shown nothing yet, wherever it ranks.
+- **Seven days means seven days running beside its control.** Senpi returns each run's result to
+  date, not its lead day by day. A lead counts once the version and its control have both run 7
+  days from the same start and the version is still ahead, outside the copy spread. Where you can
+  see your earlier check-ins, say how long it has led, and say so when the lead is new. Before
+  the 7 days the call is "not enough evidence".
 - **A stopped run's result is frozen.** It counts, and you say it stopped.
 - **The same strategy means the same settings.** A strategy trading real money and a Hypersim with
   the same name can differ in leverage or a threshold. Compare their settings, or say you have
@@ -162,9 +185,10 @@ strategy: its budget, a version with other settings, pausing it or closing it.
 ## Since the last check-in
 
 Say what changed: a close, a lead that flipped, a stop that moved, a call you changed and why.
-Where you can see your last check-in, compare with it. Where you can't, read the change from
-Senpi: the closes and the stop events since the last scheduled time. When nothing changed, say so
-in two lines.
+Where you can see your last check-in, compare with it, and read the closes and the stop events
+since that one ran, not since the last scheduled time: a run can be missed. Where you can't see
+it, read the last 24 hours and say that is the window. When nothing changed, say so in two
+lines.
 
 ## A scheduled run
 

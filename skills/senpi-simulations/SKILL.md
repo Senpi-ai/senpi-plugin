@@ -170,8 +170,9 @@ again, show, ask. Never start the batch another way.
 `create_simulations` answers once the agent has accepted the batch. Its `message` is written for
 the user: relay it as is, with its numbers, and don't round, soften or drop any part of it. It says
 how many started of how many asked, which ones did not start and why, what the simulations now use
-an hour, and how long the credits last. End that answer with one offer, once in a conversation and
-not when the user already has one: the check-in (senpi-check-in, "Offer it"). "Want me to check on
+an hour, and how long the credits last. End that answer with one offer, once in a conversation,
+only when something is running or starting and not when the user already has one: the check-in
+(senpi-check-in, "Offer it"). "Want me to check on
 these twice a day? Every morning and evening I'll read the market, your Hypersims, what others are
 testing on Discover and any strategy you run with real money, then make a call: stick with what's
 running, or switch." On a yes, save it the way that skill says: it only reads, and it never starts,

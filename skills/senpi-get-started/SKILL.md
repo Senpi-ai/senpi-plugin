@@ -28,6 +28,11 @@ Then see what the account already runs, in two reads: its Hypersims (the totals 
 list_my_simulations count them by status) and any strategy trading real money (get_my_portfolio).
 The account read doesn't say what runs.
 
+Call the account new only when both reads came back and both are empty. A read that failed, or a
+portfolio that came back without its strategies, leaves that part unknown: say which part
+couldn't be read, give a count only for what you read, and ask what they want to do instead of
+offering a first strategy as if nothing runs.
+
 ## 2. A user who runs nothing yet
 
 Say what this is in two lines, in words like these:
