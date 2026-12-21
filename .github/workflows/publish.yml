@@ -91,6 +91,10 @@ jobs:
           path: src
           persist-credentials: false
       # stage.py checks the full door's description lengths after YAML folding.
+      # ubuntu-latest's own Python moves on; the hashed pyyaml wheels below are CPython 3.12.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       # pyyaml is pinned by the hash of its wheels (CPython 3.12 and 3.13, x86_64 Linux).
       - name: pyyaml
         run: |
