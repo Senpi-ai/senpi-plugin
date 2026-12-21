@@ -110,7 +110,13 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
 - `wallet_move`: `top_up` moves `amount` USD from the funding wallet into a strategy, `withdraw`
   moves it back to the funding wallet: `{"action":"top_up","strategyWallet":"0x…","amount":50}`.
   Withdrawing everything a strategy holds closes the strategy: say so before you ask. `status`
-  with `topUpRequestId` reads a top-up and needs no quote. Money only moves between the user's own
+  reads a top-up and needs no quote, also while trading is paused: by `topUpRequestId`, or, when
+  that id was lost, by the top-up's `quote_id` and `strategyWallet`:
+  `{"action":"status","strategyWallet":"0x…","quote_id":"tq-…"}`. When a top_up's outcome is
+  unclear, read its status by that quote_id first, before anything else. `found: false` moved
+  nothing only when `state` is `not_sent` or `none`; `not_yet_recorded` means it may still be on its
+  way: never quote a new top-up for it, and do what the note says (send the same top_up with the
+  same quote_id, or check the status again in a minute). Money only moves between the user's own
   Senpi wallets.
 
 ## When a call is refused
