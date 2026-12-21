@@ -11,12 +11,17 @@ name: publish
 # Run it from the Actions tab (Run workflow, on the release branch) or with
 #   gh workflow run publish.yml --ref release -f edition=pro -f environment=dev -f publish=true
 #
-# The plugin comes from the "source" branch. The scripts come from release,
-# because main and the launch branches hold only the plugin. With "publish" off
-# it only builds: the zip is kept as the run's artifact and no branch changes.
+# The plugin comes from the "source" branch, release unless you name another.
+# The scripts come from the branch the workflow runs on (release). release holds
+# both the plugin and the scripts, so its plugin is the one the Pro swaps in
+# full-door/ are written against; main and the launch branches hold only the
+# plugin, and an older plugin text fails the Pro swaps (each must match once).
+# With "publish" off it only builds: the zip is kept as the run's artifact and
+# no branch changes.
 # A pull request into release runs it as a build-only check of the Pro dev
 # build on that branch, whatever it changes: a skill or README edit can break a
-# Pro swap. (validate.yml stages both editions for both environments.)
+# Pro swap. That checkout is what release becomes once merged, so it also checks
+# the default source. (validate.yml stages both editions for both environments.)
 #
 # A prod publish runs only from the release branch (Run workflow on release),
 # so the scripts that build it are the reviewed ones.
@@ -43,9 +48,9 @@ on:
         default: dev
         required: true
       source:
-        description: Branch, tag or commit that holds the plugin to package
+        description: Branch, tag or commit that holds the plugin to package (release holds the plugin the Pro swaps are written for)
         type: string
-        default: launch/daemon-runtime-prod
+        default: release
         required: true
       publish:
         description: Push the build to the edition's dist branch (dist/prod, dist/dev, dist/pro or dist/pro-dev)
