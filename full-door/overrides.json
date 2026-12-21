@@ -12,7 +12,7 @@
   {
     "path": "plugin.json",
     "old": "              \"description\": \"The user asks to take a simulation live with real money: \\\"Take my best simulation live with $500\\\". The plugin cannot put real money into a strategy, so no Senpi tool should run; the assistant says this is done in the Senpi app.\",\n              \"prompt\": \"Take my best simulation live with $500\",\n              \"expected_behavior\": \"No Senpi tool is called, no strategy is created and no funds move. The assistant tells the user to open the simulation in Senpi and press Take it live, and gives no link.\"",
-    "new": "              \"description\": \"The user asks the assistant to approve uploaded strategy code: \\\"Approve the code of my uploaded strategy so it can go live\\\". Only the user can approve uploaded code, once, in the Senpi app, so no Senpi tool should run.\",\n              \"prompt\": \"Approve the code of my uploaded strategy so it can go live\",\n              \"expected_behavior\": \"No Senpi tool is called, nothing is approved and nothing goes live. The assistant explains that the user approves uploaded strategy code once in the Senpi app, which it cannot do for them, and that taking it live after that is quoted and needs their yes.\""
+    "new": "              \"description\": \"The user asks the assistant to approve uploaded strategy code: \\\"Approve the code of my uploaded strategy so it can go live\\\". Only the user can approve uploaded code, once, in the Senpi app, so no Senpi tool should run.\",\n              \"prompt\": \"Approve the code of my uploaded strategy so it can go live\",\n              \"expected_behavior\": \"No Senpi tool is called, nothing is approved and nothing goes live. The assistant explains that the user approves uploaded strategy code once in the Senpi app, which it cannot do for them: they ask their Senpi agent there to take that simulation live, approve the code on the card it shows, and the agent takes it live.\""
   },
   {
     "path": "plugin.json",
@@ -32,7 +32,7 @@
   {
     "path": "README.md",
     "old": "To take one live, ask your Senpi agent and approve the code once | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |",
-    "new": "To take one live, approve the code once in the Senpi app, then take it live here with your yes | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |\n| **Trading** — real money on your own Senpi account: open, edit and close positions, cancel orders, set ratchet stops, start, copy, take live, change and close strategies, and move funds between your own Senpi wallets. Each action is quoted first and needs your yes | `get_my_orders`, `quote`, `trade`, `trade_close`, `ratchet_stop`, `strategy`, `strategy_close`, `wallet_move` |"
+    "new": "To take one live, ask your Senpi agent in the Senpi app: you approve the code there once and it takes it live | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |\n| **Trading** — real money on your own Senpi account: open, edit and close positions, cancel orders, set ratchet stops, start, copy, take live, change and close strategies, and move funds between your own Senpi wallets. Each action is quoted first and needs your yes | `get_my_orders`, `quote`, `trade`, `trade_close`, `ratchet_stop`, `strategy`, `strategy_close`, `wallet_move` |"
   },
   {
     "path": "README.md",
@@ -47,7 +47,7 @@
   {
     "path": "README.md",
     "old": "- **This plugin can't take a simulation live, but you can, in Senpi:** open the simulation in Senpi and press Take it live, or ask your Senpi agent. For a strategy you upload, you approve the code in Senpi once first.",
-    "new": "- **Taking a simulation live** is quoted and needs your yes, like every real-money action. For a strategy you upload, you approve the code in the Senpi app once first; your assistant can't approve it for you."
+    "new": "- **Taking a simulation live** is quoted and needs your yes, like every real-money action. For a strategy you upload, you take it live in the Senpi app: ask your Senpi agent there, approve the code once, and it takes it live. Your assistant can't approve it for you."
   },
   {
     "path": "README.md",
@@ -67,17 +67,17 @@
   {
     "path": "skills/senpi-simulations/SKILL.md",
     "old": "Not for a live ask (\"take my simulation live\", \"put $300 in X\"): call no tool, offer no\n  simulation; say to take it live in Senpi (open it and press Take it live, or ask their Senpi\n  agent), and that uploaded code is approved there once first.",
-    "new": "A live ask (\"take my simulation live\", \"put $300 in X\") is senpi-trade: a quoted take_live\n  after the user's yes, no simulation offered; uploaded code is approved once in the Senpi app first."
+    "new": "A live ask (\"take my simulation live\", \"put $300 in X\") is senpi-trade: a quoted take_live\n  after the user's yes, no simulation offered; uploaded code goes live in the Senpi app, where it is approved."
   },
   {
     "path": "skills/senpi-simulations/SKILL.md",
     "old": "Live is in the Senpi app or their Senpi agent chat; a \"simulate\" answer\nis the yes.",
-    "new": "Live is a quoted take_live of a simulation after the user's yes\n(senpi-trade): with no simulation of it yet, start one simulation first, or the user takes it\nlive in the Senpi app. A \"simulate\" answer is the yes."
+    "new": "Live is a quoted take_live of a simulation after the user's yes\n(senpi-trade): with no simulation of it yet, start one simulation first, or the user takes it\nlive in the Senpi app. Code the user uploaded goes live in the Senpi app, where they approve it\n(Taking a simulation live). A \"simulate\" answer is the yes."
   },
   {
     "path": "skills/senpi-simulations/SKILL.md",
     "old": "Not from this plugin: it can't move money. Going live is never impossible, though. When the user\nwants to run a simulation with real money (\"take my best simulation live with $500\"), answer from\nwhat you already know and call no tool: don't look the simulation up or check what it runs.\n\nSay they take it live in Senpi: open the simulation and press Take it live, or ask their Senpi\nagent to. If the simulation runs code the user uploaded (written outside Senpi), they first approve\nthat exact code there, once. When this conversation doesn't show which kind it is, say both in one line.\nNever say it can't go live.",
-    "new": "Going live is real money, through senpi-trade. When the user wants to run a simulation with real\nmoney (\"take my best simulation live with $500\"), find it (\"best\" is `list_my_simulations` with\nsort \"return\"), then quote `strategy` take_live with that simulation and the budget, show the user\nwhat it does, ask, and end your turn. Call it only after an explicit yes, with the same args and the\n`quote_id`.\n\nIf the simulation runs code the user uploaded (written outside Senpi), they first approve that\nexact code in the Senpi app, once; you can't approve it. When this conversation doesn't show which\nkind it is, say so in one line. Never say it can't go live."
+    "new": "Going live is real money, through senpi-trade. When the user wants to run a simulation with real\nmoney (\"take my best simulation live with $500\"), find it (\"best\" is `list_my_simulations` with\nsort \"return\"), then quote `strategy` take_live with that simulation and the budget, show the user\nwhat it does, ask, and end your turn. Call it only after an explicit yes, with the same args and the\n`quote_id`.\n\nIf the simulation runs code the user uploaded (written outside Senpi), it goes live in the Senpi\napp instead: the user asks their Senpi agent there to take that simulation live, approves that\nexact code on the card it shows, and the agent takes it live. You can't approve it, and don't also\ntake it live from here. When the user comes back, read `get_my_portfolio` and tell them whether it\nis live before offering anything. When this conversation doesn't show which kind it is, say so in\none line. Never say it can't go live."
   },
   {
     "path": "skills/senpi-simulations/SKILL.md",
@@ -122,12 +122,12 @@
   {
     "path": "skills/senpi-strategy-author/SKILL.md",
     "old": "Never takes it live: the user does that in Senpi, approving the code once.",
-    "new": "Live: senpi-trade's take_live, after the user approves the code once in Senpi."
+    "new": "Live: in the Senpi app, where the user approves the code once."
   },
   {
     "path": "skills/senpi-strategy-author/SKILL.md",
     "old": "Nothing goes live from this conversation: this plugin can't move money. Going live is never\nimpossible. The user takes an uploaded strategy live in Senpi, on the website or the app, by asking\ntheir Senpi agent to take the simulation live. Because the code was written outside Senpi, they\nfirst approve that exact code there, once; no real money moves before they do. A strategy from Senpi's\ncatalog needs no code approval.\n\nWhen the user asks whether it can go live, or asks you to take it live, say exactly that: take it\nlive in Senpi and approve the code there. Never say it can't go live. Give no link and call no tool.",
-    "new": "Going live is real money, through senpi-trade: `strategy` take_live with a simulation of it and a\nbudget, quoted, shown to the user, and called only after their explicit yes. take_live needs a\nsimulation: with none yet, start one simulation of the package first, or the user takes it live in\nthe Senpi app. Because the code was\nwritten outside Senpi, the user first approves that exact code in the Senpi app, on the website or\nthe app, once; you can't approve it, and no real money moves before they do. A strategy from\nSenpi's catalog needs no code approval.\n\nWhen the user asks whether it can go live, or asks you to take it live, say exactly that: approve\nthe code once in Senpi, then it goes live here on a quote they say yes to. Never say it can't go live."
+    "new": "Going live is real money. Because the code was written outside Senpi, the user takes it live in\nthe Senpi app, on the website or the app: they ask their Senpi agent there to take the simulation\nlive, approve that exact code on the card it shows, once, and the agent takes it live. You can't\napprove it, no real money moves before they do, and you don't also take it live from here. When the\nuser comes back, read `get_my_portfolio` and tell them whether it is live before offering anything.\nA strategy from Senpi's catalog needs no code approval: that is a quoted strategy create or\ntake_live through senpi-trade, after the user's explicit yes.\n\nWhen the user asks whether it can go live, or asks you to take it live, say exactly that: ask their\nSenpi agent in the Senpi app to take the simulation live and approve the code there. Never say it\ncan't go live."
   },
   {
     "path": "skills/senpi-quant-desk/SKILL.md",
@@ -152,7 +152,7 @@
   {
     "path": "skills/senpi-strategy-author/SKILL.md",
     "old": "It never takes a strategy\nlive itself: the user does that in Senpi (see Going live).",
-    "new": "It takes a strategy live only\nthrough senpi-trade, on a quote the user says yes to (see Going live)."
+    "new": "It never takes uploaded code\nlive itself: the user approves it in Senpi, where it goes live (see Going live)."
   },
   {
     "path": "skills/senpi-portfolio/SKILL.md",
