@@ -157,7 +157,7 @@
   {
     "path": "skills/senpi-portfolio/SKILL.md",
     "old": "Then list the options the user has in the Senpi\napp, without choosing for them: for a copy-trade, lowering the multiplier, setting a stop-loss,\ncopying someone else or stopping; for any other strategy, pausing it, closing it, or adding to it.",
-    "new": "Then list the options the user has, without\nchoosing for them: for a copy-trade, lowering the multiplier, setting a stop-loss, copying\nsomeone else or stopping; for any other strategy, pausing it (in the Senpi app), closing it, or\nadding to it. A change the user asks for here is senpi-trade: quoted, and done only on their yes."
+    "new": "Then list the options the user has, without\nchoosing for them: for a copy-trade, setting a stop-loss, copying someone else or stopping\n(lowering the multiplier is in the Senpi app); for any other strategy, pausing it (in the Senpi\napp), closing it, or adding to it. A change the user asks for here is senpi-trade: quoted, and done only on their yes."
   },
   {
     "path": "README.md",
