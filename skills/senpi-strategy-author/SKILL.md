@@ -10,7 +10,7 @@ description: >-
   asked to simulate: simulate first, or live? Only "simulate", "yes", "go" or a tapped choice starts them; "sounds
   good", "your call", "you pick" and "ok" are not: recommend simulating and ask again. After a no,
   never offer a simulation again in this conversation. Simulations use virtual money and Senpi
-  credits. Live: senpi-trade's take_live, after the user approves the code once in Senpi. It takes
+  credits. Live: in the Senpi app, where the user approves the code once. It takes
   minutes: first send a five-step plan, then one line as each step ends.
 ---
 
@@ -46,8 +46,8 @@ operational: it calls the scanner on a timer, sizes each trade, places it, and r
 Your code only reads data and says what it would trade.
 
 This skill does not pick a catalog strategy for the user (senpi-strategy-discover does) and does
-not run simulations of catalog strategies (senpi-simulations does). It takes a strategy live only
-through senpi-trade, on a quote the user says yes to (see Going live).
+not run simulations of catalog strategies (senpi-simulations does). It never takes uploaded code
+live itself: the user approves it in Senpi, where it goes live (see Going live).
 
 ## When to use it
 
@@ -308,16 +308,17 @@ see the code is not a yes to a batch: show it, then ask the batch's question aga
 
 ## Going live
 
-Going live is real money, through senpi-trade: `strategy` take_live with a simulation of it and a
-budget, quoted, shown to the user, and called only after their explicit yes. take_live needs a
-simulation: with none yet, start one simulation of the package first, or the user takes it live in
-the Senpi app. Because the code was
-written outside Senpi, the user first approves that exact code in the Senpi app, on the website or
-the app, once; you can't approve it, and no real money moves before they do. A strategy from
-Senpi's catalog needs no code approval.
+Going live is real money. Because the code was written outside Senpi, the user takes it live in
+the Senpi app, on the website or the app: they ask their Senpi agent there to take the simulation
+live, approve that exact code on the card it shows, once, and the agent takes it live. You can't
+approve it, no real money moves before they do, and you don't also take it live from here. When the
+user comes back, read `get_my_portfolio` and tell them whether it is live before offering anything.
+A strategy from Senpi's catalog needs no code approval: that is a quoted strategy create or
+take_live through senpi-trade, after the user's explicit yes.
 
-When the user asks whether it can go live, or asks you to take it live, say exactly that: approve
-the code once in Senpi, then it goes live here on a quote they say yes to. Never say it can't go live.
+When the user asks whether it can go live, or asks you to take it live, say exactly that: ask their
+Senpi agent in the Senpi app to take the simulation live and approve the code there. Never say it
+can't go live.
 Say what it costs to run: "Cost: $0.00 to run live." It uses no credits. On a paid plan Senpi charges
 no trading fee; without one, its trades pay the Senpi fee that senpi-account-status reports.
 Hyperliquid's own exchange fees apply either way.

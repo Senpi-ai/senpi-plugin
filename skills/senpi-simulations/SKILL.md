@@ -2,7 +2,7 @@
 name: senpi-simulations
 description: >-
   A live ask ("take my simulation live", "put $300 in X") is senpi-trade: a quoted take_live
-  after the user's yes, no simulation offered; uploaded code is approved once in the Senpi app first. Runs, ranks, stops, resumes and explains the user's
+  after the user's yes, no simulation offered; uploaded code goes live in the Senpi app, where it is approved. Runs, ranks, stops, resumes and explains the user's
   simulations ("is it paper trading?"). Packages and ideas go to senpi-strategy-author first. "Best"
   means highest return unless the user names another measure: list_my_simulations sort "return". Say
   "running", never "live". Never start a batch without a yes to it: quote_simulations with its exact
@@ -149,7 +149,8 @@ Then ask whether to start exactly this, and end your turn. When you proposed the
 new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
 take it live as it is now?" Live is a quoted take_live of a simulation after the user's yes
 (senpi-trade): with no simulation of it yet, start one simulation first, or the user takes it
-live in the Senpi app. A "simulate" answer is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
+live in the Senpi app. Code the user uploaded goes live in the Senpi app, where they approve it
+(Taking a simulation live). A "simulate" answer is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
 is the yes; "your call", "you pick" or "sounds good" is not: recommend simulating and ask again. On
 the yes, call `create_simulations` with the same arguments and that `quote_id`.
 
@@ -219,12 +220,14 @@ user's credits"), unless one is already set up or the user said no to it in this
 ## Trade inside a simulation
 
 - `simulation_trade` opens or changes a position in one of the user's simulations (`simulation`:
-  its id or wallet): `{"action":"open","simulation":"simulation-…","asset":"BTC","side":"long","sizeUsd":100,"leverage":5,"stopLoss":{"percentage":20}}`;
+  its id or wallet): `{"action":"open","simulation":"simulation-…","asset":"BTC","side":"long","sizeUsd":100,"leverage":5,"stopLoss":{"percentage":20},"idempotency_key":"<a new key you make for this change>"}`;
   edit changes `sizeUsd`, `leverage`, `stopLoss` or `takeProfit`. `simulation_trade_close` closes
   a position (`sizePct`, all of it when left out) or cancels an order (`orderId`).
 - Virtual money, no quote: the user's own ask is enough. Never trade a simulation on your own
   initiative or suggest a trade. They act on simulations only; a real strategy wallet is refused.
-- An unclear answer: call again with the same `idempotency_key` it gave, never a new one.
+- Make a new `idempotency_key` for each change (letters, digits, `.`, `_`, `:` or `-`, up to 128)
+  and send it on the first call. An unclear answer or no answer: call again with that same key,
+  never a new one, before any other change to that position.
 
 ## Find the winners
 
@@ -298,9 +301,12 @@ sort "return"), then quote `strategy` take_live with that simulation and the bud
 what it does, ask, and end your turn. Call it only after an explicit yes, with the same args and the
 `quote_id`.
 
-If the simulation runs code the user uploaded (written outside Senpi), they first approve that
-exact code in the Senpi app, once; you can't approve it. When this conversation doesn't show which
-kind it is, say so in one line. Never say it can't go live.
+If the simulation runs code the user uploaded (written outside Senpi), it goes live in the Senpi
+app instead: the user asks their Senpi agent there to take that simulation live, approves that
+exact code on the card it shows, and the agent takes it live. You can't approve it, and don't also
+take it live from here. When the user comes back, read `get_my_portfolio` and tell them whether it
+is live before offering anything. When this conversation doesn't show which kind it is, say so in
+one line. Never say it can't go live.
 
 Say what it costs to run, in these words: "Cost: $0.00 to run live." It uses no credits. On a paid
 plan Senpi charges no trading fee; without one, its trades pay the Senpi fee that

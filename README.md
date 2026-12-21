@@ -30,7 +30,7 @@ How HyperSim fills orders, charges fees and funding, and takes a winner live: [H
 | **Portfolio & Trade Review** — your own book, your closed trades reviewed whole with your equity path and your stop events; the wallet-history tools read your own wallets when given no address | `get_my_portfolio`, `get_wallet_closed_trades`, `get_wallet_pnl_history`, `get_my_stop_events` |
 | **Account Status** — your plan, remaining credits, points and rank, fee, referral earnings | `get_account_status` |
 | **Simulations** — start variations of a strategy on virtual money, watch them, rank them to find the winners, stop the losers | `create_simulations`, `list_my_simulations`, `get_my_simulation`, `quote_simulations`, `stop_simulations`, `resume_simulation` |
-| **Strategy Author** — write your own strategy package, put it on your Senpi agent, fix what the checks report, prove it runs, then start it as simulations (`create_simulations` with a `package_id`). To take one live, approve the code once in the Senpi app, then take it live here with your yes | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |
+| **Strategy Author** — write your own strategy package, put it on your Senpi agent, fix what the checks report, prove it runs, then start it as simulations (`create_simulations` with a `package_id`). To take one live, ask your Senpi agent in the Senpi app: you approve the code there once and it takes it live | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |
 | **Trading** — real money on your own Senpi account: open, edit and close positions, cancel orders, set ratchet stops, start, copy, take live, change and close strategies, and move funds between your own Senpi wallets. Each action is quoted first and needs your yes | `get_my_orders`, `quote`, `trade`, `trade_close`, `ratchet_stop`, `strategy`, `strategy_close`, `wallet_move` |
 
 Every tool runs through your connected Senpi account: the connector asks you to sign in to Senpi when you add it. The market, research, catalog and Discover tools read public data; the portfolio, trade-review, account and simulation tools read only your own account. Six tools change your simulations and packages: `create_simulations` and `resume_simulation` start simulations, `stop_simulations` stops them, `share_simulation` makes one public or private, `upload_strategy_package` puts a strategy package on your own Senpi agent, and `validate_strategy_package` test-runs it there. Six act on real money: `trade`, `trade_close`, `ratchet_stop`, `strategy`, `strategy_close` and `wallet_move`, each only with a `quote_id` from `quote` that you said yes to. Every other tool is read-only.
@@ -52,7 +52,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 - **Real money only with your yes.** Every real-money action is quoted first: your assistant shows you exactly what will run and asks, and the call goes through only with that quote, within 60 seconds, once. Funds move only between your own Senpi wallets; deposits and withdrawals stay in Senpi. Simulations trade with virtual money.
 - **Two limits on simulations: your credits and your agent's box.** A simulation starts only while your credits cover the next hour of everything running. Your agent's box follows what your account pays for: every account gets a starting size, and a plan, bought credits or auto top-up raise it. What doesn't fit doesn't start, and the answer says why. One batch holds up to 20 simulations.
 - **No grace period for simulations.** When your credits run out, your simulations pause, and they start again by themselves when you add credits. On an active plan, live strategies keep trading.
-- **Taking a simulation live** is quoted and needs your yes, like every real-money action. For a strategy you upload, you approve the code in the Senpi app once first; your assistant can't approve it for you.
+- **Taking a simulation live** is quoted and needs your yes, like every real-money action. For a strategy you upload, you take it live in the Senpi app: ask your Senpi agent there, approve the code once, and it takes it live. Your assistant can't approve it for you.
 - **Every tool says what it does.** Each carries `readOnlyHint`, `destructiveHint` and `openWorldHint`. The writes are marked not read-only, and `stop_simulations`, `trade_close`, `ratchet_stop` and `strategy_close` are marked destructive, so your assistant can ask before it runs them.
 - Every result carries an `as_of` timestamp and is informational — not financial advice.
 - Portfolio tools return data only for the account that signed in via OAuth.
@@ -61,7 +61,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 ## What this plugin runs, sends, and fetches
 
 - **Runs:** nothing on your machine. The plugin has no hooks and no local server, and no skill runs a script. The maintainer scripts live only on the `release` branch and are not part of the plugin you install.
-- **Sends:** tool calls to `https://mcp.senpi.ai/pro` over HTTPS. Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector; every tool runs through it, and the account tools read only that account. Nothing else leaves your assistant.
+- **Sends:** tool calls to `https://senpi-agent-bridge.dev.senpi.ai/connector/pro` over HTTPS. Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector; every tool runs through it, and the account tools read only that account. Nothing else leaves your assistant.
 - **Fetches:** market data, trader statistics, strategy catalog entries, the public simulations on Senpi's Discover page, and — when you are signed in — your own portfolio, trade history and simulations.
 - **Changes:** only your own account: your simulations and strategy packages when your assistant calls `create_simulations`, `stop_simulations`, `resume_simulation`, `share_simulation`, `upload_strategy_package` or `validate_strategy_package`; and your real positions, stops, strategies and moves between your own Senpi wallets when it calls `trade`, `trade_close`, `ratchet_stop`, `strategy`, `strategy_close` or `wallet_move` with a quote you said yes to.
 
@@ -80,31 +80,31 @@ Senpi adds no third-party affiliate links or promotion.
 
 ## Install
 
-The quick start above works in every app below. The steps here are the same ones it follows, and they install the build of this plugin published to the `dist/pro` branch. Senpi's research-only plugin, **senpi-agent**, has the same skills and tool names: install one or the other, not both. If you have **senpi-agent**, remove it first.
+The quick start above works in every app below. The steps here are the same ones it follows, and they install the build of this plugin published to the `dist/pro-dev` branch. Senpi's research-only plugin, **senpi-agent**, has the same skills and tool names: install one or the other, not both. If you have **senpi-agent**, remove it first.
 
 Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector. To let your assistant trade, tick **Trading** when you sign in: it is never ticked for you. Manage or disconnect any time at Senpi → Connectors.
 
 ### Claude Code
 
 ```bash
-claude plugin marketplace add "Senpi-ai/senpi-plugin#dist/pro"
+claude plugin marketplace add "Senpi-ai/senpi-plugin#dist/pro-dev"
 claude plugin install senpi-pro@senpi-pro
 ```
 
-Then `/mcp` inside Claude Code to sign in, and `/reload-plugins` so the plugin loads. Server only, without the skills: `claude mcp add --transport http --scope user senpi-agent https://mcp.senpi.ai/pro`.
+Then `/mcp` inside Claude Code to sign in, and `/reload-plugins` so the plugin loads. Server only, without the skills: `claude mcp add --transport http --scope user senpi-agent https://senpi-agent-bridge.dev.senpi.ai/connector/pro`.
 
 ### Claude (claude.ai and Claude Desktop)
 
-Add a custom connector with the URL `https://mcp.senpi.ai/pro` and sign in to Senpi.
+Add a custom connector with the URL `https://senpi-agent-bridge.dev.senpi.ai/connector/pro` and sign in to Senpi.
 
 ### ChatGPT
 
-In Developer Mode: Plugins → **+** → **Create MCP app**, server URL `https://mcp.senpi.ai/pro`, authentication OAuth.
+In Developer Mode: Plugins → **+** → **Create MCP app**, server URL `https://senpi-agent-bridge.dev.senpi.ai/connector/pro`, authentication OAuth.
 
 ### Codex CLI
 
 ```bash
-codex plugin marketplace add "Senpi-ai/senpi-plugin#dist/pro"
+codex plugin marketplace add "Senpi-ai/senpi-plugin#dist/pro-dev"
 codex plugin add senpi-pro@senpi-pro
 codex mcp login senpi-agent
 ```
@@ -114,26 +114,26 @@ codex mcp login senpi-agent
 Grok Bot uses your Cursor plugins and connectors. Add the server to `~/.cursor/mcp.json`, then complete the Senpi sign-in when Cursor prompts:
 
 ```json
-{ "mcpServers": { "senpi-agent": { "url": "https://mcp.senpi.ai/pro" } } }
+{ "mcpServers": { "senpi-agent": { "url": "https://senpi-agent-bridge.dev.senpi.ai/connector/pro" } } }
 ```
 
 ### Grok (grok.com) and Grok Build
 
-Connectors → **New Connector** → **Custom** → paste `https://mcp.senpi.ai/pro` and complete sign-in. In Grok Build, add the same URL as an MCP server.
+Connectors → **New Connector** → **Custom** → paste `https://senpi-agent-bridge.dev.senpi.ai/connector/pro` and complete sign-in. In Grok Build, add the same URL as an MCP server.
 
 ### Hermes Agent
 
-Add `https://mcp.senpi.ai/pro` under `mcp_servers` in `~/.hermes/config.yaml` with OAuth. The first call of any tool opens the Senpi sign-in in your browser. Approve it, then run `/reload-mcp` or start a new session so the tools load.
+Add `https://senpi-agent-bridge.dev.senpi.ai/connector/pro` under `mcp_servers` in `~/.hermes/config.yaml` with OAuth. The first call of any tool opens the Senpi sign-in in your browser. Approve it, then run `/reload-mcp` or start a new session so the tools load.
 
 The tools that change something start, stop, resume or share simulations, upload or test a strategy package, or act on real money with a quote you said yes to; every other tool is read-only.
 
 ### Muse
 
-Add a custom connector with the URL `https://mcp.senpi.ai/pro`. When Muse asks for a client ID, enter `senpi-muse`. Then sign in to Senpi.
+Add a custom connector with the URL `https://senpi-agent-bridge.dev.senpi.ai/connector/pro`. When Muse asks for a client ID, enter `senpi-muse`. Then sign in to Senpi.
 
 ### Anything else that speaks MCP
 
-Server URL `https://mcp.senpi.ai/pro`, Streamable HTTP transport, OAuth 2.0 (the MCP authorization spec, with discovery documents at `/.well-known/oauth-protected-resource/pro`).
+Server URL `https://senpi-agent-bridge.dev.senpi.ai/connector/pro`, Streamable HTTP transport, OAuth 2.0 (the MCP authorization spec, with discovery documents at `/.well-known/oauth-protected-resource/connector/pro`).
 
 ## Troubleshooting
 
@@ -141,7 +141,7 @@ Server URL `https://mcp.senpi.ai/pro`, Streamable HTTP transport, OAuth 2.0 (the
 - **"Couldn't be read right now" in an answer:** one data source did not respond for that read. The rest of the answer stands; ask again in a minute.
 - **"This connection was not granted simulation access":** the connection was made before simulations, or without them. Disconnect Senpi, add it again and approve the access Senpi asks for when you sign in.
 - **Signed in, but your portfolio is empty:** the account tools read only the Senpi account you signed in with. Check that it is the account that holds your strategies.
-- **No trading tools (no `quote` tool):** trading wasn't allowed when you signed in, or the connector points at `https://mcp.senpi.ai/mcp`, the research-only address. Disconnect Senpi, add it again with `https://mcp.senpi.ai/pro` and tick **Trading** when you sign in. Until then, trade in the Senpi app.
+- **No trading tools (no `quote` tool):** either the connector or its sign-in is wrong, or trading is paused. If the connector points at `https://senpi-agent-bridge.dev.senpi.ai/connector/mcp`, the research-only address, or **Trading** wasn't ticked when you signed in: disconnect Senpi, add it again with `https://senpi-agent-bridge.dev.senpi.ai/connector/pro` and tick **Trading** when you sign in. If the address is right and Trading was ticked, AI-app trading is paused for now: nothing is wrong with your setup, and the trading tools come back on their own. Until then, trade in the Senpi app.
 - **To remove access:** Senpi → Connectors, then revoke the app.
 
 More fixes, including for connectors in Claude and ChatGPT, are on the [support page](https://senpi.ai/resources/support).

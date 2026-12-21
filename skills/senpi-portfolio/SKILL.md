@@ -121,9 +121,9 @@ strategies. Present and judge each group as one strategy, with its wallets as de
 End each strategy with one plain verdict line and the number behind it: doing its job, flat and
 waiting, or the largest drag on the book ("the largest loss in your book: down $4.86 of the $10
 it was funded with, on four closes, all losers"). Then list the options the user has, without
-choosing for them: for a copy-trade, lowering the multiplier, setting a stop-loss, copying
-someone else or stopping; for any other strategy, pausing it (in the Senpi app), closing it, or
-adding to it. A change the user asks for here is senpi-trade: quoted, and done only on their yes.
+choosing for them: for a copy-trade, setting a stop-loss, copying someone else or stopping
+(lowering the multiplier is in the Senpi app); for any other strategy, pausing it (in the Senpi
+app), closing it, or adding to it. A change the user asks for here is senpi-trade: quoted, and done only on their yes.
 Listing options is not advice: never say which to take, and never suggest a trade.
 
 ## What this connector can't see
