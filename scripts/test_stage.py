@@ -15,7 +15,10 @@ class FullDoorSwaps(unittest.TestCase):
         self.tmp = pathlib.Path(tempfile.mkdtemp())
         self.door = self.tmp / "full-door"
         (self.door / "skills").mkdir(parents=True)
-        (self.door / "edition.json").write_text(json.dumps({"name": "p", "displayName": "P", "marketplace": "m"}))
+        (self.door / "edition.json").write_text(json.dumps({
+            "name": "p", "displayName": "P", "marketplace": "m",
+            "servers": {"prod": "https://mcp.example/pro", "dev": "https://dev.example/connector/pro"},
+            "branches": {"prod": "dist/p", "dev": "dist/p-dev"}}))
         self.out = self.tmp / "stage"
         (self.out / "skills" / "s").mkdir(parents=True)
         (self.out / "skills" / "s" / "SKILL.md").write_text(SKILL)
@@ -26,9 +29,9 @@ class FullDoorSwaps(unittest.TestCase):
     def tearDown(self):
         stage.FULL_DOOR = self.saved
 
-    def apply(self, overrides):
+    def apply(self, overrides, env="prod"):
         (self.door / "overrides.json").write_text(json.dumps(overrides))
-        return stage.apply_full_door(self.out)
+        return stage.apply_full_door(self.out, env)
 
     def test_applies_exact_swaps(self):
         n = self.apply([{"path": "skills/s/SKILL.md", "old": "Nothing here trades.", "new": "It trades."}])
@@ -51,6 +54,18 @@ class FullDoorSwaps(unittest.TestCase):
                 self.apply([{"path": path, "old": "Nothing here trades.", "new": "pwned"}])
             self.assertIn("outside the stage", str(e.exception.code))
         self.assertEqual(outside.read_text(), "Nothing here trades.")
+
+    def test_fills_each_environments_server_and_branch(self):
+        new = "{{server}} {{branch}} {{discovery}} {{readonly_server}}"
+        self.apply([{"path": "README.md", "old": "Nothing in this plugin trades real money.", "new": new}], env="dev")
+        self.assertEqual((self.out / "README.md").read_text(),
+                         "https://dev.example/connector/pro dist/p-dev /.well-known/oauth-protected-resource/connector/pro "
+                         f"{stage.SERVERS['dev']}\n")
+
+    def test_unknown_placeholder_fails(self):
+        with self.assertRaises(SystemExit) as e:
+            self.apply([{"path": "README.md", "old": "Nothing in this plugin trades real money.", "new": "{{nope}}"}])
+        self.assertIn("unknown placeholder", str(e.exception.code))
 
     def test_stale_readme_swap_fails(self):
         with self.assertRaises(SystemExit) as e:
@@ -115,6 +130,25 @@ class Editions(unittest.TestCase):
             trade = (out / "skills/senpi-trade/SKILL.md").read_text()
             self.assertIn("If the quote tool isn't listed in this connection, trading isn't available here: send the user to the Senpi app.", trade)
             self.assertIn("confirm box", trade)
+
+    def test_pro_readme_names_its_own_environment(self):
+        edition = json.loads((HERE.parent / "full-door" / "edition.json").read_text())
+        dev = (self.stages["pro", "dev"] / "README.md").read_text()
+        self.assertNotIn("mcp.senpi.ai", dev)
+        self.assertNotIn("#dist/pro\"", dev)
+        self.assertIn('"Senpi-ai/senpi-plugin#dist/pro-dev"', dev)
+        self.assertIn(edition["servers"]["dev"], dev)
+        self.assertIn("/.well-known/oauth-protected-resource/connector/pro", dev)
+        self.assertIn(stage.SERVERS["dev"], dev)
+        prod = (self.stages["pro", "prod"] / "README.md").read_text()
+        self.assertNotIn("senpi-agent-bridge.dev", prod)
+        self.assertNotIn("dist/pro-dev\"", prod)
+        self.assertIn('"Senpi-ai/senpi-plugin#dist/pro"', prod)
+        self.assertIn("https://mcp.senpi.ai/pro", prod)
+        self.assertIn("/.well-known/oauth-protected-resource/pro", prod)
+        for text in (dev, prod):
+            self.assertIn("AI-app trading is paused", text)
+            self.assertNotIn("{{", text)
 
     def test_unknown_edition_fails(self):
         r = subprocess.run([sys.executable, str(HERE / "stage.py"), "--edition", "gold", "--env", "dev",

@@ -22,7 +22,10 @@ Two editions, each built for both environments:
            description) and holds its server addresses: change them there.
            full-door/overrides.json swaps the source's "nothing here trades
            real money" lines for the Pro wording (exact strings, each found
-           exactly once, or the build fails), and full-door/skills/ adds the
+           exactly once, or the build fails); its new text may name
+           {{server}}, {{branch}}, {{discovery}} and {{readonly_server}},
+           filled per environment, so a dev build never points at prod.
+           full-door/skills/ adds the
            skills only Pro needs (senpi-trade). Published to dist/pro and
            dist/pro-dev.
 
@@ -35,7 +38,7 @@ the staged text.
 
 Usage: python3 scripts/stage.py --edition default|pro --env dev|prod --source DIR --out DIR [--build N]
 """
-import argparse, json, pathlib, shutil, subprocess, sys
+import argparse, json, pathlib, shutil, subprocess, sys, urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 # The default door. The Pro door's addresses are in full-door/edition.json.
@@ -68,15 +71,15 @@ def edition():
     return json.loads((FULL_DOOR / "edition.json").read_text())
 
 
-def make_pro(out):
-    """Make the stage the Pro plugin: its own name, wording and skills."""
+def make_pro(out, env):
+    """Make the stage the Pro plugin for env: its own name, wording and skills."""
     ed = edition()
     readme = out / "README.md"
     title = readme.read_text().split("\n", 1)
     if not title[0].startswith("# "):
         sys.exit("README.md does not start with its title")
     readme.write_text(f"# {ed['displayName']}\n{title[1]}")
-    applied = apply_full_door(out)
+    applied = apply_full_door(out, env)
     plugin = json.loads((out / "plugin.json").read_text())
     plugin["name"] = ed["name"]
     plugin["description"] = ed["description"]
@@ -100,9 +103,22 @@ def check_pro_words(out):
         sys.exit(f"Pro files that still say the default plugin's words: {kept}")
 
 
-def apply_full_door(out):
+def placeholders(ed, env):
+    """What a swap's {{key}} stands for in this edition and environment."""
+    server = ed["servers"][env]
+    return {
+        "name": ed["name"], "displayName": ed["displayName"], "marketplace": ed["marketplace"],
+        "server": server,
+        "branch": ed["branches"][env],
+        # RFC 9728: the protected resource's metadata sits under its own path.
+        "discovery": "/.well-known/oauth-protected-resource" + urllib.parse.urlsplit(server).path,
+        "readonly_server": SERVERS[env],
+    }
+
+
+def apply_full_door(out, env):
     """Swap the source's default-door wording for the Pro door's, and add its skills."""
-    ed = edition()
+    fill = placeholders(edition(), env)
     overrides = json.loads((FULL_DOOR / "overrides.json").read_text())
     applied = 0
     source = {}  # each file's text as the source staged it, before any swap
@@ -119,8 +135,10 @@ def apply_full_door(out):
             if n != 1:
                 sys.exit(f"full-door override for {o['path']}: found {n} times in {where}, not once: {snippet!r}")
         new = o["new"]
-        for key in ("name", "displayName", "marketplace"):
-            new = new.replace("{{" + key + "}}", ed[key])
+        for key, value in fill.items():
+            new = new.replace("{{" + key + "}}", value)
+        if "{{" in new:
+            sys.exit(f"full-door override for {o['path']}: unknown placeholder in {snippet!r}")
         path.write_text(text.replace(o["old"], new))
         applied += 1
     skills = FULL_DOOR / "skills"
@@ -195,7 +213,7 @@ def main():
     build_manifests(out)
     stale = [g for g in GENERATED if before[g] != (out / g).read_text()]
     if a.edition == "pro":
-        swapped = make_pro(out)
+        swapped = make_pro(out, a.env)
         print(f"pro: {swapped} wording overrides applied")
         url = edition()["servers"][a.env]
     else:

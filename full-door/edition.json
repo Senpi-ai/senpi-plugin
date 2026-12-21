@@ -7,5 +7,9 @@
   "servers": {
     "prod": "https://mcp.senpi.ai/pro",
     "dev": "https://senpi-agent-bridge.dev.senpi.ai/connector/pro"
+  },
+  "branches": {
+    "prod": "dist/pro",
+    "dev": "dist/pro-dev"
   }
 }
