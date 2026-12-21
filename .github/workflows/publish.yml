@@ -114,21 +114,30 @@ jobs:
           esac
           python3 tools/scripts/stage.py --edition "$EDITION" --env "$ENVIRONMENT" --source src --out stage --build "$GITHUB_RUN_NUMBER"
           read -r name version marketplace < <(python3 -c "import json; p=json.load(open('stage/plugin.json')); m=json.load(open('stage/.claude-plugin/marketplace.json')); print(p['name'], p['version'], m['name'])")
+          # The archive name comes from the staged plugin.json: only a plain file name goes on.
+          zip="$name-$version.zip"
+          if [[ ! "$zip" =~ ^[A-Za-z0-9._-]+\.zip$ ]]; then
+            echo "::error::the archive name from plugin.json's name and version is not a plain file name"
+            exit 1
+          fi
           {
             echo "branch=$branch"
             echo "name=$name"
             echo "marketplace=$marketplace"
             echo "version=$version"
-            echo "zip=$name-$version.zip"
+            echo "zip=$zip"
             echo "sha=$(git -C src rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
       - name: Archive
         # package.py reads the folder it sits in, so it runs from a copy of the stage.
+        # The archive name reaches the shell as an environment variable, never as script text.
+        env:
+          ZIP: ${{ steps.stage.outputs.zip }}
         run: |
           cp -R stage build
           cp -R tools/scripts build/scripts
           python3 build/scripts/build-manifests.py --check
-          python3 build/scripts/package.py --dir "$PWD/upload" "$PWD/dist/${{ steps.stage.outputs.zip }}"
+          python3 build/scripts/package.py --dir "$PWD/upload" "$PWD/dist/$ZIP"
       # GitHub zips an artifact itself, so this uploads the archive's files, not the .zip:
       # the download is then the plugin zip, with .codex-plugin/plugin.json at its root.
       # Hidden files are left out by default, and .codex-plugin, .claude-plugin and
