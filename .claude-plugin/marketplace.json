@@ -10,7 +10,7 @@
       "name": "senpi-agent",
       "source": "./",
       "displayName": "Senpi — AI Quant",
-      "description": "Market signals & research",
+      "description": "Market reads & virtual trading",
       "version": "0.7.6",
       "author": {
         "name": "Senpi"
