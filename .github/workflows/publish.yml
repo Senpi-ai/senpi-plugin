@@ -12,7 +12,11 @@ name: publish
 # The plugin comes from the "source" branch. The scripts come from release,
 # because main and the launch branches hold only the plugin. With "publish" off
 # it only builds: the zip is kept as the run's artifact and no branch changes.
-# A pull request into release runs it as a build-only check on that branch.
+# A pull request into release runs it as a build-only check on that branch,
+# whatever it changes: a skill or README edit can break a full-door swap.
+#
+# A prod publish runs only from the release branch (Run workflow on release),
+# so the scripts that build it are the reviewed ones.
 #
 # A publish must be a newer version than the published one (scripts/version.py):
 # the apps update a plugin by its version, from the dist branch, so the same
@@ -40,10 +44,6 @@ on:
         default: false
   pull_request:
     branches: [release]
-    paths:
-      - .github/workflows/publish.yml
-      - scripts/**
-      - full-door/**
 
 permissions:
   contents: read
@@ -62,18 +62,30 @@ jobs:
       SOURCE: ${{ inputs.source }}
       PUBLISH: ${{ inputs.publish || 'false' }}
     steps:
+      - name: Prod publishes run from release
+        if: github.event_name == 'workflow_dispatch' && env.ENVIRONMENT == 'prod' && env.PUBLISH == 'true' && github.ref != 'refs/heads/release'
+        run: |
+          echo "::error::a prod publish runs from the release branch, not $GITHUB_REF: Run workflow on release"
+          exit 1
       - name: Scripts (this branch)
         uses: actions/checkout@v4
         with:
           path: tools
           persist-credentials: false
+      # No token is kept in src/.git: the push step below passes it for its own
+      # fetch and push only, so nothing that runs before it can read it.
       - name: Plugin (${{ inputs.source || 'this branch' }})
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source }}
           path: src
+          persist-credentials: false
       # stage.py checks the full door's description lengths after YAML folding.
-      - run: pip install pyyaml==6.0.2
+      # pyyaml is pinned by the hash of its wheels (CPython 3.12 and 3.13, x86_64 Linux).
+      - name: pyyaml
+        run: |
+          printf '%s\n' 'pyyaml==6.0.2 --hash=sha256:80bab7bfc629882493af4aa31a4cfa43a4c57c83813253626916b8c7ada83476 --hash=sha256:70b189594dbe54f75ab3a1acec5f1e3faa7e8cf2f1e08d9b561cb41b845f69d5' > "$RUNNER_TEMP/requirements.txt"
+          pip install --require-hashes --only-binary :all: -r "$RUNNER_TEMP/requirements.txt"
       - name: Stage (${{ env.ENVIRONMENT }})
         id: stage
         run: |
@@ -109,10 +121,14 @@ jobs:
         env:
           VERSION: ${{ steps.stage.outputs.version }}
           SHA: ${{ steps.stage.outputs.sha }}
+          TOKEN: ${{ github.token }}
         run: |
+          # The checkout keeps no credentials (persist-credentials: false): only this
+          # step's fetch and push carry the token, and it is never written to .git/config.
+          auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)")
           branch="dist/$ENVIRONMENT"
           published=""
-          if git fetch -q --depth 1 origin "refs/heads/$branch"; then
+          if git "${auth[@]}" fetch -q --depth 1 origin "refs/heads/$branch"; then
             git checkout -q -B "$branch" FETCH_HEAD
             published=$(python3 -c "import json; print(json.load(open('plugin.json'))['version'])")
           else
@@ -146,7 +162,7 @@ jobs:
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "$VERSION ($ENVIRONMENT) from ${SOURCE:-$GITHUB_REF_NAME}@${SHA:0:7}"
-          git push -q origin "HEAD:refs/heads/$branch"
+          git "${auth[@]}" push -q origin "HEAD:refs/heads/$branch"
           echo "pushed $(git rev-parse --short HEAD) to $branch"
           echo "pushed=true" >> "$GITHUB_OUTPUT"
       - name: Summary

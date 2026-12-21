@@ -8,7 +8,11 @@ jobs:
       - run: python3 scripts/build-manifests.py --check
       - run: for f in plugin.json mcp.json .mcp.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json .cursor-plugin/plugin.json .grok-plugin/plugin.json .agents/plugins/marketplace.json; do python3 -m json.tool "$f" >/dev/null || exit 1; done
       - run: '! find . -name .DS_Store -o -name Thumbs.db | grep .'
-      - run: pip install pyyaml==6.0.2
+      # pyyaml pinned by the hash of its wheels (CPython 3.12 and 3.13, x86_64 Linux).
+      - name: pyyaml
+        run: |
+          printf '%s\n' 'pyyaml==6.0.2 --hash=sha256:80bab7bfc629882493af4aa31a4cfa43a4c57c83813253626916b8c7ada83476 --hash=sha256:70b189594dbe54f75ab3a1acec5f1e3faa7e8cf2f1e08d9b561cb41b845f69d5' > "$RUNNER_TEMP/requirements.txt"
+          pip install --require-hashes --only-binary :all: -r "$RUNNER_TEMP/requirements.txt"
       - name: Description lengths
         # claude.ai's "Upload a plugin" refuses a plugin description over 500 characters,
         # and the Agent Skills format caps a skill description at 1,024 (measured after YAML
@@ -39,6 +43,15 @@ jobs:
               print(f"{'FAIL' if over else 'ok  '} {n:5d}/{cap} {name}")
           sys.exit(f"{bad} description(s) over the limit" if bad else 0)
           EOF
+      - name: Stage tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      # The publish workflow stages this plugin per environment. Staging it here, on every
+      # push and pull request, catches a skill, README or plugin.json edit that breaks a
+      # full-door swap or its length limits before a dev publish does.
+      - name: Stage dev and prod
+        run: |
+          python3 scripts/stage.py --env dev --source . --out "$RUNNER_TEMP/stage-dev"
+          python3 scripts/stage.py --env prod --source . --out "$RUNNER_TEMP/stage-prod"
   shared-text:
     # Skill rules written once in senpi-skills shared/ must match their regions here, rendered from
     # the senpi-skills commit in shared-text.json. Fix: edit the fragment in senpi-skills, never the
