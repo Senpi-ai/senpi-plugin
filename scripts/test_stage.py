@@ -88,6 +88,13 @@ class Editions(unittest.TestCase):
                                check=True, stdout=subprocess.DEVNULL)
                 cls.stages[edition, env] = out
 
+    def skills(self, edition, env):
+        return sorted(p.parent.name for p in (self.stages[edition, env] / "skills").glob("*/SKILL.md"))
+
+    @staticmethod
+    def source_skills(root):
+        return {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
+
     def read(self, edition, env, path):
         return json.loads((self.stages[edition, env] / path).read_text())
 
@@ -102,6 +109,7 @@ class Editions(unittest.TestCase):
             self.assertEqual(self.read("default", env, "plugin.json")["name"], "senpi-agent")
             self.assertEqual(self.read("default", env, ".claude-plugin/marketplace.json")["name"], "senpi")
             self.assertFalse((out / "skills" / "senpi-trade").exists())
+            self.assertEqual(self.skills("default", env), sorted(self.source_skills(HERE.parent)))
             for f in ("README.md", "skills/senpi-portfolio/SKILL.md", "skills/senpi-simulations/SKILL.md"):
                 self.assertEqual((out / f).read_text(), (HERE.parent / f).read_text(), f)
         self.assertEqual((self.stages["default", "prod"] / "plugin.json").read_text(), (HERE.parent / "plugin.json").read_text())
@@ -121,9 +129,10 @@ class Editions(unittest.TestCase):
                 self.assertEqual(self.read("pro", env, m)["plugins"][0]["name"], "senpi-pro")
             self.assertEqual(self.read("pro", env, ".claude-plugin/plugin.json")["displayName"], edition["displayName"])
             self.assertTrue((out / "README.md").read_text().startswith(f"# {edition['displayName']}\n"))
-            skills = sorted(p.parent.name for p in (out / "skills").glob("*/SKILL.md"))
-            self.assertEqual(len(skills), 13)
-            self.assertIn("senpi-trade", skills)
+            # Every source skill plus the Pro-only ones, whatever their number.
+            expected = sorted(self.source_skills(HERE.parent) | self.source_skills(HERE.parent / "full-door"))
+            self.assertEqual(self.skills("pro", env), expected)
+            self.assertIn("senpi-trade", expected)
             for f in out.rglob("*"):
                 if f.is_file() and f.suffix in (".md", ".json"):
                     self.assertNotIn("trades real money, moves funds", f.read_text(), f)
