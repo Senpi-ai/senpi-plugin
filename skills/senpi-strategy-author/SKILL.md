@@ -244,7 +244,7 @@ trust. Going live still needs their approval in Senpi.
    quote_id}`, only after senpi-simulations' quote, show, ask and the user's yes to that exact
    batch. Unless they named a count, propose the package as written (the control) plus three to
    ten variations, depending on how much the design left open, each one change to it (scoring, a
-   scanner threshold, entry or exit management, adds to a held position), said in plain words
+   scanner threshold, leverage, entry or exit management, adds to a held position), said in plain words
    with what it tests. A
    variation has to change what the strategy does: a setting that is switched off, such as
    `retrace_threshold` while the early trail is off, tests nothing. Variations can come from the

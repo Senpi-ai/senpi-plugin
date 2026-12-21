@@ -32,7 +32,8 @@ Four tools; the last two are optional context:
   If it doesn't (a page you didn't read, or entries you grouped away), list the missing ones or say
   plainly how many you're showing of how many — never claim the whole catalog over a shorter list.
 - `get_catalog_strategy` — one entry in full by `strategy_id`: thesis, archetype, direction,
-  leverage cap, minimum budget, declared risk level.
+  the leverage it was built at (`leverage_max`, not a limit: a simulation can test more or less),
+  minimum budget, declared risk level.
 - `get_my_portfolio` — the signed-in user's balance and holdings (see below).
 - `get_asset_market_data` — one coin's market read, for "why now" (see below).
 
