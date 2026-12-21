@@ -6,10 +6,10 @@ description: >-
   "how many credits do I have left?", and what running out of credits or a lapsed plan stops
   ("what happens if I run out of credits?", "do my strategies stop?"). Calls get_account_status
   (the user's own account). A question about which plans Senpi has or what one costs is answered
-  with a link to senpi.ai/pricing, never a list. Read-only. Also use right after the user first
-  connects Senpi or starts their first simulation: offer to set up a recurring credits check with
-  get_account_status that tells the user when credits.status is low or out. Any Senpi tool reply
-  with a notice: tell the user what it says.
+  with a link to senpi.ai/pricing, never a list. Read-only. Also use when the user has said no to
+  the check-in (senpi-check-in) after connecting Senpi or starting simulations: offer to set up a
+  recurring credits check with get_account_status that tells the user when credits.status is low
+  or out. Any Senpi tool reply with a notice: tell the user what it says.
 ---
 
 # Senpi Account Status

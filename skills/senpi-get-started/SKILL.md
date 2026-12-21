@@ -24,8 +24,9 @@ Read the account. If Senpi is not connected yet, your app asks the user to conne
 signs them in, or creates their Senpi account if they have none. Say that in one line and wait.
 Never ask for a password, a key or a wallet address.
 
-Then see what the account already runs: its Hypersims and any strategy trading real money. Use
-the fewest reads that tell you.
+Then see what the account already runs, in two reads: its Hypersims (the totals of
+list_my_simulations count them by status) and any strategy trading real money (get_my_portfolio).
+The account read doesn't say what runs.
 
 ## 2. A user who runs nothing yet
 
@@ -66,8 +67,9 @@ build something new, in one line.
   run once something is running (senpi-check-in, "Where it runs").
 - Only when the user says they already trade on Hyperliquid, add one line that Quant Desk can
   score a wallet (senpi-quant-desk). Otherwise leave it out.
-- If the user's Senpi agent is still starting, say so in one line and carry on with the market
-  read: it needs no agent.
+- These reads don't need the user's Senpi agent, so they work while a new account's agent is still
+  starting, and none of them says whether it is. It is needed from the first build or quote on, and
+  those skills say what to do while it starts.
 - A read that failed "couldn't be read right now": say which part and carry on with the rest.
 - Write for the user, not about the tools: never name a tool, argument or response field.
 - In your own words a simulation is a "Hypersim". A running one is "running", never "live": live

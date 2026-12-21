@@ -76,13 +76,13 @@ remembers the last check-in and can reach the user outside the chat.
 
 Read the summaries first and open the detail only where a call depends on it.
 
-1. **Real money.** `get_my_portfolio`: every strategy with its positions and its closed record. A
-   strategy is all its wallets, and its name, protection and mandate are read the way
-   senpi-portfolio says. For each wallet holding positions, `get_wallet_positions`: each
-   position's stop (protected, partly, unprotected, or unknown when it couldn't be read) and its
-   distance to liquidation against the asset's daily range. `get_my_stop_events` since the last
-   check-in: what Senpi's stops did. A user with no strategy trading real money has no such
-   section: leave it out.
+1. **Real money.** `get_my_portfolio`: every active strategy with its positions and its closed
+   record. A strategy is all its wallets, and its name, protection and mandate are read the way
+   senpi-portfolio says. Then `get_wallet_positions` with no address, which reads the user's
+   whole book in one call, a page at a time: each position's stop (protected, partly,
+   unprotected, or unknown when it couldn't be read) and its distance to liquidation against the
+   asset's daily range. `get_my_stop_events` since the last check-in: what Senpi's stops did. A
+   user with no strategy trading real money has no such section: leave it out.
 2. **Their Hypersims.** `list_my_simulations` grouped by strategy and sorted by return, every
    status, so stopped runs count as evidence too. Then each running group by its id: the control,
    each version against it, and the copy spread where the group has copies of its control
@@ -125,9 +125,10 @@ For a strategy trading real money:
 
 - **Keep.** It is doing its job and nothing the user runs has earned its place.
 - **Reduce risk.** The risks above found something. Say what, and what the user can do about it
-  in the Senpi app (senpi-portfolio lists the options).
+  (senpi-portfolio lists the options).
 - **Consider a switch.** One of the user's own Hypersims has stayed ahead of this strategy's own
-  version, like for like, for 7 days. Name it. The switch is made in Senpi.
+  version, like for like, for 7 days. Name it. The user makes the switch: senpi-simulations says
+  how a Hypersim goes live, senpi-portfolio what they can do with the strategy.
 - **Not enough evidence.** A full answer. Say what would be enough.
 
 For a group of Hypersims:
@@ -186,4 +187,5 @@ in two lines.
   call simulated P&L money the user made.
 - A check-in only reads: it never places a trade, moves funds, takes a strategy live, or starts,
   stops or resumes a Hypersim. What the user does next happens on their word: stopping or
-  starting Hypersims with you (senpi-simulations), anything with real money in Senpi.
+  starting Hypersims with you (senpi-simulations), anything with real money the way
+  senpi-portfolio says.

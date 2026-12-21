@@ -127,7 +127,7 @@ Listing options is not advice: never say which to take, and never suggest a trad
 
 When the user asks for your call ("should I stick with this or switch?"), or on a check-in, they
 asked for it: give it the way senpi-check-in says, with the number behind it and what would change
-it. They still decide, and anything with real money happens in the Senpi app.
+it. They still decide, and they act the way the options above say.
 
 ## What this connector can't see
 
