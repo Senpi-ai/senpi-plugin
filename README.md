@@ -2,7 +2,7 @@
 
 Senpi is an AI quant engineer for Hyperliquid. This plugin connects your AI assistant — Claude, ChatGPT, Codex, Cursor, Grok, Grok Bot, Grok Build, Hermes Agent or Muse — to Senpi's research tools: what's moving and why, ranked market signals, smart-money positioning, trader due diligence, the strategy catalog, and your own portfolio and trade history. It also runs simulations on HyperSim, Senpi's simulated Hyperliquid exchange: variations of a strategy that trade with virtual money against Hyperliquid's live order book, on your own Senpi agent, so you can find the ones that work.
 
-Simulations use your Senpi credits. Signed in, it can also act on your real Senpi account: place and close trades, set stops, start, change, take live and close strategies, and move funds between your own Senpi wallets. Every real-money action is quoted first and runs only after your yes in the chat. Deposits and withdrawals stay in your Senpi account at [senpi.ai](https://senpi.ai).
+Simulations use your Senpi credits. Nothing in this plugin trades real money, moves funds or takes a strategy live: those happen in your Senpi account at [senpi.ai](https://senpi.ai).
 
 **Quick start.** In any of these apps, send your AI this prompt, and it follows the setup steps for its own app:
 
@@ -30,10 +30,9 @@ How HyperSim fills orders, charges fees and funding, and takes a winner live: [H
 | **Portfolio & Trade Review** — your own book, your closed trades reviewed whole with your equity path and your stop events; the wallet-history tools read your own wallets when given no address | `get_my_portfolio`, `get_wallet_closed_trades`, `get_wallet_pnl_history`, `get_my_stop_events` |
 | **Account Status** — your plan, remaining credits, points and rank, fee, referral earnings | `get_account_status` |
 | **Simulations** — start variations of a strategy on virtual money, watch them, rank them to find the winners, stop the losers | `create_simulations`, `list_my_simulations`, `get_my_simulation`, `quote_simulations`, `stop_simulations`, `resume_simulation` |
-| **Strategy Author** — write your own strategy package, put it on your Senpi agent, fix what the checks report, prove it runs, then start it as simulations (`create_simulations` with a `package_id`). To take one live, approve the code once in the Senpi app, then take it live here with your yes | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |
-| **Trading** — real money on your own Senpi account: open, edit and close positions, cancel orders, set ratchet stops, start, copy, take live, change and close strategies, and move funds between your own Senpi wallets. Each action is quoted first and needs your yes | `get_my_orders`, `quote`, `trade`, `trade_close`, `ratchet_stop`, `strategy`, `strategy_close`, `wallet_move` |
+| **Strategy Author** — write your own strategy package, put it on your Senpi agent, fix what the checks report, prove it runs, then start it as simulations (`create_simulations` with a `package_id`). To take one live, ask your Senpi agent and approve the code once | `upload_strategy_package`, `validate_strategy_package`, `get_strategy_package`, `list_my_strategy_packages` |
 
-Every tool runs through your connected Senpi account: the connector asks you to sign in to Senpi when you add it. The market, research, catalog and Discover tools read public data; the portfolio, trade-review, account and simulation tools read only your own account. Six tools change your simulations and packages: `create_simulations` and `resume_simulation` start simulations, `stop_simulations` stops them, `share_simulation` makes one public or private, `upload_strategy_package` puts a strategy package on your own Senpi agent, and `validate_strategy_package` test-runs it there. Six act on real money: `trade`, `trade_close`, `ratchet_stop`, `strategy`, `strategy_close` and `wallet_move`, each only with a `quote_id` from `quote` that you said yes to. Every other tool is read-only.
+Every tool runs through your connected Senpi account: the connector asks you to sign in to Senpi when you add it. The market, research, catalog and Discover tools read public data; the portfolio, trade-review, account and simulation tools read only your own account. Five tools change something: `create_simulations` and `resume_simulation` start simulations, `stop_simulations` stops them, `upload_strategy_package` puts a strategy package on your own Senpi agent, and `validate_strategy_package` test-runs it there. Every other tool is read-only.
 
 ## Example prompts
 
@@ -49,11 +48,11 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 
 ## Safeguards
 
-- **Real money only with your yes.** Every real-money action is quoted first: your assistant shows you exactly what will run and asks, and the call goes through only with that quote, within 60 seconds, once. Funds move only between your own Senpi wallets; deposits and withdrawals stay in Senpi. Simulations trade with virtual money.
+- **No real money.** This server exposes no tool that can place, change or close a real trade, take a strategy live, or move funds. Simulations trade with virtual money.
 - **Two limits on simulations: your credits and your agent's box.** A simulation starts only while your credits cover the next hour of everything running. Your agent's box follows what your account pays for: every account gets a starting size, and a plan, bought credits or auto top-up raise it. What doesn't fit doesn't start, and the answer says why. One batch holds up to 20 simulations.
 - **No grace period for simulations.** When your credits run out, your simulations pause, and they start again by themselves when you add credits. On an active plan, live strategies keep trading.
-- **Taking a simulation live** is quoted and needs your yes, like every real-money action. For a strategy you upload, you approve the code in the Senpi app once first; your assistant can't approve it for you.
-- **Every tool says what it does.** Each carries `readOnlyHint`, `destructiveHint` and `openWorldHint`. The writes are marked not read-only, and `stop_simulations`, `trade_close`, `ratchet_stop` and `strategy_close` are marked destructive, so your assistant can ask before it runs them.
+- **This plugin can't take a simulation live, but you can, in Senpi:** open the simulation in Senpi and press Take it live, or ask your Senpi agent. For a strategy you upload, you approve the code in Senpi once first.
+- **Every tool says what it does.** Each carries `readOnlyHint`, `destructiveHint` and `openWorldHint`. The five writes are marked not read-only, and `stop_simulations` is marked destructive, so your assistant can ask before it runs them.
 - Every result carries an `as_of` timestamp and is informational — not financial advice.
 - Portfolio tools return data only for the account that signed in via OAuth.
 - You can revoke any connected app in one click from Senpi → Connectors.
@@ -63,7 +62,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 - **Runs:** nothing on your machine. The plugin has no hooks and no local server, and no skill runs a script. The maintainer scripts live only on the `release` branch and are not part of the plugin you install.
 - **Sends:** tool calls to `https://mcp.senpi.ai/mcp` over HTTPS. Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector; every tool runs through it, and the account tools read only that account. Nothing else leaves your assistant.
 - **Fetches:** market data, trader statistics, strategy catalog entries, the public simulations on Senpi's Discover page, and — when you are signed in — your own portfolio, trade history and simulations.
-- **Changes:** only your own account: your simulations and strategy packages when your assistant calls `create_simulations`, `stop_simulations`, `resume_simulation`, `share_simulation`, `upload_strategy_package` or `validate_strategy_package`; and your real positions, stops, strategies and moves between your own Senpi wallets when it calls `trade`, `trade_close`, `ratchet_stop`, `strategy`, `strategy_close` or `wallet_move` with a quote you said yes to.
+- **Changes:** only your own simulations and strategy packages, and only when your assistant calls `create_simulations`, `stop_simulations`, `resume_simulation`, `upload_strategy_package` or `validate_strategy_package`.
 
 Privacy policy: <https://senpi.ai/privacy> · Terms: <https://senpi.ai/terms> · Support: <https://senpi.ai/resources/support> · X: [@senpi_ai](https://x.com/senpi_ai)
 
@@ -73,7 +72,7 @@ Some results mention Senpi's own paid plans and services, and where to get them:
 
 - **Account status** links to senpi.ai/pricing when you ask about plans.
 - **Simulations** show their cost in Senpi credits. When your credits run short, results say how to add more: a top-up, auto top-up or a plan.
-- **Going live:** when a strategy or simulation is ready for real money, results offer to take it live, quoted and only with your yes.
+- **Going live:** when a strategy or simulation is ready for real money, results say to take it live in your Senpi account.
 - **Why Senpi** answers "why Senpi?" with Senpi's own positioning.
 
 Senpi adds no third-party affiliate links or promotion.

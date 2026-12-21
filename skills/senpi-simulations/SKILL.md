@@ -1,8 +1,9 @@
 ---
 name: senpi-simulations
 description: >-
-  A live ask ("take my simulation live", "put $300 in X") is senpi-trade: a quoted take_live
-  after the user's yes, no simulation offered; uploaded code is approved once in the Senpi app first. Runs, ranks, stops, resumes and explains the user's
+  Not for a live ask ("take my simulation live", "put $300 in X"): call no tool, offer no
+  simulation; say to take it live in Senpi (open it and press Take it live, or ask their Senpi
+  agent), and that uploaded code is approved there once first. Runs, ranks, stops, resumes and explains the user's
   simulations ("is it paper trading?"). Packages and ideas go to senpi-strategy-author first. "Best"
   means highest return unless the user names another measure: list_my_simulations sort "return". Say
   "running", never "live". Never start a batch without a yes to it: quote_simulations with its exact
@@ -147,9 +148,8 @@ what live costs to run: "Cost: $0.00 to run live."
 
 Then ask whether to start exactly this, and end your turn. When you proposed these as a test of a
 new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
-take it live as it is now?" Live is a quoted take_live of a simulation after the user's yes
-(senpi-trade): with no simulation of it yet, start one simulation first, or the user takes it
-live in the Senpi app. A "simulate" answer is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
+take it live as it is now?" Live is in the Senpi app or their Senpi agent chat; a "simulate" answer
+is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
 is the yes; "your call", "you pick" or "sounds good" is not: recommend simulating and ask again. On
 the yes, call `create_simulations` with the same arguments and that `quote_id`.
 
@@ -215,6 +215,16 @@ user's credits"), unless one is already set up or the user said no to it in this
   closed). Funding paid is negative.
 - You can't wait for results. When the user asks for "after an hour", start the batch, say when the
   results start to mean something, and rank when they ask again.
+
+## Trade inside a simulation
+
+- `simulation_trade` opens or changes a position in one of the user's simulations (`simulation`:
+  its id or wallet): `{"action":"open","simulation":"simulation-…","asset":"BTC","side":"long","sizeUsd":100,"leverage":5,"stopLoss":{"percentage":20}}`;
+  edit changes `sizeUsd`, `leverage`, `stopLoss` or `takeProfit`. `simulation_trade_close` closes
+  a position (`sizePct`, all of it when left out) or cancels an order (`orderId`).
+- Virtual money, no quote: the user's own ask is enough. Never trade a simulation on your own
+  initiative or suggest a trade. They act on simulations only; a real strategy wallet is refused.
+- An unclear answer: call again with the same `idempotency_key` it gave, never a new one.
 
 ## Find the winners
 
@@ -282,22 +292,21 @@ user's credits"), unless one is already set up or the user said no to it in this
 
 ## Taking a simulation live
 
-Going live is real money, through senpi-trade. When the user wants to run a simulation with real
-money ("take my best simulation live with $500"), find it ("best" is `list_my_simulations` with
-sort "return"), then quote `strategy` take_live with that simulation and the budget, show the user
-what it does, ask, and end your turn. Call it only after an explicit yes, with the same args and the
-`quote_id`.
+Not from this plugin: it can't move money. Going live is never impossible, though. When the user
+wants to run a simulation with real money ("take my best simulation live with $500"), answer from
+what you already know and call no tool: don't look the simulation up or check what it runs.
 
-If the simulation runs code the user uploaded (written outside Senpi), they first approve that
-exact code in the Senpi app, once; you can't approve it. When this conversation doesn't show which
-kind it is, say so in one line. Never say it can't go live.
+Say they take it live in Senpi: open the simulation and press Take it live, or ask their Senpi
+agent to. If the simulation runs code the user uploaded (written outside Senpi), they first approve
+that exact code there, once. When this conversation doesn't show which kind it is, say both in one line.
+Never say it can't go live.
 
 Say what it costs to run, in these words: "Cost: $0.00 to run live." It uses no credits. On a paid
 plan Senpi charges no trading fee; without one, its trades pay the Senpi fee that
 senpi-account-status reports. Hyperliquid's own exchange fees apply either way.
 
-Deposits and withdrawals happen only in the user's Senpi account. Placing trades, funding a
-strategy and moving money between their Senpi wallets are senpi-trade: quoted, then only on a yes.
+Give no link. Placing trades, funding a strategy and moving money also happen only in the user's
+Senpi account.
 
 ## Presenting the result
 
