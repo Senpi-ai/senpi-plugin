@@ -53,13 +53,13 @@ On a yes:
 > a paused strategy: stops, distance to liquidation, positions that overlap. Give one call for each
 > strategy trading real money: keep, reduce risk, consider a switch, or not enough evidence. For my
 > Hypersims, say which versions are ahead of their control, by how much and after how many days,
-> and what changed since the last check that ran. Call a switch, or a version ready for real money,
-> only when it has run 7 days beside its control, is still ahead and is up overall after fees, on
-> enough closed trades to count. A version that only lost less than its control is not ready.
-> Before that, say there is not enough evidence yet. Name a replacement only if it holds up
-> against comparable runs you opened, not because it tops a leaderboard. Say how much you read,
-> and name anything you could not read. Tell me when my credits are running short. Read only: do
-> not start, stop, trade or change anything.
+> and what changed since the last check that ran. Call a switch only when a version has run 7 days
+> beside its control, is still ahead and is up overall after fees, on enough closed trades to
+> count. A version that only lost less than its control is no reason to switch. Before that, say
+> there is not enough evidence yet. Name a replacement only if it holds up against comparable
+> runs you opened, not because it tops a leaderboard. Say how much you read, and name anything
+> you could not read. Tell me when my credits are running short. Read only: do not start, stop,
+> trade or change anything.
 
 ## Where it runs
 
@@ -157,10 +157,6 @@ For a group of Hypersims:
 - **Stop the versions that trail.** Stopping is final, so list them and why. They stop only on
   the user's word.
 - **Test a new version.** One change, and what it tests. It starts only after a quote and a yes.
-- **Ready for real money.** Only for a version that has stayed ahead of its control for 7 days
-  and is up overall ("What counts as evidence"): one line that the user can run it with real
-  money, the way senpi-simulations says a simulation goes live. No version there yet means no
-  line about real money.
 
 Each strategy's own code opens, sizes and closes its positions. What the user changes is the
 strategy: its budget, a version with other settings, pausing it or closing it.
@@ -177,11 +173,11 @@ strategy: its budget, a version with other settings, pausing it or closing it.
   see your earlier check-ins, say how long it has led, and say so when the lead is new. Before
   the 7 days the call is "not enough evidence".
 - **Ahead is not the same as up.** A version that lost less than its control is ahead and still
-  lost money. Before you call a switch or call a version ready for real money, it also has to be
-  up overall: its own return above zero after fees and funding, on closed trades, and not one
-  Senpi marks as having too few trades to rank. A gain that sits only in a position still open
-  does not count yet. Say a version that is ahead and down as it is: "ahead of its control, still
-  down {x}%". It is not ready, however long it has led.
+  lost money. Before you call a switch, the version also has to be up overall: its own return
+  above zero after fees and funding, on closed trades, and not one Senpi marks as having too few
+  trades to rank. A gain that sits only in a position still open does not count yet. Say a
+  version that is ahead and down as it is: "ahead of its control, still down {x}%". It is no
+  reason to switch, however long it has led.
 - **A stopped run's result is frozen.** It counts, and you say it stopped.
 - **The same strategy means the same settings.** A strategy trading real money and a Hypersim with
   the same name can differ in leverage or a threshold. Compare their settings, or say you have

@@ -159,14 +159,10 @@ nothing is running or starting:
 
 Judge the versions by days running, not by trade count.
 
-The check-in opens three moves, each only on the user's word:
+The check-in opens two moves, each only on the user's word:
 
 - Stop the versions that trail. Stopping is final.
 - Add new versions of the leader: a new quote and a new yes.
-- Once a version has stayed ahead of the control for 7 days and is up overall, after fees and on
-  closed trades (senpi-check-in, "What counts as evidence"), one line offering to run it with real
-  money, the way senpi-simulations says a simulation goes live. A version that only lost less
-  than its control is not there.
 
 ## Presenting the result
 
