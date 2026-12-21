@@ -19,6 +19,8 @@ description: >-
 These tools move real money on the user's own Senpi strategy wallets. Simulations, on virtual
 money, are senpi-simulations; this skill is for the real account only.
 
+If the quote tool isn't listed in this connection, trading isn't available here: send the user to the Senpi app.
+
 ## Read first
 
 - `get_my_portfolio`: the user's wallets, strategies and open positions. Every write names a
@@ -50,6 +52,10 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
 5. After the yes, call the tool with the same args and the `quote_id` within 60 seconds of the
    quote: the 60 seconds are for this first call only. A quote is good for one call of exactly what
    it quoted. Expired, or anything changed: a new quote, shown and asked again.
+6. Some apps show their own confirm box when that call is sent. When the app shows its own confirm
+   box, the user's click there is the yes for that call: don't ask again in the chat. Confirmed:
+   the call goes ahead. Declined or closed: nothing was done; say so, and send it again only if the
+   user asks.
 
 ## The tools
 
