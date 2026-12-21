@@ -27,7 +27,8 @@ If the quote tool isn't listed in this connection, trading isn't available here:
   `strategyWallet` from here: one of the user's Senpi strategy wallets, never a saved wallet.
 - `get_my_orders`: resting orders (limit, take-profit, stop), each with its `orderId` and
   `strategyWallet`. `{"action":"open"}` reads them all; `{"action":"status","strategyWallet":"0x…","orderId":123}`
-  reads one. Read-only.
+  reads one. Read-only. A wallet or venue listed under `unread` could not be read this time: its
+  orders are unknown, not absent.
 
 When the user's ask leaves out the wallet, the size or the stop, ask; never guess a wallet.
 
@@ -85,7 +86,8 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
     unprotected and cancels its stop order; on an agent-run strategy it cancels every stop order on
     that side. Say so before you ask.
   After any stop change, read `get_my_orders` and tell the user the stop that is now resting, or
-  that none is.
+  that none is. If its `unread` names that wallet, or that wallet with the asset's venue (`dex`),
+  say the stop could not be confirmed right now, not that there is none.
 - `strategy` create: `{"action":"create","catalogStrategyId":"hawk","budget":200}`. `budget` is
   USD from the funding wallet.
 - `strategy` copy_trader: `{"action":"copy_trader","traderAddress":"0x…","budget":200}`, with
