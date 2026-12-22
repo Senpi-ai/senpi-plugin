@@ -103,7 +103,8 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
   `CODE_CHANGED`: the code changed since, so quote it again. Refused `CODE_NOT_APPROVED`: do what
   its message says.
 - `strategy` update: `{"action":"update","strategyWallet":"0x…","settings":{"leverage":3}}`. An
-  agent-run strategy takes its own keys; others take `slippage`, `stopLossPercentage`,
+  agent-run strategy takes its own keys, and one that runs code written outside Senpi is changed in
+  the Senpi app; others take `slippage`, `stopLossPercentage`,
   `takeProfitPercentage`. A copy's multiplier is set when it is created and can't be changed here. A new `name` or `description` alone needs no
   quote, but still ask. Prefer update to closing and re-creating: a closed strategy's wallet does
   not come back to the pool.
