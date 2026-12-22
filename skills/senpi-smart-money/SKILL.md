@@ -89,10 +89,11 @@ finish the answer with what you have.
 - An empty `smart_leaning` means no coin clears the 5-member / 0.40 bar right now — say that; it
   is an answer, not an error. With an `asset`, `small_sample: true` means fewer than 5 members
   hold it: report the positions, don't call it a lean.
-- A cohort's read on one asset is thin when fewer than 20 of its wallets hold it, or one wallet
-  holds more than half of its gross: say how many wallets that is and how much the largest holds,
-  report the positions, and don't call that cohort's direction or compare it with the other
-  cohort's. The crowd is a 150-wallet sample, so its read on one coin is often thin.
+- For a cohort's read on one asset, say how many of its wallets hold it and how much of its
+  gross the largest one holds, and report the positions. A few wallets, or one wallet carrying
+  most of the gross, is thin evidence for a direction: how far the read carries, and whether
+  the two cohorts can be compared on it, is your judgment, with the counts beside it. The
+  crowd is a 150-wallet sample, so its read on one asset is often thin.
 - `get_whale_moves` returns `UNAVAILABLE` when the board is down, never an empty list in its
   place.
 - Attribute moves to addresses, not names, unless the result carries a name. These are public

@@ -64,8 +64,8 @@ Then close with the three next steps, as the last block:
 >    what the whales just did.
 > 2. **Watch it:** I'll check Senpi's signals on {asset} every hour or every morning and tell you
 >    only when something changes.
-> 3. **Test it:** build your own strategy on {asset} with me, run ten versions of it side by side
->    with virtual money on HyperSim and keep the best. No money at risk.
+> 3. **Test it:** build your own strategy on {asset} with me, run it side by side with 5 to 12
+>    variants on HyperSim with virtual money and keep the best. No money at risk.
 
 Which next step is offered:
 
@@ -140,9 +140,9 @@ decide. Explain first, because most people have never run a rule-based strategy:
 > HyperSim is Senpi's virtual exchange. It mirrors the real Hyperliquid order book, so your
 > strategy trades real prices with virtual money.
 >
-> The useful part is running ten versions of your own strategy side by side: the one you
-> designed, and nine variants that each change one thing. Then you compare them on the same
-> market, see which lead is real and which is noise, and keep the best.
+> The useful part is running your own strategy side by side with its variants: the one you
+> designed as the control, and 5 to 12 variants that each change one thing. Then you compare
+> them on the same market, see which lead is real and which is noise, and keep the best.
 
 Then ask two things:
 
@@ -165,7 +165,7 @@ nothing is running or starting:
 
 > {n} of your versions are running and {m} are still starting. Want me to check on them twice a
 > day? Every morning and evening I'll read the market, your Hypersims and what others are testing
-> on Discover, then test each version against its control and tell you which gaps are real and
+> on Discover, then compare each version with its control and tell you which gaps are real and
 > which are noise: which are worth more variations, which to keep running and which to retire. I
 > only read.
 

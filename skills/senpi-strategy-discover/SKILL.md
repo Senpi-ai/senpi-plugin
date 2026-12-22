@@ -86,8 +86,9 @@ take up to two of those coins and read `get_asset_market_data` with `asset`, `in
 and `candle_limit` `8`. Read three things and say them plainly: the 24-hour change, whether
 funding is positive (longs pay) or negative (shorts pay), and the 4-hour trend. The trend needs at
 least four closes: compare the last close with the close six candles before it (the seventh from
-the end; the oldest one if fewer) — up when it is more than 1.5% higher, down when more than 1.5%
-lower, otherwise flat. Say what that means for the strategy's style (a trend-follower likes a
+the end; the oldest one if fewer), give the change in percent, and say whether you read it as
+up, down or flat for this asset: the same move is a trend on one asset and noise on another.
+Say what that means for the strategy's style (a trend-follower likes a
 clear trend; a fader likes a stretched one). A card with no assets trades the whole universe: say
 that, and give no single-coin "why now" for it. Read each coin once across the cards: a coin
 already read for an earlier card (BTC or ETH, say) is not read or described again. A coin that cannot be read is left out; never make
@@ -164,7 +165,7 @@ When the user wants to try what they found:
 - Then ask how they want to start, in one question: simulate it first, as Hypersims (Senpi's
   simulations), or go straight to real money? Recommend simulating first, and say why: a Hypersim
   runs the strategy on live Hyperliquid prices with virtual money, so they can run the pick as it
-  is (the control) next to nine variations of its settings, ten versions side by side, keep the best, and only
+  is (the control) next to 5 to 12 variations of its settings, side by side, keep the best, and only
   then put money on that one (senpi-simulations). Their call. A user who already asked for live
   gets the pointer and no question.
 - Encourage the user to code their own strategy from their idea (senpi-strategy-author): a catalog

@@ -5,7 +5,7 @@ description: >-
   simulation; say to take it live in Senpi (open it and press Take it live, or ask their Senpi
   agent), and that uploaded code is approved there once first. Runs, ranks, stops, resumes and explains the user's
   simulations ("is it paper trading?"). Packages and ideas go to senpi-strategy-author first. "Best"
-  means highest return unless the user names another measure: list_my_simulations sort "return". Say
+  is your read of return, Sharpe, drawdown and profit factor: list_my_simulations sort "return". Say
   "running", never "live". Never start a batch without a yes to it: quote_simulations with its exact
   arguments, show every variant and the credits an hour and a day, ask, end your turn. "Simulate",
   "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
@@ -24,10 +24,10 @@ a **variant** is one simulation in it, with its own settings.
 No AI decides a trade once a simulation runs: the strategy's code does, on the same live prices
 for every variant. That makes it a test: a control (the strategy as it is) next to variations that
 each change one setting, started together on the same budget, then ranked. The loop is the same
-every time: run ten versions, compare them, keep the best, then test new variations of the leader
-(senpi-check-in keeps it moving). Unless the user asked for live, encourage simulating several
-variations before real money: it shows which settings earn their place before any money is at
-risk.
+every time: run a control and its variants, compare them, keep the best, then test new variations
+of the leader (senpi-check-in keeps it moving). Unless the user asked for live, encourage
+simulating several variations before real money: it shows which settings earn their place
+before any money is at risk.
 
 One batch holds at most 20 simulations, or 19 variations of a running simulation (it counts as the
 20th); a larger batch is refused. Split a larger ask into batches, each quoted
@@ -90,13 +90,13 @@ top-up price or size.
 
 1. **The strategy.** A catalog id from `browse_strategy_catalog` (for example `hawk`), or one of the
    user's running simulations as `from_simulation_id`: its variations join its group.
-2. **How many.** Exactly the number the user asked for. When they named no number, propose ten
-   versions: a control (the strategy as it is) plus nine variations. Ten side by side is the
-   test: run them, compare them, keep the best. Ten is a default, not a quota. Propose fewer when
-   the strategy has too few settings worth testing to make nine real variations, or more when
-   its design leaves more open than nine can cover, and say why: every version added uses
-   credits and makes the comparison stricter for all of them (senpi-check-in corrects for how
-   many are compared).
+2. **How many.** Exactly the number the user asked for. When they named no number, recommend a
+   control (the strategy as it is) plus 5 to 12 variants. Where in that range is your call, by
+   how much the strategy leaves open: say the number you recommend and why. Many versions side
+   by side is the test: run them, compare them, keep the best. Show what the batch uses in
+   credits an hour and a day, from the quote, and let the user decide how many to run: every
+   version added uses credits and makes the comparison stricter for all of them
+   (senpi-check-in corrects for how many are compared).
    Start only the ones they say yes to. Never add a variant they did not say yes to, a base
    included: when they ask for 3, the batch has 3.
 3. **The variants.** Vary what the user asked about. When they named no setting, pick what tests
@@ -179,9 +179,11 @@ how many started of how many asked, which ones did not start and why, what the s
 an hour, and how long the credits last. End that answer with one offer, once in a conversation,
 only when something is running or starting and not when the user already has one: the check-in
 (senpi-check-in, "Offer it"). "Want me to check on these twice a day? Every morning and evening
-I'll read the market, your Hypersims and what others are testing on Discover, then test each
-version against its control and tell you which gaps are real and which are noise: which are
-worth more variations, which to keep running and which to retire." On a yes, save it the way that
+I'll read the market, your Hypersims and what others are testing on Discover, then compare each
+version with its control and tell you which gaps are real and which are noise: which are
+worth more variations, which to keep running and which to retire." When the user asked for
+results at a time they named ("after an hour", "tomorrow morning"), offer that one check in
+its place ("Watch them"), never both. On a yes, save it the way that
 skill
 says: it only reads, and it never starts, stops or changes anything. The check-in reads the user's
 credits on every run, so offer the
@@ -249,21 +251,26 @@ said no to it in this conversation.
 
 ## Find the winners
 
-- "Best", "winning" and "the winners" mean the highest return, unless the user names another
-  measure, such as Sharpe, drawdown or win rate: then sort by that one. Always pass the sort: with
-  none, the connector ranks by Sharpe.
+- "Best", "winning" and "the winners" are your read, not one column. List the versions sorted by
+  return, so the order is the same every time, and show each one's return, Sharpe, max drawdown,
+  profit factor and trades. Then say which you judge best and why: the highest return is not
+  always the best strategy. When the user names a measure, such as Sharpe, drawdown or win
+  rate, sort by that one and rank by it. Always pass the sort: with none, the connector ranks
+  by Sharpe.
 - Across strategies: `list_my_simulations {group_by: strategy, sort: return}` returns one row per
   group with its best variant by return and how many variants matched.
 - Inside one group: `list_my_simulations {group_id, sort: return}`. Other sorts: `sharpe`,
   `max_drawdown` (smallest first), `win_rate`, `profit_factor`, `trades`, `credits_per_day`.
-- Say what the winner changes from the group's base (`settings_diff`), with its return, Sharpe,
-  drawdown and trade count. Simulations with too few trades to rank come last; `min_trades` leaves
-  them out. A variant with a handful of trades has not shown anything yet: say so instead of
-  naming it a winner.
+- Say what your pick changes from the group's base (`settings_diff`), with its return, Sharpe,
+  max drawdown, profit factor and trade count. Simulations Senpi marks as having too few trades
+  to rank come last; `min_trades` leaves them out. Say how many trades each rests on: what a
+  handful of trades can show is your judgment, and the user should hear the count.
 - A ranking is a record of simulated results, not advice and not a promise of live returns.
-- A ranking says who is ahead, not whether the lead is real. When the user asks which version is
-  really better, test it the way senpi-check-in says ("How to judge"): against its control on the
-  same trades, with a confidence interval and a significance level.
+- A list says who is ahead, not whether the lead is real: say that a pick made from the list is
+  ahead on the figures and has not been tested against its control. When the user asks which
+  version is really better, test it the way senpi-check-in says ("How to judge"): against its
+  control, on everything each did while both ran, paired by day, with a confidence interval
+  and a significance level computed in code.
 - When the user asks whether a result is just timing or noise, offer a rerun beside identical
   copies of the control, in one new batch quoted like any other:
   - `from_simulation_id` is the original control's simulation id: the run started as the
@@ -296,8 +303,9 @@ said no to it in this conversation.
   `settings_diff` is empty. The copies run the same code and settings, so their spread is
   run-to-run noise from entry timing and fills, an estimate from a few runs. Rank them only once
   the rerun and at least two copies of this batch are running (a row that failed or stopped
-  leaves the batch short), and only from this batch. Then the rerun counts as better only when
-  its return is outside that spread.
+  leaves the batch short), and only from this batch. Then say where the rerun's return sits
+  against that spread, inside it or outside and by how much: what that shows is your read, and
+  with two or three copies the spread is a rough measure.
 
 <!-- shared:copy-spread -->
 **Ranking them:** `list_my_simulations {group_id}`'s `copy_spread` counts the running control and tagged copies of one batch (stopped runs are left out: their return froze), read from every simulation in the group whatever the call filters on. Quote its note beside the ranking, including what it left out, and compare with it only the variations in its `same_window_labels`: one inside the spread is no winner. Use it for a rerun only when its `batch_id` is the batch that rerun started in: another batch traded another market. With `copy_spread_unavailable` instead, say the spread could not be read and rank without it. A list without `group_id` carries no spread: read the group for it.
