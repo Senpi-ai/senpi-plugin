@@ -4,8 +4,8 @@ description: >-
   Write the user's own Senpi strategy as a package, upload it to their Senpi agent and run it as
   simulations: "write me a strategy that fades funding spikes", "help me create a strategy", "fix
   my strategy, it failed", an X take or an idea to trade. Build it with the user, a catalog
-  template only when they ask. Then propose it as written plus three to ten variations, one
-  change each, as simulations (senpi-simulations quotes them), with each one's credits an
+  template only when they ask. Then propose it as written plus 5 to 12 variants, one change
+  each, as simulations (senpi-simulations quotes them), with each one's credits an
   hour, the total, the budget and how often it trades, and ask once: start them? If they never
   asked to simulate: simulate first, or live? Only "simulate", "yes", "go" or a tapped choice starts them; "sounds
   good", "your call", "you pick" and "ok" are not: recommend simulating and ask again. After a no,
@@ -242,8 +242,9 @@ trust. Going live still needs their approval in Senpi.
    The same stop rule applies.
 5. **Simulate** with `create_simulations {package_id, variants, budget_usd, idempotency_key,
    quote_id}`, only after senpi-simulations' quote, show, ask and the user's yes to that exact
-   batch. Unless they named a count, propose the package as written (the control) plus three to
-   ten variations, depending on how much the design left open, each one change to it (scoring, a
+   batch. Unless they named a count, recommend the package as written (the control) plus 5 to
+   12 variants (senpi-simulations, "How many"), how many depending on how much the design left
+   open, each one change to it (scoring, a
    scanner threshold, entry or exit management, adds to a held position), said in plain words
    with what it tests. A
    variation has to change what the strategy does: a setting that is switched off, such as
@@ -254,7 +255,8 @@ trust. Going live still needs their approval in Senpi.
    user chooses. Put the
    quote's rate on every line and the
    total under them, e.g. "2. Deeper dips only: buys an 8% dip instead of 5% · $1,000 · 10 credits an
-   hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade and, the first time,
+   hour" … "All 8: 80 credits an hour (1,920 a day)", plus how often it should trade and, the
+   first time,
    that they can read the code before it starts (Showing the code). Under the total, on its own
    line, say what live costs to run: "Cost: $0.00 to run live." Close with one question. A user
    who asked for simulations (a test, variations, a Hypersim) has chosen them: ask only "Start

@@ -2,7 +2,8 @@
 name: senpi-portfolio
 description: >-
   Show the signed-in user their own Senpi account with the Senpi connector. Use for "my portfolio",
-  "my balance", "my positions", "my strategies", "how am I doing?" — and for their stops: "did any
+  "my balance", "my positions", "my strategies", "how are my strategies doing?", "how am I
+  doing?" — and for their stops: "did any
   of my stops trigger?", "my ratchet-stop events", "did my stop fire?". Calls get_my_portfolio,
   get_wallet_positions (what a saved wallet or a strategy holds, and its stops),
   get_my_stop_events and get_strategy_package (a strategy's code: "show me my strategy's code").
@@ -21,6 +22,16 @@ $0 (closed strategies, mostly) are counted in `empty_wallets`, not listed: give 
 list the wallets ("plus 51 empty strategy wallets"), never call them missing. The list comes a page
 at a time: while `next_offset` is set, call again with `offset` set to it, and read every page
 before you present the list as complete.
+
+A user who runs only Hypersims has strategies too. When the account has no strategy trading real
+money and the user asks how their strategies are doing, say so in one line and answer from their
+Hypersims the way senpi-check-in says: each version against its control, and what you recommend.
+A paused strategy can still hold a position, and it is not in the list of active strategies:
+before you call the account Hypersims only, read every strategy wallet's positions
+(`get_wallet_positions` with no address) and keep any open position's risk in the answer. When
+that read answers that the account has no strategy wallets to read, nothing is open: that is
+an answer, not a failed read. Any other book that couldn't be read is not a flat book: say it
+couldn't be read.
 
 ## Presenting the result
 
@@ -125,9 +136,10 @@ app, without choosing for them: for a copy-trade, lowering the multiplier, setti
 copying someone else or stopping; for any other strategy, pausing it, closing it, or adding to it.
 Listing options is not advice: never say which to take, and never suggest a trade.
 
-When the user asks for your call ("should I stick with this or switch?"), or on a check-in, they
-asked for it: give it the way senpi-check-in says, with the number behind it and what would change
-it. They still decide, and they act the way the options above say.
+When the user asks which to take ("should I stick with this or switch?"), still don't choose. Say
+what the decision rests on: the strategy's record, its risks, and how their own Hypersims of it
+are doing against their control (senpi-check-in, "How to judge"). They decide, and
+they act the way the options above say.
 
 ## What this connector can't see
 
