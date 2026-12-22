@@ -126,6 +126,11 @@
   },
   {
     "path": "skills/senpi-strategy-author/SKILL.md",
+    "old": "Going live still needs their approval in Senpi.",
+    "new": "Going live needs their yes to that exact version."
+  },
+  {
+    "path": "skills/senpi-strategy-author/SKILL.md",
     "old": "Nothing goes live from this conversation: this plugin can't move money. Going live is never\nimpossible. The user takes an uploaded strategy live in Senpi, on the website or the app, by asking\ntheir Senpi agent to take the simulation live. Because the code was written outside Senpi, they\nfirst approve that exact code there, once; no real money moves before they do. A strategy from Senpi's\ncatalog needs no code approval.\n\nWhen the user asks whether it can go live, or asks you to take it live, say exactly that: take it\nlive in Senpi and approve the code there. Never say it can't go live. Give no link and call no tool.",
     "new": "Going live is real money. It runs as a simulation first; then it is a quoted `strategy`\ntake_live of that simulation through senpi-trade. Because the code was written outside Senpi, the\nquote warns that the user's yes approves this exact version of it: show them the warning in full,\nand never approve it for them. If you change the code or its settings afterwards, the new version\nneeds its own simulation and its own yes; the live one keeps running the approved version.\nA strategy from Senpi's catalog needs no code approval: that is a quoted strategy create or\ntake_live through senpi-trade, after the user's explicit yes.\n\nWhen the user asks whether it can go live, say yes, and that. When they ask you to take it live,\nquote it. Never say it can't go live."
   },
