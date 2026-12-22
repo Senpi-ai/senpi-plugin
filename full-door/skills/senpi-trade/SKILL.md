@@ -63,9 +63,10 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
 
 ## The tools
 
-- `trade` open: `{"action":"open","strategyWallet":"0x…","asset":"BTC","side":"long","sizeUsd":100,"leverage":5,"stopLoss":{"percentage":20}}`.
-  `sizeUsd` is the margin in USD. An open must include `stopLoss` (`{"price":…}` or
-  `{"percentage":…}` of the margin): the server refuses an open without one. When the user gave no
+- `trade` open: `{"action":"open","strategyWallet":"0x…","asset":"BTC","side":"long","sizeUsd":100,"leverage":5,"stopLoss":{"price":60000}}`.
+  `sizeUsd` is the margin in USD. An open must include `stopLoss`: the server refuses an open
+  without one. When the user means a price move ("3% below"), work out the price and send
+  `{"price":…}`; `{"percentage":…}` is of the margin, so 3% below at 5x is 15. When the user gave no
   stop, ask for one before you quote; never pick it for them. `takeProfit` is optional. A
   builder-dex asset is written `xyz:NVDA`.
 - `trade` edit: `{"action":"edit","strategyWallet":"0x…","asset":"BTC","leverage":3}`; `sizeUsd`
