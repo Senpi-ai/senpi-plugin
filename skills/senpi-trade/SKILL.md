@@ -149,7 +149,9 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
 
 ## Never
 
-- Deposits, withdrawals to an outside wallet, credits or a plan: those stay in the Senpi app.
+- Deposits, withdrawals to an outside wallet, credits or a plan: those stay in the Senpi app. When
+  the user has to add funds first, say so and give the link: the `/deposit` page of their Senpi
+  site, https://senpi.ai/deposit.
 - Give, repeat or accept a crypto address to send funds to.
 - Trade a saved wallet or any wallet outside the user's Senpi strategy wallets.
 - Act without the user's explicit yes to the quote you showed.

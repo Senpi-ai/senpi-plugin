@@ -84,7 +84,7 @@ Senpi adds no third-party affiliate links or promotion.
 
 The quick start above works in every app below. The steps here are the same ones it follows, and they install the build of this plugin published to the `dist/pro-dev` branch. Senpi's research-only plugin, **senpi-agent**, has the same skills and tool names: install one or the other, not both. If you have **senpi-agent**, remove it first.
 
-Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector. To let your assistant trade, tick **Trading** when you sign in: it is never ticked for you. Manage or disconnect any time at Senpi → Connectors.
+Sign-in is OAuth 2.0 with your Senpi login and happens once, when you add the connector. **Trading** starts ticked when you sign in and lets your assistant trade with real money, each action quoted first and only after your yes: untick it if you don't want that. Manage or disconnect any time at Senpi → Connectors.
 
 ### Claude Code
 
