@@ -74,6 +74,13 @@ of days, trades or points. Each question has its own test and its own traps.
 
 A lead in a test is a reason to keep testing. Moving real money takes more:
 
+- **It made money itself.** Ahead is not the same as up. A version that lost less than its
+  control is ahead and still lost money: a smaller loss, not an edge. Its own return has to be
+  above zero after fees and funding, on closed trades. A gain that sits only in a position still
+  open does not count yet. Give its own return with a confidence interval too, and say so when
+  the test can't yet tell it from zero: that is thin ground for real money. A version that is
+  ahead and down is "ahead of its control, still down {x}%": it can be worth testing further,
+  and it is never a switch and never ready for real money, however long it has led.
 - **The lead holds up**, after correcting for how many versions were compared and for looking
   often (senpi-check-in, "How to judge").
 - **It kept holding after you found it.** The leader was picked because it led, so its lead is
@@ -89,6 +96,12 @@ A lead in a test is a reason to keep testing. Moving real money takes more:
 
 Say which of these hold, which don't and which can't be judged yet, with the figures.
 
+**Computed, or no switch.** Every point above rests on statistics run in code on this run
+(senpi-check-in, "How to judge"). Where you couldn't run them, the figures are rough: say so, and
+the call is to stick with it or to reduce its risk. Never a switch, and never that a version is
+ready for real money, on figures judged by eye. Say what a computed test needs: a run where you
+can run code.
+
 ## The call
 
 One call for each strategy trading real money, in a line, then the evidence:
@@ -99,15 +112,17 @@ One call for each strategy trading real money, in a line, then the evidence:
   to liquidation, two strategies in the same bet, a drawdown outside what the tests show, or a
   real record that no longer tracks its twin. Say what the evidence shows and what the user can
   do about it. Which step, and at what level, is theirs to name.
-- **Switch.** A named version has earned its place on every point of question 3. Say which
-  version, what it changes, the evidence, what changing costs and what would prove you wrong.
+- **Switch.** A named version has earned its place on every point of question 3, computed on
+  this run: it is up itself, and ahead. Say which version, what it changes, the evidence, what
+  changing costs and what would prove you wrong.
 
 Always say what would change the call.
 
 A user who runs Hypersims and nothing with real money gets no call of this kind. When one of
-their versions has earned its place, say so once: it is ready for a first run with real money,
-with what the test can't show (question 1 is open until a real trade exists). Raise it again
-only when the evidence changed. How much to start with is theirs to say.
+their versions has earned its place (question 3, computed on this run: up itself, and ahead),
+say so once: it is ready for a first run with real money, with what the test can't show
+(question 1 is open until a real trade exists). Raise it again only when the evidence changed.
+How much to start with is theirs to say.
 
 ## Acting on a call
 
