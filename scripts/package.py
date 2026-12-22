@@ -53,13 +53,17 @@ def write(z, name, data):
 # not in mcp.json: the Agent Plugins schema allows only type, url and headers on a
 # remote server, and Hermes drops a server that carries anything else.
 #
-# OpenAI's upload refuses an oauth server without authorizationUrl and tokenUrl, also
-# when the server publishes them in its OAuth metadata. They are the auth service's
-# endpoints for the connector the archive points at.
+# OpenAI's upload refuses an oauth server without authorizationUrl and tokenUrl, and once
+# they are declared it stops reading the rest from the server's OAuth metadata: "staging
+# won't carry over settings you omit". So the whole configuration is declared here. Without
+# authorizationResponseIssParameterSupported ChatGPT signs in as a per-connector client
+# (chatgpt.com/oauth/<id>/client.json) that the auth service does not list, and the
+# sign-in fails with "client is invalid".
 AUTH_SERVICES = {
     "https://mcp.senpi.ai/": "https://senpi-auth-service.prod.senpi.ai",
     "https://senpi-agent-bridge.dev.senpi.ai/": "https://senpi-auth-service.dev.senpi.ai",
 }
+CONNECTOR_SCOPES = ["agent:read", "simulations:code", "simulations:write"]
 
 
 def openai_server_extensions(url):
@@ -69,6 +73,17 @@ def openai_server_extensions(url):
                 "type": "oauth",
                 "authorizationUrl": auth + "/oauth/authorize",
                 "tokenUrl": auth + "/oauth/token",
+                "revocationUrl": auth + "/oauth/revoke",
+                "authorizationServerBase": auth,
+                "authorizationResponseIssParameterSupported": True,
+                "resource": url,
+                "defaultScopes": ["agent:read"],
+                "baseScopes": [],
+                "scopesSupported": CONNECTOR_SCOPES,
+                "tokenEndpointAuthMethodsSupported": ["none"],
+                "oidcEnabled": True,
+                "oidcScopesSupported": ["agent:chat", "agent:read", "offline_access"],
+                "oidcConfigurationUrl": auth + "/.well-known/openid-configuration",
                 "client": {"mode": "cimd"},
             }}}
     sys.exit(f"no auth service known for {url}: add it to AUTH_SERVICES")
