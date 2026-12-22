@@ -82,6 +82,8 @@ def openai_server_extensions(url):
                 "scopesSupported": CONNECTOR_SCOPES,
                 "tokenEndpointAuthMethodsSupported": ["none"],
                 "oidcEnabled": True,
+                "oidcScopesSupported": ["agent:chat", "agent:read", "offline_access"],
+                "oidcConfigurationUrl": auth + "/.well-known/openid-configuration",
                 "client": {"mode": "cimd"},
             }}}
     sys.exit(f"no auth service known for {url}: add it to AUTH_SERVICES")
