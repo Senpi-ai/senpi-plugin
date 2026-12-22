@@ -12,9 +12,9 @@ looks for .codex-plugin/plugin.json there and refuses one inside a folder):
   skills/ assets/ README.md LICENSE
 
 .mcp.json keeps Claude's transport spelling ("http", which OpenAI's plugin docs
-use too) and adds OpenAI's sign-in hint, OPENAI_SERVER_EXTENSIONS below
+use too) and adds OpenAI's sign-in hint, openai_server_extensions below
 (extensions["com.openai"].auth: CIMD, since the auth service has registration
-off). Claude ignores the hint. The repo's own .mcp.json is not changed: Cursor
+off, with the auth service's authorize and token addresses). Claude ignores the hint. The repo's own .mcp.json is not changed: Cursor
 and Grok Build read it as it is. This is the archive to upload to OpenAI's
 portal and to ChatGPT desktop.
 
@@ -52,7 +52,41 @@ def write(z, name, data):
 # OpenAI's sign-in hint, added to every server in the codex archive. It lives here and
 # not in mcp.json: the Agent Plugins schema allows only type, url and headers on a
 # remote server, and Hermes drops a server that carries anything else.
-OPENAI_SERVER_EXTENSIONS = {"com.openai": {"auth": {"type": "oauth", "client": {"mode": "cimd"}}}}
+#
+# OpenAI's upload refuses an oauth server without authorizationUrl and tokenUrl, and once
+# they are declared it stops reading the rest from the server's OAuth metadata: "staging
+# won't carry over settings you omit". So the whole configuration is declared here. Without
+# authorizationResponseIssParameterSupported ChatGPT signs in as a per-connector client
+# (chatgpt.com/oauth/<id>/client.json) that the auth service does not list, and the
+# sign-in fails with "client is invalid".
+AUTH_SERVICES = {
+    "https://mcp.senpi.ai/": "https://senpi-auth-service.prod.senpi.ai",
+    "https://senpi-agent-bridge.dev.senpi.ai/": "https://senpi-auth-service.dev.senpi.ai",
+}
+CONNECTOR_SCOPES = ["agent:read", "simulations:code", "simulations:write"]
+
+
+def openai_server_extensions(url):
+    for connector, auth in AUTH_SERVICES.items():
+        if url.startswith(connector):
+            return {"com.openai": {"auth": {
+                "type": "oauth",
+                "authorizationUrl": auth + "/oauth/authorize",
+                "tokenUrl": auth + "/oauth/token",
+                "revocationUrl": auth + "/oauth/revoke",
+                "authorizationServerBase": auth,
+                "authorizationResponseIssParameterSupported": True,
+                "resource": url,
+                "defaultScopes": ["agent:read"],
+                "baseScopes": [],
+                "scopesSupported": CONNECTOR_SCOPES,
+                "tokenEndpointAuthMethodsSupported": ["none"],
+                "oidcEnabled": True,
+                "oidcScopesSupported": ["agent:chat", "agent:read", "offline_access"],
+                "oidcConfigurationUrl": auth + "/.well-known/openid-configuration",
+                "client": {"mode": "cimd"},
+            }}}
+    sys.exit(f"no auth service known for {url}: add it to AUTH_SERVICES")
 
 
 def codex_members(mcp_url):
@@ -61,9 +95,9 @@ def codex_members(mcp_url):
     servers = {}
     for name, s in json.loads((ROOT / ".mcp.json").read_text())["mcpServers"].items():
         s = dict(s)
-        s["extensions"] = OPENAI_SERVER_EXTENSIONS
         if mcp_url:
             s["url"] = mcp_url
+        s["extensions"] = openai_server_extensions(s["url"])
         servers[name] = s
     members = {
         ".claude-plugin/plugin.json": (ROOT / ".claude-plugin/plugin.json").read_bytes(),
