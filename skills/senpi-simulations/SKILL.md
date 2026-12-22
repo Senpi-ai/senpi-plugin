@@ -172,11 +172,11 @@ the user: relay it as is, with its numbers, and don't round, soften or drop any 
 how many started of how many asked, which ones did not start and why, what the simulations now use
 an hour, and how long the credits last. End that answer with one offer, once in a conversation,
 only when something is running or starting and not when the user already has one: the check-in
-(senpi-check-in, "Offer it"). "Want me to check on
-these twice a day? Every morning and evening I'll read the market, your Hypersims, what others are
-testing on Discover and any strategy you run with real money, then make a call: stick with what's
-running, or switch." On a yes, save it the way that skill says: it only reads, and it never starts,
-stops or changes anything. The check-in reads the user's credits on every run, so offer the
+(senpi-check-in, "Offer it"). "Want me to check on these twice a day? Every morning and evening
+I'll read the market, your Hypersims and what others are testing on Discover, then make a call on
+your Hypersims: stick with the versions running, or switch." On a yes, save it the way that skill
+says: it only reads, and it never starts, stops or changes anything. The check-in reads the user's
+credits on every run, so offer the
 recurring credits check (senpi-account-status, "Keep watch on the user's credits") only when the
 user said no to the check-in, never in the same message, unless one is already set up or the user
 said no to it in this conversation.

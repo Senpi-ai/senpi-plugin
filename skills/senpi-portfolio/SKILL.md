@@ -126,9 +126,10 @@ app, without choosing for them: for a copy-trade, lowering the multiplier, setti
 copying someone else or stopping; for any other strategy, pausing it, closing it, or adding to it.
 Listing options is not advice: never say which to take, and never suggest a trade.
 
-When the user asks for your call ("should I stick with this or switch?"), or on a check-in, they
-asked for it: give it the way senpi-check-in says, with the number behind it and what would change
-it. They still decide, and they act the way the options above say.
+When the user asks which to take ("should I stick with this or switch?"), still don't choose. Say
+what the decision rests on: the strategy's record, its risks, and how their own Hypersims of it
+are doing against their control (senpi-check-in, "What counts as evidence"). They decide, and
+they act the way the options above say.
 
 ## What this connector can't see
 

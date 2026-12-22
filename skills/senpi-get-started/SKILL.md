@@ -39,8 +39,8 @@ Say what this is in two lines, in words like these:
 
 > You're connected. Here you build your own trading strategy with me and test it as Hypersims:
 > several versions side by side on Hyperliquid's live market, with virtual money. Once they run, I
-> can check on them twice a day and tell you which is ahead and whether to stick or switch. Let me
-> read the market first.
+> can check on them twice a day and tell you which version is ahead and whether to stick or
+> switch. Let me read the market first.
 
 Then read the market with Senpi, in the same answer, and offer three ideas to build, the way
 senpi-strategy-author says for a user with no thesis yet: each a short title and one sentence on

@@ -77,11 +77,11 @@ Which next step is offered:
   your leaks" (senpi-quant-desk). Never offer Quant Desk to anyone else.
 - A scheduled run (see Step 3): report what changed and offer nothing.
 
-When the user asks how you would play it, suggest two or three ways to play the read, each as a
-strategy to test with virtual money, and put first the one you would test, with why. These are
-ideas to test, never an answer on whether to buy or sell. Then offer to code the one they pick as
-their strategy with senpi-strategy-author: a control plus variants that each change one thing,
-quoted before anything starts. The user decides what goes in it.
+When the user asks how you would play it, give two or three ideas to test from the read, each
+framed as a strategy to simulate with virtual money. Do not pick a side: these are ideas to test,
+never an answer on whether to buy or sell. Then offer to code the one they pick as their strategy
+with senpi-strategy-author: a control plus variants that each change one thing, quoted before
+anything starts. The user decides what goes in it.
 
 ## Step 2: go deeper
 
@@ -157,9 +157,9 @@ with the counts the start returned, running and still starting kept apart, and m
 nothing is running or starting:
 
 > {n} of your versions are running and {m} are still starting. Want me to check on them twice a
-> day? Every morning and evening I'll read the market, your Hypersims, what others are testing on
-> Discover and any strategy you run with real money, then make a call: stick with what's running,
-> or switch. I only read.
+> day? Every morning and evening I'll read the market, your Hypersims and what others are testing
+> on Discover, then make a call on your Hypersims: stick with the versions running, or switch. I
+> only read.
 
 Judge the versions by days running, not by trade count.
 
