@@ -144,6 +144,9 @@ class Editions(unittest.TestCase):
         edition = json.loads((HERE.parent / "full-door" / "edition.json").read_text())
         dev = (self.stages["pro", "dev"] / "README.md").read_text()
         self.assertNotIn("mcp.senpi.ai", dev)
+        # The auth service starts the Trading box ticked on Pro.
+        self.assertIn("**Trading** starts ticked", dev)
+        self.assertNotIn("never ticked", dev)
         self.assertNotIn("#dist/pro\"", dev)
         self.assertIn('"Senpi-ai/senpi-plugin#dist/pro-dev"', dev)
         self.assertIn(edition["servers"]["dev"], dev)

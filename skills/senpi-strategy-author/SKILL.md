@@ -20,8 +20,9 @@ description: >-
 
 Check the connection first: call `get_account_status`. If the Senpi tools are missing or the call
 asks for a sign-in, say so in one line, help the user connect, and wait. Don't write the strategy
-until the call works: without Senpi it can't be checked or simulated. This one check comes before
-the plan below; skip it when a Senpi tool has already answered in this conversation.
+until Senpi is connected: without it the strategy can't be checked or simulated. On any other error,
+try once more, say so in one line and go on. This one check comes before the plan below; skip it when
+a Senpi tool has already answered in this conversation.
 
 Building a strategy takes minutes, and the user sees nothing while you read, write and wait. Text
 you send is the only sign of progress.
