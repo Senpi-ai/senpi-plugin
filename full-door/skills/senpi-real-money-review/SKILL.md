@@ -102,6 +102,11 @@ Then make the call. None of these decides it alone, and no fixed bar does: you d
 code on this run (senpi-check-in, "How to judge"). A call says which of its figures were
 computed and which are rough, and one that rests on rough figures says so in its first line.
 
+**Still down goes in the first line.** A call to switch to a version that is still down after fees,
+or that one is ready for a first run with real money, says so in its first line ("still down {x}%
+after fees"), the way a call on rough figures does. A user who skims may read no further, so it
+never sits lower down in the evidence.
+
 ## The call
 
 One call for each strategy trading real money, in a line, then the evidence:
