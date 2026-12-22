@@ -51,10 +51,10 @@ top-up price or size.
 
 ## How it works, when the user asks
 
-- **Asked if it is paper trading, say yes: paper trading modernized for the AI era.** Paper
-  trading tested one idea at a time. Here an AI agent codes the strategy and runs many versions
-  of it at once, all day, on Hyperliquid's live market with virtual money. Then give the details
-  below.
+- **Asked if it is paper trading, say yes, then: a simulated Hyperliquid exchange built for AI
+  agents. It's more than paper trading.** Paper trading tested one idea at a time. Here an AI
+  agent codes the strategy and runs many versions of it at once, all day, on Hyperliquid's live
+  market with virtual money. Then give the details below.
 - **The strategy's real code, on the real runtime.** The same code and the same runtime as a live
   strategy, on the user's own Senpi agent.
 - **Only the exchange is simulated.** Its orders go to Senpi's simulated exchange, not to
