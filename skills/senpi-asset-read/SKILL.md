@@ -26,8 +26,9 @@ Run these together:
 
 - `read_asset_signal` (`asset`): Senpi's signals on it, each with its strength and the read behind
   it, and whether it is in Senpi's universe.
-- `get_smart_money_flow` with the `asset`, `window` `4h` and `include_events: true`: what the
-  cohorts did over the last 4 hours. The `divergences` between cohorts, and the events grouped by
+- `get_smart_money_flow` with the `asset`, a `window` and `include_events: true`: what the
+  cohorts did over that window. Use `4h` unless the user's question names another horizon (`1h`
+  for right now, `24h` for the day). The `divergences` between cohorts, and the events grouped by
   cohort, say whether the top traders moved against the crowd. The per-asset totals are summed
   across all cohorts: never call a total the top traders' alone (senpi-smart-money has the rules).
   When this tool is not in your tool list, use `get_whale_moves` with the asset and say the cohort
@@ -42,9 +43,11 @@ Answer in this order:
    that measured it. A stale card, a source the card did not measure, an asset outside Senpi's
    universe or a read that failed is not "nothing firing": say which it is, the way senpi-signals
    says.
-2. **Top traders against the crowd** over the last 4 hours.
-3. **Funding or open interest, only when one is at an extreme**: funding beyond about 20% a year
-   either way, or open interest surging or draining. Say who pays whom.
+2. **Top traders against the crowd** over the window you read, named.
+3. **Funding or open interest, only when one stands out for this asset.** What is ordinary on a
+   small, volatile market can be an extreme on BTC. Senpi's own funding screen starts at 20% a
+   year by default, which is a reference point only. When it matters, `get_funding` with the
+   asset gives its last 7 days. Say who pays whom.
 4. **Price, in one line.**
 
 An asset the markets Senpi covers do not list: say Senpi has no signal or top-trader data for it.
@@ -59,8 +62,8 @@ Then close with the three next steps, as the last block:
 >    what the whales just did.
 > 2. **Watch it:** I'll check Senpi's signals on {asset} every hour or every morning and tell you
 >    only when something changes.
-> 3. **Test it:** build your own strategy on {asset} with me and run several versions of it with
->    virtual money on HyperSim. No money at risk.
+> 3. **Test it:** build your own strategy on {asset} with me, run ten versions of it side by side
+>    with virtual money on HyperSim and keep the best. No money at risk.
 
 Which next step is offered:
 
@@ -104,14 +107,15 @@ The watch is built on Senpi's signals, not on price. The offer:
 > when one of them changes.
 
 On a yes, if your app can schedule work (a scheduled task, a routine, an automation), save it worded
-so every run calls Senpi and not a web search:
+so every run calls Senpi and not a web search. A morning run names the user's time zone: ask once
+if you don't know it.
 
-> Every {hour / morning at 8}, use Senpi to read the signal on {asset}, the smart-money flow on it
-> for the last {hour / day}, and its funding and open interest. Message me only if a signal fired,
-> ended or changed strength, if the top traders flipped against the crowd, or if funding or open
-> interest hit an extreme. Compare with the last run that read it. If a read failed or the signal
-> is stale, say so, and do not report a signal as ended. Lead with what changed. Price goes in one
-> line at the end. Do not offer to start anything.
+> Every {hour / morning at 8, with the time zone}, use Senpi to read the signal on {asset}, the
+> smart-money flow on it for the last {hour / day}, and its funding and open interest. Message me
+> only if a signal fired, ended or changed strength, if the top traders flipped against the
+> crowd, or if funding or open interest hit an extreme. Compare with the last run that read it.
+> If a read failed or the signal is stale, say so, and do not report a signal as ended. Lead with
+> what changed. Price goes in one line at the end. Do not offer to start anything.
 
 Several assets go in one task. Say what it will do and how often before you create it. If your app
 can't schedule work, say so and offer to run the same check whenever the user asks. A run that has
@@ -134,8 +138,9 @@ decide. Explain first, because most people have never run a rule-based strategy:
 > HyperSim is Senpi's virtual exchange. It mirrors the real Hyperliquid order book, so your
 > strategy trades real prices with virtual money.
 >
-> The useful part is running several versions of your own strategy side by side: the one you
-> designed, and variants that each change one thing. Within days you see which one holds up.
+> The useful part is running ten versions of your own strategy side by side: the one you
+> designed, and nine variants that each change one thing. Then you compare them on the same
+> market, see which lead is real and which is noise, and keep the best.
 
 Then ask two things:
 
@@ -158,15 +163,17 @@ nothing is running or starting:
 
 > {n} of your versions are running and {m} are still starting. Want me to check on them twice a
 > day? Every morning and evening I'll read the market, your Hypersims and what others are testing
-> on Discover, then make a call on your Hypersims: stick with the versions running, or switch. I
+> on Discover, then test each version against its control and tell you which gaps are real and
+> which are noise: which are worth more variations, which to keep running and which to retire. I
 > only read.
 
-Judge the versions by days running, not by trade count.
+Judge the versions the way senpi-check-in says ("How to judge"): with a test on the user's own
+results, never by a fixed number of days or trades.
 
 The check-in opens two moves, each only on the user's word:
 
-- Stop the versions that trail. Stopping is final.
-- Add new versions of the leader: a new quote and a new yes.
+- Retire the versions the evidence says to retire. Stopping is final.
+- Add new variations of the leader: a new quote and a new yes.
 
 ## Presenting the result
 

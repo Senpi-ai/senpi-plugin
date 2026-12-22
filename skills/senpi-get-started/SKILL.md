@@ -38,9 +38,10 @@ offering a first strategy as if nothing runs.
 Say what this is in two lines, in words like these:
 
 > You're connected. Here you build your own trading strategy with me and test it as Hypersims:
-> several versions side by side on Hyperliquid's live market, with virtual money. Once they run, I
-> can check on them twice a day and tell you which version is ahead and whether to stick or
-> switch. Let me read the market first.
+> ten versions side by side on Hyperliquid's live market, with virtual money. Once they run, I
+> test them against each other twice a day and tell you which leads are real and which are
+> noise: which versions are worth more variations and which to retire, until you have kept the
+> best. Let me read the market first.
 
 Then read the market with Senpi, in the same answer, and offer three ideas to build, the way
 senpi-strategy-author says for a user with no thesis yet: each a short title and one sentence on
@@ -51,8 +52,8 @@ what Senpi's signals say about it today, the one you would build first. End on o
 - The strategy is theirs. You propose and draft; they pick, change and decide.
 - A user who arrives with their own idea, market or rules skips the ideas: build theirs.
 - Once they pick, the path is the one the other skills describe: say the play, build it, quote
-  five to ten versions of it, start them on a yes, then offer the check-in
-  (senpi-strategy-author, senpi-simulations, senpi-check-in).
+  ten versions of it (the strategy as written plus nine variations), start them on a yes, then
+  offer the check-in (senpi-strategy-author, senpi-simulations, senpi-check-in).
 - Say their credits once, as returned, when you show the first quote: the quote says what a
   batch uses an hour and a day before anything starts. Don't open with credits, plans or prices,
   and don't offer the recurring credits check during setup.

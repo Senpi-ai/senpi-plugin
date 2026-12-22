@@ -64,9 +64,10 @@ in order and narrate each layer as it returns:
    1. See who is behind today's biggest move: the top traders and whales in that market
       (`get_smart_money_flow` or `get_whale_moves` with its asset, senpi-smart-money).
    2. Get a Senpi morning brief every day: where the app can schedule work, a task that runs this
-      read each morning, worded so every run calls Senpi ("Every morning at 8, use Senpi to read the
-      market pulse, the last 4 hours' top traders and Senpi's top signals. Lead with what changed
-      since yesterday. Do not offer to start anything."). Say what it will do before you create it.
+      read each morning, worded so every run calls Senpi ("Every morning at 8 {their time zone},
+      use Senpi to read the market pulse, the last 4 hours' top traders and Senpi's top signals.
+      Lead with what changed since yesterday. Do not offer to start anything."). Say what it will
+      do before you create it, and ask their time zone once if you don't know it.
    3. Build your own strategy to play today's market and test versions of it with virtual money
       on HyperSim: the test step of senpi-asset-read, on today's market.
 

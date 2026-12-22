@@ -26,8 +26,8 @@ sleep. Senpi gives you that desk. Open with one or two sentences of this, then t
 
 1. **It tests your ideas before any money is at risk.** HyperSim is Senpi's virtual exchange: it
    mirrors the real Hyperliquid order book, so a strategy trades real prices with virtual money.
-   Bring your own idea, build your strategy with Senpi, and run several versions of it side by
-   side, so you see which one holds up first. For someone new to Senpi, lead with this.
+   Bring your own idea, build your strategy with Senpi, run ten versions of it side by side and
+   keep the best, so you see which one holds up first. For someone new to Senpi, lead with this.
 2. **It reads the whole market and finds alpha humans miss.** Every Hyperliquid market at once,
    from crypto to US equities, metals and indices, read live (funding, open interest, positioning),
    not from training data. Senpi Signals surface what a price screen can't show: where the most
@@ -67,7 +67,8 @@ live, reviews your trading, builds the strategy, runs it and manages the risk. I
 ChatGPT and Claude through the connector. A general chatbot answers from training data; this answers
 from the tape, stamped with when it was read. One line each:
 
-- Tests an idea on HyperSim first: several versions side by side, real prices, virtual money.
+- Tests an idea on HyperSim first: ten versions side by side, real prices, virtual money, then
+  keep the best.
 - Reads the whole market at once: price, funding and open interest everywhere.
 - Finds who is making money right now, and where they diverge from the crowd.
 - Builds a strategy from a plain-English idea and runs it on the user's own wallet, in the Senpi app.

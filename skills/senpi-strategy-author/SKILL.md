@@ -4,7 +4,7 @@ description: >-
   Write the user's own Senpi strategy as a package, upload it to their Senpi agent and run it as
   simulations: "write me a strategy that fades funding spikes", "help me create a strategy", "fix
   my strategy, it failed", an X take or an idea to trade. Build it with the user, a catalog
-  template only when they ask. Then propose it as written plus three to ten variations, one
+  template only when they ask. Then propose ten versions, it as written plus nine variations, one
   change each, as simulations (senpi-simulations quotes them), with each one's credits an
   hour, the total, the budget and how often it trades, and ask once: start them? If they never
   asked to simulate: simulate first, or live? Only "simulate", "yes", "go" or a tapped choice starts them; "sounds
@@ -242,7 +242,8 @@ trust. Going live still needs their approval in Senpi.
    The same stop rule applies.
 5. **Simulate** with `create_simulations {package_id, variants, budget_usd, idempotency_key,
    quote_id}`, only after senpi-simulations' quote, show, ask and the user's yes to that exact
-   batch. Unless they named a count, propose the package as written (the control) plus three to
+   batch. Unless they named a count, propose ten versions (senpi-simulations, "How many"): the
+   package as written (the control) plus nine variations by default, or anything from three to
    ten variations, depending on how much the design left open, each one change to it (scoring, a
    scanner threshold, entry or exit management, adds to a held position), said in plain words
    with what it tests. A

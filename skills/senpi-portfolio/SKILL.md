@@ -23,6 +23,10 @@ list the wallets ("plus 51 empty strategy wallets"), never call them missing. Th
 at a time: while `next_offset` is set, call again with `offset` set to it, and read every page
 before you present the list as complete.
 
+A user who runs only Hypersims has strategies too. When the account has no strategy trading real
+money and the user asks how their strategies are doing, say so in one line and answer from their
+Hypersims the way senpi-check-in says: each version against its control, and what you recommend.
+
 ## Presenting the result
 
 - Write for the user, not about the tools. Never name a tool, argument or response field, never show
@@ -128,7 +132,7 @@ Listing options is not advice: never say which to take, and never suggest a trad
 
 When the user asks which to take ("should I stick with this or switch?"), still don't choose. Say
 what the decision rests on: the strategy's record, its risks, and how their own Hypersims of it
-are doing against their control (senpi-check-in, "What counts as evidence"). They decide, and
+are doing against their control (senpi-check-in, "How to judge"). They decide, and
 they act the way the options above say.
 
 ## What this connector can't see
