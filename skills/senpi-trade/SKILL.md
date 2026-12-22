@@ -57,7 +57,8 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
 6. Some apps then show their own confirm box for that call. It comes after the user's yes in the
    chat, never instead of it: never send a call just to get the box. Confirmed there: the call goes
    ahead; don't ask again in the chat. Declined or closed: nothing was done; say so, and send it
-   again only if the user asks. Closes, cancels and strategy closes show no box: the yes in the
+   again only if the user asks. Closes, strategy closes and cancels of a
+   plain order show no box, and cancelling a stop or take-profit does: where none shows, the yes in the
    chat is the only check.
 
 ## The tools
