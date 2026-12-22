@@ -2,12 +2,12 @@
 name: senpi-real-money-review
 description: >-
   The call on a strategy trading real money: stick with it, reduce its risk, or switch to a version
-  that has earned it, and whether a Hypersim is ready for real money. Use inside a check-in
+  you judge better, and whether a Hypersim is ready for real money. Use inside a check-in
   (senpi-check-in) for every strategy trading real money, and for "should I stick with what's live
   or switch?", "is v3 ready for real money?", "should I take my best Hypersim live?", "should I cut
   risk on this?". Reads the strategy's real trades (get_my_portfolio, get_wallet_closed_trades,
   get_wallet_pnl_history, get_wallet_positions, get_my_stop_events) and its Hypersims
-  (list_my_simulations, get_my_simulation) and tests them statistically, with no fixed thresholds.
+  (list_my_simulations, get_my_simulation) and weighs them, with statistics where it can run them.
   Read-only. Acting on a call is senpi-trade: quoted, shown, and only on the user's yes in the
   conversation. Never in a scheduled run, never on a standing instruction, and never with a budget,
   size, leverage or stop the user did not name.
@@ -70,59 +70,60 @@ of days, trades or points. Each question has its own test and its own traps.
 - A drawdown inside what the test shows is the strategy working as tested. One outside it means
   the strategy, the market or the fills changed: say which the evidence points to.
 
-**3. Has a version earned its place?**
+**3. Is a version worth moving real money to?**
 
-A lead in a test is a reason to keep testing. Moving real money takes more:
+A lead in a test is a reason to keep testing. Moving real money puts more at stake, so a sound
+call weighs more. You have each version's return, Sharpe, max drawdown, profit factor and
+trades, the real record beside its twin, what a change costs and the leverage each runs. These
+are the questions to weigh:
 
-- **It made money itself.** Ahead is not the same as up. A version that lost less than its
-  control is ahead and still lost money: a smaller loss, not an edge. Its own return has to be
-  above zero after fees and funding, on closed trades. A gain that sits only in a position still
-  open does not count yet. Give its own return with a confidence interval too, and say so when
-  the test can't yet tell it from zero: that is thin ground for real money. A version that is
-  ahead and down is "ahead of its control, still down {x}%": it can be worth testing further,
-  and it is never a switch and never ready for real money, however long it has led.
-- **The lead holds up**, after correcting for how many versions were compared and for looking
-  often (senpi-check-in, "How to judge").
-- **It kept holding after you found it.** The leader was picked because it led, so its lead is
-  overstated. The fair measure is what it did on the trades that closed after it first led:
+- **Is it up itself, or only ahead?** A version that lost less than its control is ahead and
+  still lost money: a smaller loss, not yet an edge. Give its own return after fees and
+  funding, on closed trades, apart from any gain that sits in a position still open, and say
+  whether the test can tell it from zero. Name it plainly: "ahead of its control, still down
+  {x}%". What that means for the call is your judgment.
+- **Does the lead hold up**, after correcting for how many versions were compared and for
+  looking often (senpi-check-in, "How to judge")?
+- **Did it keep holding after you found it?** The leader was picked because it led, so its lead
+  is overstated. The fair measure is what it did on the trades that closed after it first led:
   report that part separately, with how many trades it rests on. A lead that was only looked
   at again, with no new closed trade, has not held.
-- **It is larger than the cost of changing.** Closing what is open, fees and slippage on the way
-  back in, and the gap between simulated and real fills from question 1.
-- **It is not more risk under another name.** A version that leads on higher leverage or a wider
-  stop took more risk. Compare at equal risk (return against drawdown, distance to liquidation,
-  worst trade), and say when the lead is only leverage.
-- **It has seen more than one kind of market**, or you say which kind it has seen.
+- **Is it larger than the cost of changing?** Closing what is open, fees and slippage on the
+  way back in, and the gap between simulated and real fills from question 1.
+- **Is it more than risk under another name?** A version that leads on higher leverage or a
+  wider stop took more risk. Compare at equal risk (return against drawdown, distance to
+  liquidation, worst trade), and say when the lead is only leverage.
+- **Which markets has it seen?** One kind, or more than one: say which.
 
-Say which of these hold, which don't and which can't be judged yet, with the figures.
+Say where each stands, with the figures: what holds, what doesn't and what can't be judged yet.
+Then make the call. None of these decides it alone, and no fixed bar does: you do.
 
-**Computed, or no switch.** Every point above rests on statistics run in code on this run
-(senpi-check-in, "How to judge"). Where you couldn't run them, the figures are rough: say so, and
-the call is to stick with it or to reduce its risk. Never a switch, and never that a version is
-ready for real money, on figures judged by eye. Say what a computed test needs: a run where you
-can run code.
+**Say what was computed.** An interval or a significance level is shown only when it was run in
+code on this run (senpi-check-in, "How to judge"). A call says which of its figures were
+computed and which are rough, and one that rests on rough figures says so in its first line.
 
 ## The call
 
 One call for each strategy trading real money, in a line, then the evidence:
 
-- **Stick with it.** Nothing has earned a change. That is a full answer when you say what is
-  missing and roughly when it could be known.
+- **Stick with it.** You judge that nothing is worth a change yet. That is a full answer when
+  you say what is missing and roughly when it could be known.
 - **Reduce its risk.** There is a risk the user should see now: a position with no stop or close
   to liquidation, two strategies in the same bet, a drawdown outside what the tests show, or a
   real record that no longer tracks its twin. Say what the evidence shows and what the user can
   do about it. Which step, and at what level, is theirs to name.
-- **Switch.** A named version has earned its place on every point of question 3, computed on
-  this run: it is up itself, and ahead. Say which version, what it changes, the evidence, what
-  changing costs and what would prove you wrong.
+- **Switch.** You judge a named version the better one to run with real money. Say which
+  version, what it changes, the figures the call rests on and whether they were computed on
+  this run, where each point of question 3 stands, what changing costs and what would prove
+  you wrong.
 
 Always say what would change the call.
 
-A user who runs Hypersims and nothing with real money gets no call of this kind. When one of
-their versions has earned its place (question 3, computed on this run: up itself, and ahead),
-say so once: it is ready for a first run with real money, with what the test can't show
-(question 1 is open until a real trade exists). Raise it again only when the evidence changed.
-How much to start with is theirs to say.
+A user who runs Hypersims and nothing with real money gets no call of this kind. When you
+judge one of their versions ready for a first run with real money, weighing question 3, say so
+once, with what the call rests on and what the test can't show (question 1 is open until a
+real trade exists). Raise it again only when the evidence changed. How much to start with is
+theirs to say.
 
 ## Acting on a call
 
