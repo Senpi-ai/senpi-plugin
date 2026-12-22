@@ -320,7 +320,9 @@ sound read takes into account.
 - **It is a paired test.** The versions of one strategy started together on the same budget and
   traded the same market. Compare a version with its control over the same days, on everything
   each did while both ran, never two totals side by side. A version that started at another
-  time traded another market: test it against the versions that started with it.
+  time traded another market: test it against the versions that started with it. A group with
+  no control has no baseline: compare its versions with each other, say there is no control,
+  and propose running the strategy as written beside them in the next round.
 - **More than return.** Return alone puts the luckiest or the most leveraged version first.
   Read each version on return, Sharpe, max drawdown and profit factor together, with the
   trades they rest on: a version that returns less on half the drawdown can be the better
