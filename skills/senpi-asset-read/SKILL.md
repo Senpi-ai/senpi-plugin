@@ -28,8 +28,10 @@ Run these together:
   it, and whether it is in Senpi's universe.
 - `get_smart_money_flow` with the `asset`, a `window` and `include_events: true`: what the
   cohorts did over that window. Use `4h` unless the user's question names another horizon (`1h`
-  for right now, `24h` for the day). The `divergences` between cohorts, and the events grouped by
-  cohort, say whether the top traders moved against the crowd. The per-asset totals are summed
+  for right now, `24h` for the day). It takes `latest`, `1h`, `4h` and `24h` and nothing else:
+  for another horizon use the closest one and say which you used. The `divergences` between
+  cohorts, and the events grouped by cohort, say whether the top traders moved against the
+  crowd. The per-asset totals are summed
   across all cohorts: never call a total the top traders' alone (senpi-smart-money has the rules).
   When this tool is not in your tool list, use `get_whale_moves` with the asset and say the cohort
   flow isn't available here.

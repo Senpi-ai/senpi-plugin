@@ -73,11 +73,13 @@ On a yes:
 > ranked: what each one changes, its return, the gap to the control with a confidence interval,
 > how strong the evidence is, and what changed since the last check that ran. Then give me your
 > read on each version: build more variations of it, keep it running, or retire it. Judge like
-> a quant, with statistics and not rules of thumb: compare each version with its control on the
-> same trades and days, use a test that suits a small sample of leveraged perp trades, correct
-> for how many versions I am testing and for looking twice a day, and compute it rather than
-> estimate it. Tell me the smallest gap the test can see so far and how much longer a gap needs
-> to hold before it counts. Most gaps are noise at first: say so plainly.
+> a quant, with statistics and not rules of thumb: compare each version with its control over
+> the time both ran, on every trade each took, use a test that suits a small sample of
+> leveraged perp trades, correct for how many versions I am testing and for looking twice a
+> day, and compute it rather than estimate it. A look with no new closed trades is no new
+> evidence: a gap has held only when the trades after it first showed carry it too. Tell me
+> the smallest gap the test can see so far and how much longer a gap needs to hold before it
+> counts. Most gaps are noise at first: say so plainly.
 > These recommendations are about which versions to keep testing with virtual money: never tell
 > me to replace a strategy I run with real money or to take a version live. For a strategy I
 > run with real money, make no call and do not tell me which option to take: report how it is
@@ -131,9 +133,13 @@ Read the summaries first, then open what a comparison or a risk depends on.
    its control (senpi-simulations, "Find the winners"). Then `get_my_simulation` for the
    control and for every version you test against it, with its closed trades and its open
    positions. Closed trades come 50 a page, newest first: page to the end, because a test needs
-   the whole list on both sides. Where you keep notes between runs, keep each version's trades
-   and read only what closed since. In an account with many groups, test the ones that still
-   run, those the user asked about first, and say which you did not test.
+   the whole list on both sides. Fix one cutoff time before you start, for a version and its
+   control alike, then drop every trade that closed after it and every row that comes twice: a
+   trade that closes while you page pushes rows onto the next page. If the lists still don't
+   settle, say the comparison couldn't be made on this run. Where you keep notes between runs,
+   keep each version's trades and read only what closed since. In an account with many groups,
+   test the ones that still run, those the user asked about first, and say which you did not
+   test.
 3. **Discover.** `list_public_simulations` for the asset or the strategy of what the user runs:
    what others are testing, shown the way senpi-strategy-discover says. The list has results
    only. Open a run with `get_public_simulation` before you call it comparable or take a setting
@@ -229,10 +235,12 @@ shows, say what does, in plain words:
 - **Keep it running.** The test can't tell the gap from noise yet. That is a full answer when
   you say what the test can see so far and roughly when it could decide.
 - **Retire it.** The version is behind its control by a gap that holds up statistically. Or the
-  test has run long enough to see a gap worth having and found none: the change makes no
-  difference, and the slot is worth more to a new variation. Or it is broken, or its own change
-  keeps it from trading. List each one with why. Stopping is final, so it happens only on the
-  user's word (senpi-simulations).
+  test can now rule out a gap worth having: the whole confidence interval sits inside the range
+  you count as no real difference, and you say what that range is. Then the change makes no
+  difference, and the slot is worth more to a new variation. A test that only found no
+  significant gap has not shown that: it is "keep it running". Or it is broken, or its own
+  change keeps it from trading. List each one with why. Stopping is final, so it happens only
+  on the user's word (senpi-simulations).
 
 Say what would change your read.
 
@@ -287,8 +295,10 @@ what a sound read takes into account.
 - **What you have.** For each version, every closed trade: the asset, the side, when it opened
   and closed, its result after fees, its fees and funding and why it closed. Its open
   positions. Its totals: return, realized and unrealized P&L, fees, funding and drawdown. Check
-  that a version's trades add up to its realized total before you test anything, and say so
-  when they don't (funding is the usual difference).
+  that a version's trades add up to its realized total before you test anything. Funding, and
+  part of a position closed while the rest stays open, can account for a difference. When the
+  totals still don't meet, say they could not be reconciled, and claim nothing beyond the
+  trades you tested.
 - **The noise floor, where it was measured.** Identical copies of the control differ from it
   only by timing and fills. Their trade-by-trade differences from the control show what a
   version's differences look like when nothing was changed: test a version against that. The
@@ -304,11 +314,15 @@ what a sound read takes into account.
   significance level by eye. Where you can't compute, say the figures are rough and claim less.
 - **Find what the change did.** Match the version's trades to the control's by asset, side and
   opening time. The gap splits three ways: trades both took (the difference is exits, size and
-  fills), trades only the control took and trades only the version took. That split says where
-  the gap comes from, and whether it rests on many trades or on one.
-- **Test the difference.** The paired differences, trade by trade where they match and day by
-  day otherwise, carry far less noise than either version's own return, because the market's
-  move cancels out. Give the gap in points of return with a confidence interval and a
+  fills), trades only the control took and trades only the version took. That split explains
+  the gap: where it comes from, and whether it rests on many trades or on one.
+- **Test the whole difference.** A recommendation rests on everything the version did against
+  everything its control did while both were running: every trade, matched or not, after fees
+  and funding. Pair the two day by day, or by another block of time both ran through. The
+  market's move cancels out inside a block, so the differences carry far less noise than
+  either version's own return. End the window where either run stopped or paused. The trades
+  both took test only part of the change: a filter can win on every one of them and lose on
+  the trades only it took. Give the gap in points of return with a confidence interval and a
   significance level.
 - **Fit the test to the sample.** A few dozen perp trades are not a normal sample: one
   liquidation or one runner can be the whole gap. A permutation or bootstrap test holds up
@@ -320,8 +334,12 @@ what a sound read takes into account.
   the number of comparisons (Holm, or a permutation test on the largest gap), report the
   adjusted figure and expect the leader's lead to shrink.
 - **Correct for looking often.** A test read twice a day crosses any fixed bar by luck sooner or
-  later. Hold an early result to a stricter bar, or wait until it has held across several
-  check-ins. Where you can see your earlier check-ins, say how long a gap has held.
+  later. Use a test that stays valid however often it is read (a sequential test, a confidence
+  sequence, or an error rate spent across the looks), or decide only at points set in advance
+  and describe the results in between. A look with no new closed trade is the same evidence
+  read again: a gap that is still there has not held. It has held when the trades that closed
+  after it first showed carry it too. Their times are in the record, so check that on every
+  run, whether or not you can see your earlier check-ins.
 - **Say what the test can see.** From the spread of the differences, work out the smallest gap
   the test could detect by now, and how much longer the gap you see would have to hold to
   count. "Too early" is then a figure: "this test can't tell a gap under 11 points from noise
@@ -351,8 +369,11 @@ what a sound read takes into account.
   lost money. Say it as it is: "ahead of its control, still down {x}%". Whether it is worth
   building on is your read, with the reason.
 - **No trade yet is not a loss.** A strategy that waits for a signal can go days without a
-  trade: say that is normal. A version that never trades while its control does is kept out by
-  its own change: say so, and weigh retiring it against a variation that loosens that setting.
+  trade: say that is normal. When a version has no closed trade while its control does, first
+  check that it ran through the same time (it may have been queued, paused or failed) and
+  whether it holds a position that has not closed. Only then is it kept out by its own change:
+  say so, and weigh retiring it against a variation that loosens that setting. When you can't
+  tell which it is, leave the cause open.
 - **The same trades as the control is not a fault.** A version whose change has not come into
   play yet trades exactly like its control. Say so.
 - **Broken shows nothing.** A version Senpi reports as failed tells the user nothing, however
@@ -375,7 +396,7 @@ what a sound read takes into account.
 Say what changed: a close, a lead that flipped, a stop that moved, a recommendation you changed
 and why. Where you can see your last check-in, compare with it, and read the closes and the stop
 events since that one ran, not since the last scheduled time: a run can be missed. Where you
-can't see it, read back at least to when the previous run was due and say what window you used.
+can't see it, read back at least 24 hours and say what window you used.
 When nothing changed, say so briefly.
 
 ## A scheduled run

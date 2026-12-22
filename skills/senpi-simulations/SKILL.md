@@ -230,7 +230,9 @@ said no to it in this conversation.
   closed). Funding paid is negative.
 - You can't wait in this conversation, but a schedule can. When the user asks for results "after an
   hour" or "every morning", start the batch (after its yes), say when the results start to mean
-  something, and offer the check-in once (senpi-check-in) at the times they asked for. Otherwise
+  something, and offer once to check at the times they asked for (senpi-check-in). A single
+  time asked for is a single check: schedule one run where the app can, and never turn it into
+  a recurring check-in without asking. Where the app can't schedule it, or the user says no,
   rank when they ask again.
 
 ## Find the winners

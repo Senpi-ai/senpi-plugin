@@ -26,6 +26,10 @@ before you present the list as complete.
 A user who runs only Hypersims has strategies too. When the account has no strategy trading real
 money and the user asks how their strategies are doing, say so in one line and answer from their
 Hypersims the way senpi-check-in says: each version against its control, and what you recommend.
+A paused strategy can still hold a position, and it is not in the list of active strategies:
+before you call the account Hypersims only, read every strategy wallet's positions
+(`get_wallet_positions` with no address) and keep any open position's risk in the answer. A
+book that couldn't be read is not a flat book: say it couldn't be read.
 
 ## Presenting the result
 
