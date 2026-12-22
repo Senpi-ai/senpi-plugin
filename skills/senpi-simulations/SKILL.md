@@ -2,9 +2,9 @@
 name: senpi-simulations
 description: >-
   A live ask ("take my simulation live", "put $300 in X") is senpi-trade: a quoted take_live
-  after the user's yes, no simulation offered; uploaded code goes live in the Senpi app, where it is approved. Runs, ranks, stops, resumes and explains the user's
+  after the user's yes, no simulation offered; for uploaded code that yes also approves the code. Runs, ranks, stops, resumes and explains the user's
   simulations ("is it paper trading?"). Packages and ideas go to senpi-strategy-author first. "Best"
-  means highest return unless the user names another measure: list_my_simulations sort "return". Say
+  is your read of return, Sharpe, drawdown and profit factor: list_my_simulations sort "return". Say
   "running", never "live". Never start a batch without a yes to it: quote_simulations with its exact
   arguments, show every variant and the credits an hour and a day, ask, end your turn. "Simulate",
   "yes", "go" or a tapped budget is a yes; "your call", "you pick", "sounds good" are not: recommend
@@ -22,9 +22,11 @@ a **variant** is one simulation in it, with its own settings.
 
 No AI decides a trade once a simulation runs: the strategy's code does, on the same live prices
 for every variant. That makes it a test: a control (the strategy as it is) next to variations that
-each change one setting, started together on the same budget, then ranked. Unless the user asked
-for live, encourage simulating several variations before real money: it shows which settings earn
-their place before any money is at risk.
+each change one setting, started together on the same budget, then ranked. The loop is the same
+every time: run a control and its variants, compare them, keep the best, then test new variations
+of the leader (senpi-check-in keeps it moving). Unless the user asked for live, encourage
+simulating several variations before real money: it shows which settings earn their place
+before any money is at risk.
 
 One batch holds at most 20 simulations, or 19 variations of a running simulation (it counts as the
 20th); a larger batch is refused. Split a larger ask into batches, each quoted
@@ -87,11 +89,15 @@ top-up price or size.
 
 1. **The strategy.** A catalog id from `browse_strategy_catalog` (for example `hawk`), or one of the
    user's running simulations as `from_simulation_id`: its variations join its group.
-2. **How many.** Exactly the number the user asked for. When they named no number, propose a
-   control (the strategy as it is) plus three to ten variations, depending on the strategy: about
-   three when it has one or two settings worth testing, up to ten when its scoring, thresholds,
-   entries and exits each leave something open. Start only the ones they say yes to. Never add a
-   variant they did not say yes to, a base included: when they ask for 3, the batch has 3.
+2. **How many.** Exactly the number the user asked for. When they named no number, recommend a
+   control (the strategy as it is) plus 5 to 12 variants. Where in that range is your call, by
+   how much the strategy leaves open: say the number you recommend and why. Many versions side
+   by side is the test: run them, compare them, keep the best. Show what the batch uses in
+   credits an hour and a day, from the quote, and let the user decide how many to run: every
+   version added uses credits and makes the comparison stricter for all of them
+   (senpi-check-in corrects for how many are compared).
+   Start only the ones they say yes to. Never add a variant they did not say yes to, a base
+   included: when they ask for 3, the batch has 3.
 3. **The variants.** Vary what the user asked about. When they named no setting, pick what tests
    the strategy, one change per variant: its scoring (the entry score), a scanner threshold, its
    entry management (cooldown, size, leverage, never above the catalog's `leverage_max`) or its exit
@@ -148,9 +154,8 @@ what live costs to run: "Cost: $0.00 to run live."
 Then ask whether to start exactly this, and end your turn. When you proposed these as a test of a
 new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
 take it live as it is now?" Live is a quoted take_live of a simulation after the user's yes
-(senpi-trade): with no simulation of it yet, start one simulation first, or the user takes it
-live in the Senpi app. Code the user uploaded goes live in the Senpi app, where they approve it
-(Taking a simulation live). A "simulate" answer is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
+(senpi-trade): with no simulation of it yet, start one simulation first. For code the user
+uploaded, that yes also approves the code (Taking a simulation live). A "simulate" answer is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
 is the yes; "your call", "you pick" or "sounds good" is not: recommend simulating and ask again. On
 the yes, call `create_simulations` with the same arguments and that `quote_id`.
 
@@ -173,11 +178,15 @@ the user: relay it as is, with its numbers, and don't round, soften or drop any 
 how many started of how many asked, which ones did not start and why, what the simulations now use
 an hour, and how long the credits last. End that answer with one offer, once in a conversation,
 only when something is running or starting and not when the user already has one: the check-in
-(senpi-check-in, "Offer it"). "Want me to check on
-these twice a day? Every morning and evening I'll read the market, your Hypersims, what others are
-testing on Discover and any strategy you run with real money, then make a call: stick with what's
-running, or switch." On a yes, save it the way that skill says: it only reads, and it never starts,
-stops or changes anything. The check-in reads the user's credits on every run, so offer the
+(senpi-check-in, "Offer it"). "Want me to check on these twice a day? Every morning and evening
+I'll read the market, your Hypersims and what others are testing on Discover, then compare each
+version with its control and tell you which gaps are real and which are noise: which are
+worth more variations, which to keep running and which to retire." When the user asked for
+results at a time they named ("after an hour", "tomorrow morning"), offer that one check in
+its place ("Watch them"), never both. On a yes, save it the way that
+skill
+says: it only reads, and it never starts, stops or changes anything. The check-in reads the user's
+credits on every run, so offer the
 recurring credits check (senpi-account-status, "Keep watch on the user's credits") only when the
 user said no to the check-in, never in the same message, unless one is already set up or the user
 said no to it in this conversation.
@@ -223,7 +232,9 @@ said no to it in this conversation.
   closed). Funding paid is negative.
 - You can't wait in this conversation, but a schedule can. When the user asks for results "after an
   hour" or "every morning", start the batch (after its yes), say when the results start to mean
-  something, and offer the check-in once (senpi-check-in) at the times they asked for. Otherwise
+  something, and offer once to check at the times they asked for (senpi-check-in). A single
+  time asked for is a single check: schedule one run where the app can, and never turn it into
+  a recurring check-in without asking. Where the app can't schedule it, or the user says no,
   rank when they ask again.
 
 ## Trade inside a simulation
@@ -240,18 +251,26 @@ said no to it in this conversation.
 
 ## Find the winners
 
-- "Best", "winning" and "the winners" mean the highest return, unless the user names another
-  measure, such as Sharpe, drawdown or win rate: then sort by that one. Always pass the sort: with
-  none, the connector ranks by Sharpe.
+- "Best", "winning" and "the winners" are your read, not one column. List the versions sorted by
+  return, so the order is the same every time, and show each one's return, Sharpe, max drawdown,
+  profit factor and trades. Then say which you judge best and why: the highest return is not
+  always the best strategy. When the user names a measure, such as Sharpe, drawdown or win
+  rate, sort by that one and rank by it. Always pass the sort: with none, the connector ranks
+  by Sharpe.
 - Across strategies: `list_my_simulations {group_by: strategy, sort: return}` returns one row per
   group with its best variant by return and how many variants matched.
 - Inside one group: `list_my_simulations {group_id, sort: return}`. Other sorts: `sharpe`,
   `max_drawdown` (smallest first), `win_rate`, `profit_factor`, `trades`, `credits_per_day`.
-- Say what the winner changes from the group's base (`settings_diff`), with its return, Sharpe,
-  drawdown and trade count. Simulations with too few trades to rank come last; `min_trades` leaves
-  them out. A variant with a handful of trades has not shown anything yet: say so instead of
-  naming it a winner.
+- Say what your pick changes from the group's base (`settings_diff`), with its return, Sharpe,
+  max drawdown, profit factor and trade count. Simulations Senpi marks as having too few trades
+  to rank come last; `min_trades` leaves them out. Say how many trades each rests on: what a
+  handful of trades can show is your judgment, and the user should hear the count.
 - A ranking is a record of simulated results, not advice and not a promise of live returns.
+- A list says who is ahead, not whether the lead is real: say that a pick made from the list is
+  ahead on the figures and has not been tested against its control. When the user asks which
+  version is really better, test it the way senpi-check-in says ("How to judge"): against its
+  control, on everything each did while both ran, paired by day, with a confidence interval
+  and a significance level computed in code.
 - When the user asks whether a result is just timing or noise, offer a rerun beside identical
   copies of the control, in one new batch quoted like any other:
   - `from_simulation_id` is the original control's simulation id: the run started as the
@@ -284,8 +303,9 @@ said no to it in this conversation.
   `settings_diff` is empty. The copies run the same code and settings, so their spread is
   run-to-run noise from entry timing and fills, an estimate from a few runs. Rank them only once
   the rerun and at least two copies of this batch are running (a row that failed or stopped
-  leaves the batch short), and only from this batch. Then the rerun counts as better only when
-  its return is outside that spread.
+  leaves the batch short), and only from this batch. Then say where the rerun's return sits
+  against that spread, inside it or outside and by how much: what that shows is your read, and
+  with two or three copies the spread is a rough measure.
 
 <!-- shared:copy-spread -->
 **Ranking them:** `list_my_simulations {group_id}`'s `copy_spread` counts the running control and tagged copies of one batch (stopped runs are left out: their return froze), read from every simulation in the group whatever the call filters on. Quote its note beside the ranking, including what it left out, and compare with it only the variations in its `same_window_labels`: one inside the spread is no winner. Use it for a rerun only when its `batch_id` is the batch that rerun started in: another batch traded another market. With `copy_spread_unavailable` instead, say the spread could not be read and rank without it. A list without `group_id` carries no spread: read the group for it.
@@ -310,12 +330,11 @@ sort "return"), then quote `strategy` take_live with that simulation and the bud
 what it does, ask, and end your turn. Call it only after an explicit yes, with the same args and the
 `quote_id`.
 
-If the simulation runs code the user uploaded (written outside Senpi), it goes live in the Senpi
-app instead: the user asks their Senpi agent there to take that simulation live, approves that
-exact code on the card it shows, and the agent takes it live. You can't approve it, and don't also
-take it live from here. When the user comes back, read `get_my_portfolio` and tell them whether it
-is live before offering anything. When this conversation doesn't show which kind it is, say so in
-one line. Never say it can't go live.
+If the simulation runs code written outside Senpi, the quote has a warning: the yes approves that
+exact version of the code, and which websites it may reach. Show the user the warning in full with
+the quote, and ask for one yes to both. Only their own message is that yes; never approve it for
+them. A change to the code or its settings needs a new simulation and a new yes. If the quote is
+refused `CODE_NOT_APPROVED`, tell the user what its message says. Never say it can't go live.
 
 Say what it costs to run, in these words: "Cost: $0.00 to run live." It uses no credits. On a paid
 plan Senpi charges no trading fee; without one, its trades pay the Senpi fee that

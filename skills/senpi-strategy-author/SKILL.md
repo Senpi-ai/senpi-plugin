@@ -4,13 +4,13 @@ description: >-
   Write the user's own Senpi strategy as a package, upload it to their Senpi agent and run it as
   simulations: "write me a strategy that fades funding spikes", "help me create a strategy", "fix
   my strategy, it failed", an X take or an idea to trade. Build it with the user, a catalog
-  template only when they ask. Then propose it as written plus three to ten variations, one
-  change each, as simulations (senpi-simulations quotes them), with each one's credits an
+  template only when they ask. Then propose it as written plus 5 to 12 variants, one change
+  each, as simulations (senpi-simulations quotes them), with each one's credits an
   hour, the total, the budget and how often it trades, and ask once: start them? If they never
   asked to simulate: simulate first, or live? Only "simulate", "yes", "go" or a tapped choice starts them; "sounds
   good", "your call", "you pick" and "ok" are not: recommend simulating and ask again. After a no,
   never offer a simulation again in this conversation. Simulations use virtual money and Senpi
-  credits. Live: in the Senpi app, where the user approves the code once. It takes
+  credits. Live: senpi-trade; the user's yes to the quote approves the code. It takes
   minutes: first send a five-step plan, then one line as each step ends.
 ---
 
@@ -53,7 +53,7 @@ Your code only reads data and says what it would trade.
 
 This skill does not pick a catalog strategy for the user (senpi-strategy-discover does) and does
 not run simulations of catalog strategies (senpi-simulations does). It never takes uploaded code
-live itself: the user approves it in Senpi, where it goes live (see Going live).
+live without the user's yes to that exact version (see Going live).
 
 ## When to use it
 
@@ -222,7 +222,7 @@ Before uploading a package the user did not write with you, tell them this plain
 its code runs on their agent when it is validated and when it runs as a simulation, with no further
 question. It can read their Senpi account (balances, positions, profile) and send data to the hosts
 it declares in `network.hosts`. It cannot trade or move funds. Upload only code they wrote or
-trust. Going live still needs their approval in Senpi.
+trust. Going live needs their yes to that exact version.
 
 1. **Write** the package.
 2. **Upload** every file with `upload_strategy_package {files: [{path, content}]}`. Always send
@@ -248,8 +248,9 @@ trust. Going live still needs their approval in Senpi.
    The same stop rule applies.
 5. **Simulate** with `create_simulations {package_id, variants, budget_usd, idempotency_key,
    quote_id}`, only after senpi-simulations' quote, show, ask and the user's yes to that exact
-   batch. Unless they named a count, propose the package as written (the control) plus three to
-   ten variations, depending on how much the design left open, each one change to it (scoring, a
+   batch. Unless they named a count, recommend the package as written (the control) plus 5 to
+   12 variants (senpi-simulations, "How many"), how many depending on how much the design left
+   open, each one change to it (scoring, a
    scanner threshold, entry or exit management, adds to a held position), said in plain words
    with what it tests. A
    variation has to change what the strategy does: a setting that is switched off, such as
@@ -260,7 +261,8 @@ trust. Going live still needs their approval in Senpi.
    user chooses. Put the
    quote's rate on every line and the
    total under them, e.g. "2. Deeper dips only: buys an 8% dip instead of 5% · $1,000 · 10 credits an
-   hour" … "All 4: 40 credits an hour (960 a day)", plus how often it should trade and, the first time,
+   hour" … "All 8: 80 credits an hour (1,920 a day)", plus how often it should trade and, the
+   first time,
    that they can read the code before it starts (Showing the code). Under the total, on its own
    line, say what live costs to run: "Cost: $0.00 to run live." Close with one question. A user
    who asked for simulations (a test, variations, a Hypersim) has chosen them: ask only "Start
@@ -318,17 +320,16 @@ see the code is not a yes to a batch: show it, then ask the batch's question aga
 
 ## Going live
 
-Going live is real money. Because the code was written outside Senpi, the user takes it live in
-the Senpi app, on the website or the app: they ask their Senpi agent there to take the simulation
-live, approve that exact code on the card it shows, once, and the agent takes it live. You can't
-approve it, no real money moves before they do, and you don't also take it live from here. When the
-user comes back, read `get_my_portfolio` and tell them whether it is live before offering anything.
+Going live is real money. It runs as a simulation first; then it is a quoted `strategy`
+take_live of that simulation through senpi-trade. Because the code was written outside Senpi, the
+quote warns that the user's yes approves this exact version of it: show them the warning in full,
+and never approve it for them. If you change the code or its settings afterwards, the new version
+needs its own simulation and its own yes; the live one keeps running the approved version.
 A strategy from Senpi's catalog needs no code approval: that is a quoted strategy create or
 take_live through senpi-trade, after the user's explicit yes.
 
-When the user asks whether it can go live, or asks you to take it live, say exactly that: ask their
-Senpi agent in the Senpi app to take the simulation live and approve the code there. Never say it
-can't go live.
+When the user asks whether it can go live, say yes, and that. When they ask you to take it live,
+quote it. Never say it can't go live.
 Say what it costs to run: "Cost: $0.00 to run live." It uses no credits. On a paid plan Senpi charges
 no trading fee; without one, its trades pay the Senpi fee that senpi-account-status reports.
 Hyperliquid's own exchange fees apply either way.
