@@ -61,8 +61,8 @@
   },
   {
     "path": "README.md",
-    "old": "- **Going live:** when a strategy or simulation is ready for real money, results say to take it live in your Senpi account.",
-    "new": "- **Going live:** when a strategy or simulation is ready for real money, results offer to take it live, quoted and only with your yes."
+    "old": "- **Going live:** taking a strategy or simulation live happens in your Senpi account, never in this plugin.",
+    "new": "- **Going live:** ask for it: taking a strategy or simulation live is quoted first and runs only with your yes."
   },
   {
     "path": "skills/senpi-simulations/SKILL.md",

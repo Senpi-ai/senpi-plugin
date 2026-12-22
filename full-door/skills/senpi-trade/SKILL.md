@@ -61,6 +61,8 @@ When the user's ask leaves out the wallet, the size or the stop, ask; never gues
    plain order show no box, and cancelling a stop or take-profit does: where none shows, the yes in the
    chat is the only check.
 
+A scheduled check-in (senpi-check-in) only reads: never quote or place anything during one.
+
 ## The tools
 
 - `trade` open: `{"action":"open","strategyWallet":"0x…","asset":"BTC","side":"long","sizeUsd":100,"leverage":5,"stopLoss":{"price":60000}}`.
