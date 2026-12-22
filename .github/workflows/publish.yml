@@ -24,7 +24,8 @@ name: publish
 # the default source. (validate.yml stages both editions for both environments.)
 #
 # A prod publish runs only from the release branch (Run workflow on release),
-# so the scripts that build it are the reviewed ones.
+# so the scripts that build it are the reviewed ones, and packages only
+# release's current head: any other "source" is refused.
 #
 # A publish must be a newer version than the published one (scripts/version.py):
 # the apps update a plugin by its version, from the dist branch, so the same
@@ -95,6 +96,24 @@ jobs:
           ref: ${{ inputs.source }}
           path: src
           persist-credentials: false
+      # The source input can name any ref, so the commit it checked out is compared
+      # with release's head on GitHub. A head that can't be read refuses too.
+      - name: Prod publishes package release
+        if: github.event_name == 'workflow_dispatch' && env.ENVIRONMENT == 'prod' && env.PUBLISH == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          source_sha=$(git -C src rev-parse --verify HEAD)
+          release_sha=$(git -C src -c "http.https://github.com/.extraheader=$auth" ls-remote --exit-code origin refs/heads/release | cut -f1) || release_sha=""
+          if [ -z "$release_sha" ]; then
+            echo "::error::could not read release's head, so this prod publish is refused"
+            exit 1
+          fi
+          if [ "$source_sha" != "$release_sha" ]; then
+            echo "::error::a prod publish packages release ($release_sha), not $SOURCE ($source_sha)"
+            exit 1
+          fi
       # stage.py checks the full door's description lengths after YAML folding.
       # ubuntu-latest's own Python moves on; the hashed pyyaml wheels below are CPython 3.12.
       - uses: actions/setup-python@v5
