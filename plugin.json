@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "senpi-pro",
-  "version": "0.7.6-dev.51",
+  "version": "0.7.6-dev.52",
   "description": "Turn your AI assistant into your AI quant for perpetual futures, with real trading. Read the market, scan for signals, follow smart money, research Hyperliquid traders, score wallets with the Quant Desk, run simulations on virtual money and, signed in with trading allowed, act on your own Senpi account: place and close trades, set stops, start, take live and close strategies. Every real-money action is quoted first and runs only after your yes; deposits and withdrawals stay in Senpi.",
   "author": {
     "name": "Senpi",
