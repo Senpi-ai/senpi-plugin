@@ -164,7 +164,7 @@ When the user wants to try what they found:
 - Then ask how they want to start, in one question: simulate it first, as Hypersims (Senpi's
   simulations), or go straight to real money? Recommend simulating first, and say why: a Hypersim
   runs the strategy on live Hyperliquid prices with virtual money, so they can run the pick as it
-  is (the control) next to three to ten variations of its settings, see which does best, and only
+  is (the control) next to nine variations of its settings, ten versions side by side, keep the best, and only
   then put money on that one (senpi-simulations). Their call. A user who already asked for live
   gets the pointer and no question.
 - Encourage the user to code their own strategy from their idea (senpi-strategy-author): a catalog

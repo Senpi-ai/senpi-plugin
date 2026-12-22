@@ -23,9 +23,11 @@ a **variant** is one simulation in it, with its own settings.
 
 No AI decides a trade once a simulation runs: the strategy's code does, on the same live prices
 for every variant. That makes it a test: a control (the strategy as it is) next to variations that
-each change one setting, started together on the same budget, then ranked. Unless the user asked
-for live, encourage simulating several variations before real money: it shows which settings earn
-their place before any money is at risk.
+each change one setting, started together on the same budget, then ranked. The loop is the same
+every time: run ten versions, compare them, keep the best, then test new variations of the leader
+(senpi-check-in keeps it moving). Unless the user asked for live, encourage simulating several
+variations before real money: it shows which settings earn their place before any money is at
+risk.
 
 One batch holds at most 20 simulations, or 19 variations of a running simulation (it counts as the
 20th); a larger batch is refused. Split a larger ask into batches, each quoted
@@ -88,11 +90,15 @@ top-up price or size.
 
 1. **The strategy.** A catalog id from `browse_strategy_catalog` (for example `hawk`), or one of the
    user's running simulations as `from_simulation_id`: its variations join its group.
-2. **How many.** Exactly the number the user asked for. When they named no number, propose a
-   control (the strategy as it is) plus three to ten variations, depending on the strategy: about
-   three when it has one or two settings worth testing, up to ten when its scoring, thresholds,
-   entries and exits each leave something open. Start only the ones they say yes to. Never add a
-   variant they did not say yes to, a base included: when they ask for 3, the batch has 3.
+2. **How many.** Exactly the number the user asked for. When they named no number, propose ten
+   versions: a control (the strategy as it is) plus nine variations. Ten side by side is the
+   test: run them, compare them, keep the best. Ten is a default, not a quota. Propose fewer when
+   the strategy has too few settings worth testing to make nine real variations, or more when
+   its design leaves more open than nine can cover, and say why: every version added uses
+   credits and makes the comparison stricter for all of them (senpi-check-in corrects for how
+   many are compared).
+   Start only the ones they say yes to. Never add a variant they did not say yes to, a base
+   included: when they ask for 3, the batch has 3.
 3. **The variants.** Vary what the user asked about. When they named no setting, pick what tests
    the strategy, one change per variant: its scoring (the entry score), a scanner threshold, its
    entry management (cooldown, size, leverage, never above the catalog's `leverage_max`) or its exit
@@ -172,11 +178,13 @@ the user: relay it as is, with its numbers, and don't round, soften or drop any 
 how many started of how many asked, which ones did not start and why, what the simulations now use
 an hour, and how long the credits last. End that answer with one offer, once in a conversation,
 only when something is running or starting and not when the user already has one: the check-in
-(senpi-check-in, "Offer it"). "Want me to check on
-these twice a day? Every morning and evening I'll read the market, your Hypersims, what others are
-testing on Discover and any strategy you run with real money, then make a call: stick with what's
-running, or switch." On a yes, save it the way that skill says: it only reads, and it never starts,
-stops or changes anything. The check-in reads the user's credits on every run, so offer the
+(senpi-check-in, "Offer it"). "Want me to check on these twice a day? Every morning and evening
+I'll read the market, your Hypersims and what others are testing on Discover, then test each
+version against its control and tell you which gaps are real and which are noise: which are
+worth more variations, which to keep running and which to retire." On a yes, save it the way that
+skill
+says: it only reads, and it never starts, stops or changes anything. The check-in reads the user's
+credits on every run, so offer the
 recurring credits check (senpi-account-status, "Keep watch on the user's credits") only when the
 user said no to the check-in, never in the same message, unless one is already set up or the user
 said no to it in this conversation.
@@ -222,7 +230,9 @@ said no to it in this conversation.
   closed). Funding paid is negative.
 - You can't wait in this conversation, but a schedule can. When the user asks for results "after an
   hour" or "every morning", start the batch (after its yes), say when the results start to mean
-  something, and offer the check-in once (senpi-check-in) at the times they asked for. Otherwise
+  something, and offer once to check at the times they asked for (senpi-check-in). A single
+  time asked for is a single check: schedule one run where the app can, and never turn it into
+  a recurring check-in without asking. Where the app can't schedule it, or the user says no,
   rank when they ask again.
 
 ## Trade inside a simulation
@@ -251,6 +261,9 @@ said no to it in this conversation.
   them out. A variant with a handful of trades has not shown anything yet: say so instead of
   naming it a winner.
 - A ranking is a record of simulated results, not advice and not a promise of live returns.
+- A ranking says who is ahead, not whether the lead is real. When the user asks which version is
+  really better, test it the way senpi-check-in says ("How to judge"): against its control on the
+  same trades, with a confidence interval and a significance level.
 - When the user asks whether a result is just timing or noise, offer a rerun beside identical
   copies of the control, in one new batch quoted like any other:
   - `from_simulation_id` is the original control's simulation id: the run started as the

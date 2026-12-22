@@ -64,18 +64,21 @@ in order and narrate each layer as it returns:
    1. See who is behind today's biggest move: the top traders and whales in that market
       (`get_smart_money_flow` or `get_whale_moves` with its asset, senpi-smart-money).
    2. Get a Senpi morning brief every day: where the app can schedule work, a task that runs this
-      read each morning, worded so every run calls Senpi ("Every morning at 8, use Senpi to read the
-      market pulse, the last 4 hours' top traders and Senpi's top signals. Lead with what changed
-      since yesterday. Do not offer to start anything."). Say what it will do before you create it.
+      read each morning, worded so every run calls Senpi ("Every morning at 8 {their time zone},
+      use Senpi to read the market pulse, the last 4 hours' top traders and Senpi's top signals.
+      Lead with what changed since yesterday. Do not offer to start anything."). Say what it will
+      do before you create it, and ask their time zone once if you don't know it.
    3. Build your own strategy to play today's market and test versions of it with virtual money
       on HyperSim: the test step of senpi-asset-read, on today's market.
 
    On a scheduled run, report and offer nothing. Quant Desk joins the offers only when the user gave
    a wallet, says they trade on Hyperliquid, or their account read shows it.
 
-   When the user asks how you would play it, give your own take with the reasons from the read, then
-   offer to code it as their strategy with senpi-strategy-author: a control plus variants that each
-   change one thing, quoted before anything starts. The user decides what goes in it.
+   When the user asks how you would play it, give two or three ideas to test from the read, each
+   framed as a strategy to simulate with virtual money. Do not pick a side: these are ideas to
+   test, never an answer on whether to buy or sell. Then offer to code the one they pick as their
+   strategy with senpi-strategy-author: a control plus variants that each change one thing,
+   quoted before anything starts. The user decides what goes in it.
 
 A narrow ask ("how's gold?", "what's the dollar doing?") runs step 1 only and answers what was asked.
 Fail open: if a later read fails or is unavailable, say once, in plain words, that the layer couldn't
