@@ -320,11 +320,13 @@ see the code is not a yes to a batch: show it, then ask the batch's question aga
 
 ## Going live
 
-Going live is real money. It runs as a simulation first; then it is a quoted `strategy`
-take_live of that simulation through senpi-trade. Because the code was written outside Senpi, the
+Going live is real money: a quoted `strategy` take_live through senpi-trade, of a simulation of it, or
+of the validated package itself (`packageId`) with no simulation. You may say once that a simulation
+first costs no real money. When the user asked for live, that is their call: quote it, start no
+simulation, and never say one is needed. Because the code was written outside Senpi, the
 quote warns that the user's yes approves this exact version of it: show them the warning in full,
 and never approve it for them. If you change the code or its settings afterwards, the new version
-needs its own simulation and its own yes; the live one keeps running the approved version.
+needs its own yes; the live one keeps running the approved version.
 A strategy from Senpi's catalog needs no code approval: that is a quoted strategy create or
 take_live through senpi-trade, after the user's explicit yes.
 

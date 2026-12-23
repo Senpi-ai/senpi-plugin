@@ -153,8 +153,8 @@ what live costs to run: "Cost: $0.00 to run live."
 
 Then ask whether to start exactly this, and end your turn. When you proposed these as a test of a
 new strategy (the user didn't ask to simulate), ask one question instead: "simulate these first, or
-take it live as it is now?" Live is a quoted take_live of a simulation after the user's yes
-(senpi-trade): with no simulation of it yet, start one simulation first. For code the user
+take it live as it is now?" Live is a quoted take_live after the user's yes (senpi-trade): of the
+simulation, or of their uploaded package itself when they want no simulation. For code the user
 uploaded, that yes also approves the code (Taking a simulation live). A "simulate" answer is the yes. Start nothing until the user says yes. "Simulate", "yes", "go" or a budget they tapped
 is the yes; "your call", "you pick" or "sounds good" is not: recommend simulating and ask again. On
 the yes, call `create_simulations` with the same arguments and that `quote_id`.
@@ -333,7 +333,7 @@ what it does, ask, and end your turn. Call it only after an explicit yes, with t
 If the simulation runs code written outside Senpi, the quote has a warning: the yes approves that
 exact version of the code, and which websites it may reach. Show the user the warning in full with
 the quote, and ask for one yes to both. Only their own message is that yes; never approve it for
-them. A change to the code or its settings needs a new simulation and a new yes. If the quote is
+them. A change to the code or its settings needs a new quote and a new yes. If the quote is
 refused `CODE_NOT_APPROVED`, tell the user what its message says. Never say it can't go live.
 
 Say what it costs to run, in these words: "Cost: $0.00 to run live." It uses no credits. On a paid
