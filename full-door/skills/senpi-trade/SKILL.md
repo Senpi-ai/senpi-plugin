@@ -77,7 +77,9 @@ A scheduled check-in (senpi-check-in) only reads: never quote or place anything 
   builder-dex asset is written `xyz:NVDA`.
 - `trade` open at a price ("buy BTC at 60,000"): add `limitPrice` and leave `slippagePct` out. The
   order waits until the market reaches that price, then opens the position; it never expires. A stop
-  given as a price is below `limitPrice` on a long, above it on a short. Say before you ask that it
+  given as a price is below `limitPrice` on a long, above it on a short. It is refused on an asset the
+  strategy already holds, and with a `takeProfit` the market has already passed: add that with
+  `trade` edit once the order fills. Say before you ask that it
   may never fill. `position_filled` "resting" means it is waiting: say so, never that the position
   is open. When the user cancels a waiting order, read `get_my_orders` again: its stop may still be
   there, and is cancelled on its own.
@@ -85,7 +87,8 @@ A scheduled check-in (senpi-check-in) only reads: never quote or place anything 
   `"orders":[{"asset":"BTC","side":"long","sizeUsd":50,"leverage":3,"stopLoss":{"price":58000}},…]`,
   one for each asset, each with its own stop, and `limitPrice` where asked. One quote and one yes
   cover them all: show every one. The answer's `orders` says what became of each; some can open while
-  others fail. Tell the user each one, and never send the whole list again.
+  others fail, and "unknown" may be open: read the account before you say so. Tell the user each one,
+  and never send the whole list again.
 - Both work only on a strategy the user trades by hand or a copy. Refused `HAND_TRADED_ONLY`: their
   Senpi agent runs that strategy and takes one market order at a time.
 - `trade` edit: `{"action":"edit","strategyWallet":"0x…","asset":"BTC","leverage":3}`; `sizeUsd`
@@ -116,11 +119,13 @@ A scheduled check-in (senpi-check-in) only reads: never quote or place anything 
   strategy with its own wallet, for the user's own trades. `budget` is at least $10; `name` is
   optional, 3 to 40 characters without spaces. It opens nothing. Its wallet is set up in the
   background: read `get_my_portfolio` until it is listed with its balance, then quote the first trade.
-  Never create a second one because the first is not listed yet.
+  Never create a second one because the first is not listed yet. Not listed after about 5 minutes:
+  stop, and tell the user to check it in the Senpi app.
 - `strategy` copy_trader: `{"action":"copy_trader","traderAddress":"0x…","budget":200}`, with
   `mirrorMultiplier`, `slippagePct`, `stopLossPercentage`, `takeProfitPercentage` and `name` if
   the user sets them. Its quote previews the copy in `summary.pricing.estimate`: which positions
-  would open now, which are skipped and why, and `minimumBudgetRequired`. Show the user that in short,
+  would open now, which are skipped and why, and `minimumBudgetRequired` (margin alone: the
+  budget has to be larger). Show the user that in short,
   with any `warning`. To only preview a copy ("what would I get if I copied 0x…?"), quote it, show the
   preview, and don't ask for a yes.
 - `strategy` take_live: `{"action":"take_live","fromSimulationId":"simulation-…","budget":200}`, a
