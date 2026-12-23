@@ -26,13 +26,13 @@ you send is the only sign of progress.
   1. Check the markets it trades.
   2. Write the strategy.
   3. Put it on your Senpi agent.
-  4. Test it on live data (about a minute).
+  4. Test it on live data.
   5. Start the simulation.
 - Then, as each step ends, send its line before your next tool call. Never start a step while the
   last one has no line. One plain line each, for example:
   1. "HYPE trades on Hyperliquid; funding is -8.8% a year right now."
   2. "Wrote the strategy: long HYPE when funding turns negative above its 4-hour average."
-  3. "It's on your agent. Testing it on live data now, about a minute."
+  3. "It's on your agent. Testing it on live data now."
   4. "It passed the live test."
   5. "The simulation is starting."
   Mark the task done where the client shows a list.
@@ -238,7 +238,7 @@ trust. Going live still needs their approval in Senpi.
    - `FAIL`: fix each finding, upload again (a new `package_id`), validate the new id.
    - A PASS with a "no signals emitted" warning on a new scanner: check every key the code reads
      against [references/scanner-tools.md](references/scanner-tools.md).
-   - Another validation is running on the agent: wait and call again.
+   - Another validation is running on the agent: call again now; the call waits for its turn.
    The same stop rule applies.
 5. **Simulate** with `create_simulations {package_id, variants, budget_usd, idempotency_key,
    quote_id}`, only after senpi-simulations' quote, show, ask and the user's yes to that exact
