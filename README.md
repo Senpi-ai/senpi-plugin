@@ -51,7 +51,7 @@ Every tool runs through your connected Senpi account: the connector asks you to 
 
 ## Safeguards
 
-- **Real money only with your yes.** Every real-money action is quoted first: your assistant shows you exactly what will run and asks, and the call goes through only with that quote, within 60 seconds, once. Funds move only between your own Senpi wallets; deposits and withdrawals stay in Senpi. Simulations trade with virtual money.
+- **Real money only with your yes.** Every real-money action is quoted first: your assistant shows you exactly what will run and asks, and the call goes through only with that quote, before it expires, once. Funds move only between your own Senpi wallets; deposits and withdrawals stay in Senpi. Simulations trade with virtual money.
 - **Two limits on simulations: your credits and your agent's box.** A simulation starts only while your credits cover the next hour of everything running. Your agent's box follows what your account pays for: every account gets a starting size, and a plan, bought credits or auto top-up raise it. What doesn't fit doesn't start, and the answer says why. One batch holds up to 20 simulations.
 - **No grace period for simulations.** When your credits run out, your simulations pause, and they start again by themselves when you add credits. On an active plan, live strategies keep trading.
 - **Taking a simulation live** is quoted and needs your yes, like every real-money action. For a strategy written outside Senpi, your yes also approves that exact version of its code. A changed version needs its own simulation and a new yes. Once it is live, changing its settings is approved in the Senpi app.
