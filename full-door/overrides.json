@@ -42,7 +42,7 @@
   {
     "path": "README.md",
     "old": "- **No real money.** This server exposes no tool that can place, change or close a real trade, take a strategy live, or move funds. Simulations trade with virtual money.",
-    "new": "- **Real money only with your yes.** Every real-money action is quoted first: your assistant shows you exactly what will run and asks, and the call goes through only with that quote, within 60 seconds, once. Funds move only between your own Senpi wallets; deposits and withdrawals stay in Senpi. Simulations trade with virtual money."
+    "new": "- **Real money only with your yes.** Every real-money action is quoted first: your assistant shows you exactly what will run and asks, and the call goes through only with that quote, before it expires, once. Funds move only between your own Senpi wallets; deposits and withdrawals stay in Senpi. Simulations trade with virtual money."
   },
   {
     "path": "README.md",
