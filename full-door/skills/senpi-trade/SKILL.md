@@ -2,7 +2,7 @@
 name: senpi-trade
 description: >-
   Act on the user's real Senpi account with the Senpi connector: "long BTC 5x with $100", "buy BTC
-  at 60,000", "close half my ETH", "cancel that order", "move my stop to 61,000", "a wallet for my
+  at 60,000", "close half my ETH", "move my stop to 61,000", "a wallet for my
   own trades", "start hawk with $200", "copy 0x…", "take my best simulation live", "top up my strategy
   with $50". Reads first with get_my_portfolio and get_my_orders. Every real-money call (trade,
   trade_close, ratchet_stop, strategy, strategy_close, wallet_move) needs a quote: call quote with
