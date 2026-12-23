@@ -21,7 +21,7 @@ The call is refused before the package is checked. The tool error message starts
 | `E_PACKAGE_PATH` | a path that is absolute, has `..`, has a part starting with `.`, has other characters, or appears twice | use plain relative paths like `scanners/scan.py` |
 | `E_PACKAGE_LAYOUT` | no `strategy.yaml` at the root, or not exactly one `runtime.yaml` | flatten to one instance |
 | `E_PACKAGE_NOT_FOUND` | no package with that id on the user's agent (replaced or removed) | upload the files again and use the new id |
-| `E_PACKAGE_BUSY` | another validation is running on the agent | call again in a minute |
+| `E_PACKAGE_BUSY` | another validation is running on the agent | call again now with the same `package_id`; the call waits for its turn |
 | `E_PACKAGE_NOT_VALIDATED` | (starting simulations) the package's last validation failed | fix, upload, validate to PASS |
 | `E_RUNTIME_TOO_OLD` | the user's agent does not know these tools yet | tell the user it needs an update; do not retry in a loop |
 | `INVALID_REQUEST` | malformed arguments | fix the call |
