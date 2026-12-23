@@ -1,9 +1,9 @@
 ---
 name: senpi-trade
 description: >-
-  Act on the user's real Senpi account with the Senpi connector: "long BTC 5x with $100", "close
-  half my ETH", "cancel that order", "move my stop to 61,000", "start hawk with $200", "copy
-  0x…", "take my best simulation live with $500", "close that strategy", "top up my strategy
+  Act on the user's real Senpi account with the Senpi connector: "long BTC 5x with $100", "buy BTC
+  at 60,000", "close half my ETH", "move my stop to 61,000", "a wallet for my
+  own trades", "start hawk with $200", "copy 0x…", "take my best simulation live", "top up my strategy
   with $50". Reads first with get_my_portfolio and get_my_orders. Every real-money call (trade,
   trade_close, ratchet_stop, strategy, strategy_close, wallet_move) needs a quote: call quote with
   the tool, action and exact args, show the user what it does, ask, end your turn. Only "yes",
@@ -30,7 +30,9 @@ If the quote tool isn't listed in this connection, trading isn't available here:
   reads one. Read-only. A wallet or venue listed under `unread` could not be read this time: its
   orders are unknown, not absent.
 
-When the user's ask leaves out the wallet, the size or the stop, ask; never guess a wallet.
+When the user's ask leaves out the wallet, the size or the stop, ask; never guess a wallet. A user
+who wants to place their own trade and has no strategy they trade by hand needs one first: offer
+`strategy` create_manual, and quote the trade once it is ready.
 
 ## Every write: quote, show, ask, stop
 
@@ -73,6 +75,22 @@ A scheduled check-in (senpi-check-in) only reads: never quote or place anything 
   `{"price":…}`; `{"percentage":…}` is of the margin, so 3% below at 5x is 15. When the user gave no
   stop, ask for one before you quote; never pick it for them. `takeProfit` is optional. A
   builder-dex asset is written `xyz:NVDA`.
+- `trade` open at a price ("buy BTC at 60,000"): add `limitPrice` and leave `slippagePct` out. The
+  order waits until the market reaches that price, then opens the position; it never expires. A stop
+  given as a price is below `limitPrice` on a long, above it on a short. It is refused on an asset the
+  strategy already holds, and with a `takeProfit` the market has already passed: add that with
+  `trade` edit once the order fills. Say before you ask that it
+  may never fill. `position_filled` "resting" means it is waiting: say so, never that the position
+  is open. When the user cancels a waiting order, read `get_my_orders` again: its stop may still be
+  there, and is cancelled on its own.
+- `trade` open of 2 to 5 positions at once: leave the single-order fields out and send
+  `"orders":[{"asset":"BTC","side":"long","sizeUsd":50,"leverage":3,"stopLoss":{"price":58000}},…]`,
+  one for each asset, each with its own stop, and `limitPrice` where asked. One quote and one yes
+  cover them all: show every one. The answer's `orders` says what became of each; some can open while
+  others fail, and "unknown" may be open: read the account before you say so. Tell the user each one,
+  and never send the whole list again.
+- Both work only on a strategy the user trades by hand or a copy. Refused `HAND_TRADED_ONLY`: their
+  Senpi agent runs that strategy and takes one market order at a time.
 - `trade` edit: `{"action":"edit","strategyWallet":"0x…","asset":"BTC","leverage":3}`; `sizeUsd`
   is the margin to hold. On a strategy the user's Senpi agent runs, change the stop with
   `ratchet_stop`, not here.
@@ -97,9 +115,19 @@ A scheduled check-in (senpi-check-in) only reads: never quote or place anything 
   say the stop could not be confirmed right now, not that there is none.
 - `strategy` create: `{"action":"create","catalogStrategyId":"hawk","budget":200}`. `budget` is
   USD from the funding wallet.
+- `strategy` create_manual: `{"action":"create_manual","budget":100,"name":"my-trades"}`: an empty
+  strategy with its own wallet, for the user's own trades. `budget` is at least $10; `name` is
+  optional, 3 to 40 characters without spaces. It opens nothing. Its wallet is set up in the
+  background: read `get_my_portfolio` until it is listed with its balance, then quote the first trade.
+  Never create a second one because the first is not listed yet. Not listed after about 5 minutes:
+  stop, and tell the user to check it in the Senpi app.
 - `strategy` copy_trader: `{"action":"copy_trader","traderAddress":"0x…","budget":200}`, with
   `mirrorMultiplier`, `slippagePct`, `stopLossPercentage`, `takeProfitPercentage` and `name` if
-  the user sets them.
+  the user sets them. Its quote previews the copy in `summary.pricing.estimate`: which positions
+  would open now, which are skipped and why, and `minimumBudgetRequired` (margin alone: the
+  budget has to be larger). Show the user that in short,
+  with any `warning`. To only preview a copy ("what would I get if I copied 0x…?"), quote it, show the
+  preview, and don't ask for a yes.
 - `strategy` take_live: `{"action":"take_live","fromSimulationId":"simulation-…","budget":200}`, a
   simulation the user ran. When it runs code written outside Senpi, the quote has a `warning`: the
   yes approves that exact version of the code, and which websites it may reach. Show the user the
