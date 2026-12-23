@@ -81,8 +81,9 @@ A scheduled check-in (senpi-check-in) only reads: never quote or place anything 
   strategy already holds, and with a `takeProfit` the market has already passed: add that with
   `trade` edit once the order fills. Say before you ask that it
   may never fill. `position_filled` "resting" means it is waiting: say so, never that the position
-  is open. When the user cancels a waiting order, read `get_my_orders` again: its stop may still be
-  there, and is cancelled on its own.
+  is open. Cancelling a waiting order also cancels its stop
+  and take-profit, even when part of it already filled: then that part has no stop. Say the
+  quote's `warning`, and after the cancel, when the answer has one, offer to set a stop right away.
 - `trade` open of 2 to 5 positions at once: leave the single-order fields out and send
   `"orders":[{"asset":"BTC","side":"long","sizeUsd":50,"leverage":3,"stopLoss":{"price":58000}},…]`,
   one for each asset, each with its own stop, and `limitPrice` where asked. One quote and one yes
