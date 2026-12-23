@@ -129,7 +129,11 @@ A scheduled check-in (senpi-check-in) only reads: never quote or place anything 
   with any `warning`. To only preview a copy ("what would I get if I copied 0x…?"), quote it, show the
   preview, and don't ask for a yes.
 - `strategy` take_live: `{"action":"take_live","fromSimulationId":"simulation-…","budget":200}`, a
-  simulation the user ran. When it runs code written outside Senpi, the quote has a `warning`: the
+  simulation the user ran; or `{"action":"take_live","packageId":"pkg-…","budget":200}`, a strategy
+  written in the chat, straight from its uploaded package. Use `packageId` when the user asks to go
+  live and there is no simulation of it: don't start one, and don't say one is needed. The package
+  must be uploaded and validated first (senpi-strategy-author); its settings are the ones in its files.
+  When it runs code written outside Senpi, the quote has a `warning`: the
   yes approves that exact version of the code, and which websites it may reach. Show the user the
   warning in full with the quote and ask for one yes to both; never approve it for them. Refused
   `CODE_CHANGED`: the code changed since, so quote it again. Refused `CODE_NOT_APPROVED`: do what
