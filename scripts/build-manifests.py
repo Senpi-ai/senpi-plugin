@@ -33,6 +33,9 @@ common = {k: plugin[k] for k in ("name", "version", "description", "author", "ho
 # (the directory validator holds a plugin whose scripts name bundled images).
 logo = iface["logo"]
 plated_logo = plugin["extensions"]["ai.senpi"]["platedLogo"]  # Cursor wants a plated 1:1 logo
+# The marketplace's name: "senpi" (install as senpi-agent@senpi). The Pro edition
+# (scripts/stage.py) sets its own, so it installs as senpi-pro@senpi-pro.
+marketplace = plugin["extensions"]["ai.senpi"].get("marketplace", "senpi")
 
 def claude_mcp(servers):
     out = {}
@@ -59,7 +62,7 @@ outputs = {
         "mcpServers": "./.mcp.json",
     },
     root / ".claude-plugin" / "marketplace.json": {
-        "name": "senpi",
+        "name": marketplace,
         "description": plugin["description"],
         "owner": {"name": plugin["author"]["name"], "url": plugin["author"].get("url", "")},
         "plugins": [{
@@ -83,7 +86,7 @@ outputs = {
         "extensions": {"com.openai": {k: openai[k] for k in ("onboardingSkill", "review", "publication") if k in openai}},
     },
     root / ".agents" / "plugins" / "marketplace.json": {
-        "name": "senpi",
+        "name": marketplace,
         "interface": {"displayName": iface["displayName"]},
         "plugins": [{
             "name": plugin["name"],

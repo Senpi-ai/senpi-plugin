@@ -237,6 +237,18 @@ said no to it in this conversation.
   a recurring check-in without asking. Where the app can't schedule it, or the user says no,
   rank when they ask again.
 
+## Trade inside a simulation
+
+- `simulation_trade` opens or changes a position in one of the user's simulations (`simulation`:
+  its id or wallet): `{"action":"open","simulation":"simulation-…","asset":"BTC","side":"long","sizeUsd":100,"leverage":5,"stopLoss":{"percentage":20},"idempotency_key":"<a new key you make for this change>"}`;
+  edit changes `sizeUsd`, `leverage`, `stopLoss` or `takeProfit`. `simulation_trade_close` closes
+  a position (`sizePct`, all of it when left out) or cancels an order (`orderId`).
+- Virtual money, no quote: the user's own ask is enough. Never trade a simulation on your own
+  initiative or suggest a trade. They act on simulations only; a real strategy wallet is refused.
+- Make a new `idempotency_key` for each change (letters, digits, `.`, `_`, `:` or `-`, up to 128)
+  and send it on the first call. An unclear answer or no answer: call again with that same key,
+  never a new one, before any other change to that position.
+
 ## Find the winners
 
 - "Best", "winning" and "the winners" are your read, not one column. List the versions sorted by
