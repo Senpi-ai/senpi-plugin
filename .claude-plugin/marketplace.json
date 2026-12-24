@@ -1,0 +1,50 @@
+{
+  "name": "senpi-pro",
+  "description": "Turn your AI assistant into your AI quant for perpetual futures, with real trading. Read the market, scan for signals, follow smart money, research Hyperliquid traders, score wallets with the Quant Desk, run simulations on virtual money and, signed in with trading allowed, act on your own Senpi account: place and close trades, set stops, start, take live and close strategies. Every real-money action is quoted first and runs only after your yes; deposits and withdrawals stay in Senpi.",
+  "owner": {
+    "name": "Senpi",
+    "url": "https://senpi.ai"
+  },
+  "plugins": [
+    {
+      "name": "senpi-pro",
+      "source": "./",
+      "displayName": "Senpi AI Pro",
+      "description": "Research, simulations & trading",
+      "version": "0.7.7",
+      "author": {
+        "name": "Senpi"
+      },
+      "homepage": "https://senpi.ai/connectors",
+      "license": "Apache-2.0",
+      "category": "finance",
+      "keywords": [
+        "senpi",
+        "senpi ai",
+        "hypersim",
+        "paper trading",
+        "crypto paper trading",
+        "hyperliquid paper trading",
+        "trading simulator",
+        "simulated trading",
+        "hyperliquid",
+        "crypto trading",
+        "ai trading",
+        "quant trading",
+        "perps",
+        "perpetual futures",
+        "trading strategies",
+        "smart money",
+        "whale tracker",
+        "crypto whales",
+        "wallet tracker",
+        "top traders",
+        "hyperliquid leaderboard",
+        "open interest",
+        "funding rates",
+        "trading signals",
+        "crypto market analysis"
+      ]
+    }
+  ]
+}
