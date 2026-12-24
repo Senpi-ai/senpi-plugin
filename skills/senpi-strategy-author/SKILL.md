@@ -210,7 +210,8 @@ Fit the exit to this strategy's leverage and assets: a preset copied unread is a
   locks nothing: the stop and the clock decide every trade. Tell the user every number you moved.
 - The locks are the trailing stop: from the first one on, the stop follows the best price. The
   early trail (`phase1.enabled`) is a second one, off in every preset, and it ends at the first
-  lock.
+  lock. No lock sells a winner. To sell at a target, add a take profit (`exit.take_profit_roe_pct`,
+  ROE %).
 - [references/exits-and-risk.md](references/exits-and-risk.md) says what each part does, how one
   hands over to the next and how to fit the numbers. Read it before you write the exit or
   describe it to the user.
