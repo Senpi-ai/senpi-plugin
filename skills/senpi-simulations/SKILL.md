@@ -308,7 +308,7 @@ said no to it in this conversation.
   with two or three copies the spread is a rough measure.
 
 <!-- shared:copy-spread -->
-**Ranking them:** `list_my_simulations {group_id}`'s `copy_spread` counts the running control and tagged copies of one batch (stopped runs are left out: their return froze), read from every simulation in the group whatever the call filters on. Quote its note beside the ranking, including what it left out, and compare with it only the variations in its `same_window_labels`: one inside the spread is no winner. Use it for a rerun only when its `batch_id` is the batch that rerun started in: another batch traded another market. With `copy_spread_unavailable` instead, say the spread could not be read and rank without it. A list without `group_id` carries no spread: read the group for it.
+**Ranking them:** `list_my_simulations {group_id}`'s `copy_spread` counts the running control and tagged copies of one batch (stopped runs are left out: their return froze), read from every simulation in the group whatever the call filters on. Quote its note beside the ranking, including what it left out. Its `same_window_labels` are the variations that started with those copies. What a variation's place against the spread shows is your read, beside its Sharpe, drawdown and profit factor: the spread is of return alone, and with two or three copies a rough measure. Use it for a rerun only when its `batch_id` is the batch that rerun started in: another batch traded another market. With `copy_spread_unavailable` instead, say the spread could not be read and rank without it. A list without `group_id` carries no spread: read the group for it.
 <!-- /shared:copy-spread -->
 
 ## Stop the losers
